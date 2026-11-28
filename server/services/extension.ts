@@ -15,7 +15,7 @@ const extensionTenantAllowed = (tenantId: string) =>
 export const captureSchema = z
   .object({
     capture_id: z.string().uuid(),
-    source: z.literal("sky"),
+    source: z.enum(["sky", "rolemar"]),
     name: z.string().trim().min(3).max(300),
     code: txt,
     brand: txt,
@@ -29,7 +29,7 @@ export const captureSchema = z
       .default({ plate: "", make: "", model: "", year: "", engine: "" }),
   })
   .superRefine((v, ctx) => {
-    if (v.source === "sky" && (!v.code || !v.cost))
+    if ((!v.code || !v.cost))
       ctx.addIssue({
         code: "custom",
         message: "Confira o código e o custo da peça.",
@@ -286,6 +286,7 @@ export async function captureState(db: DB, ctx: Context, orderId: string) {
           `SELECT e.id,e.catalog_id,c.kind,c.name,c.brand,c.manufacturer_code,c.application,c.usage_vehicles,c.category,e.source_quantity quantity,e.source_price price,
              CASE
                WHEN e.source='sky' THEN e.source_cost + CAST(ROUND(e.freight_total * 1.0 / e.source_quantity) AS INTEGER)
+               WHEN e.source='rolemar' THEN e.source_cost
                ELSE c.cost
              END cost,
              e.source capture_source,1 capture_staged,e.id capture_receipt,
@@ -329,14 +330,14 @@ export async function updateStagedCaptureItem(
       .get(ctx.tenantId, orderId, captureId, session.batch_id);
     if (!capture) return captureState(db, ctx, orderId);
 
-    if (v.remove || (capture.source === "sky" && v.quantity === 0)) {
+    if (v.remove || (["sky", "rolemar"].includes(capture.source) && v.quantity === 0)) {
       await db
         .prepare(
           "DELETE FROM external_captures WHERE tenant_id=? AND order_id=? AND id=? AND batch_id=? AND item_id IS NULL",
         )
         .run(ctx.tenantId, orderId, captureId, session.batch_id);
     } else {
-      if (capture.source !== "sky")
+      if (!["sky", "rolemar"].includes(capture.source))
         throw new Error("Esta captura antiga só pode ser removida.");
       if (v.quantity === undefined)
         throw new Error("Informe a quantidade da peça.");
@@ -403,7 +404,7 @@ export async function finishCapture(db: DB, ctx: Context, orderId: string) {
         throw new Error("O orçamento atingiu o limite de 200 itens.");
       for (const capture of staged) {
         const quantity =
-          capture.source === "sky"
+          ["sky", "rolemar"].includes(capture.source)
             ? Math.max(1, Number(capture.source_quantity || 1))
             : 1;
         const freightUnit =
@@ -413,9 +414,9 @@ export async function finishCapture(db: DB, ctx: Context, orderId: string) {
         const landedCost =
           capture.source === "sky"
             ? Number(capture.source_cost) + freightUnit
-            : Number(capture.catalog_cost || 0);
+            : capture.source === "rolemar" ? Number(capture.source_cost) : Number(capture.catalog_cost || 0);
         const price = Number(capture.source_price);
-        if (capture.source === "sky")
+        if (["sky", "rolemar"].includes(capture.source))
           await db
             .prepare(
               "UPDATE catalog SET cost=?,price=?,cost_known=1,freight_unit=? WHERE tenant_id=? AND id=?",
@@ -566,7 +567,7 @@ export async function importCapture(db: DB, token: string, input: unknown) {
         );
       catalog = await scoped(db, "catalog", ctx.tenantId, catalogId);
     }
-    if (v.source === "sky") {
+    if (["sky", "rolemar"].includes(v.source)) {
       const contextVehicle = vehicle ? [vehicle.brand,vehicle.model,vehicle.year].filter(Boolean).join(" · ") : String(order?.guest_vehicle || "");
       const usage = [...new Set([...(String(catalog.usage_vehicles || "").split("\n").filter(Boolean)),...(contextVehicle ? [contextVehicle] : [])])].slice(-20).join("\n");
       await db.prepare("UPDATE catalog SET brand=CASE WHEN brand='' THEN ? ELSE brand END,manufacturer_code=CASE WHEN manufacturer_code='' THEN ? ELSE manufacturer_code END,application=CASE WHEN application='' THEN ? ELSE application END,usage_vehicles=? WHERE tenant_id=? AND id=?")
@@ -577,7 +578,7 @@ export async function importCapture(db: DB, token: string, input: unknown) {
       }
       catalog = await scoped(db,"catalog",ctx.tenantId,catalog.id);
     }
-    if (v.source === "sky" && !order) {
+    if (["sky", "rolemar"].includes(v.source) && !order) {
       await db
         .prepare(
           "UPDATE catalog SET cost=?,price=?,cost_known=1,freight_unit=? WHERE tenant_id=? AND id=?",
