@@ -63,7 +63,6 @@ export async function projectWorkspace(
       "cash",
       "installments",
       "cash_accounts",
-      "movements",
       "receipt_accounts",
     ])
       result[key] = [];
@@ -76,8 +75,15 @@ export async function projectWorkspace(
       receivableIds.has(i.receivable_id),
     );
     result.cash = [];
-    result.movements = [];
   }
+  // Inventory is independent from accounting. Retain the existing order-scope
+  // restriction for movements linked to OS; standalone stock adjustments do
+  // not belong to any order.
+  result.movements = p["stock.view"] && ctx.modules?.inventory !== false
+    ? (workspace.movements || []).filter((movement: any) =>
+        ctx.access!.orderScope !== "assigned" ||
+        !movement.order_id || orderIds.has(movement.order_id))
+    : [];
   if (!p["settings.finance"] && !p["finance.receive"]) {
     result.payment_settings = null;
     result.card_rates = [];

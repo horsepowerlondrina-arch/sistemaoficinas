@@ -1225,7 +1225,8 @@
       "image": "docs/mapeamento-visual/capturas/05-checklist/checklist-photo-mobile.png",
       "updatedAt": "2026-11-18",
       "commit": "922676979c1ded9a642575b7043be5cdd27d7304",
-      "reason": "Captura da interface real com API e dados fictícios no CI PostgreSQL 17 #974; a câmera do aparelho exige validação manual."
+      "reason": "Captura da interface real com API e dados fictícios no CI PostgreSQL 17 #974; a câmera do aparelho exige validação manual.",
+      "driver": "checklist-photo-interface"
     },
     {
       "id": "checklist-finalizado",
@@ -2039,7 +2040,8 @@
       "updatedAt": "2026-11-14",
       "commit": "a07dad78170222e83e10afecc24b294cc95cb2eb",
       "freshness": "atual",
-      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente."
+      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente.",
+      "driver": "financial-interface"
     },
     {
       "id": "hp-financeiro-pass-mobile",
@@ -2054,7 +2056,8 @@
       "updatedAt": "2026-11-14",
       "commit": "a07dad78170222e83e10afecc24b294cc95cb2eb",
       "freshness": "atual",
-      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente."
+      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente.",
+      "driver": "financial-interface"
     },
     {
       "id": "hp-financeiro-pass-interest-desktop",
@@ -2069,7 +2072,8 @@
       "updatedAt": "2026-11-14",
       "commit": "a07dad78170222e83e10afecc24b294cc95cb2eb",
       "freshness": "atual",
-      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente."
+      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente.",
+      "driver": "financial-interface"
     },
     {
       "id": "hp-financeiro-pass-interest-mobile",
@@ -2084,7 +2088,8 @@
       "updatedAt": "2026-11-14",
       "commit": "a07dad78170222e83e10afecc24b294cc95cb2eb",
       "freshness": "atual",
-      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente."
+      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente.",
+      "driver": "financial-interface"
     },
     {
       "id": "hp-financeiro-gains-desktop",
@@ -2099,7 +2104,8 @@
       "updatedAt": "2026-11-14",
       "commit": "a07dad78170222e83e10afecc24b294cc95cb2eb",
       "freshness": "atual",
-      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente."
+      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente.",
+      "driver": "operational-reports-interface"
     },
     {
       "id": "hp-financeiro-gains-mobile",
@@ -2114,14 +2120,15 @@
       "updatedAt": "2026-11-14",
       "commit": "a07dad78170222e83e10afecc24b294cc95cb2eb",
       "freshness": "atual",
-      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente."
+      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente.",
+      "driver": "operational-reports-interface"
     },
     {
       "id": "hp-financeiro-services-desktop",
       "module": "08-financeiro",
       "title": "Horse Power — Lucro dos serviços com custo próprio",
       "description": "Componente real da versão definitiva com dados fictícios e requisições externas bloqueadas no CI. Não representa transação de produção.",
-      "route": "/financeiro/lucro-servicos",
+      "route": "/financeiro/servicos",
       "kind": "Relatório",
       "viewport": "desktop",
       "status": "capturada",
@@ -2129,14 +2136,15 @@
       "updatedAt": "2026-11-14",
       "commit": "a07dad78170222e83e10afecc24b294cc95cb2eb",
       "freshness": "atual",
-      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente."
+      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente.",
+      "driver": "operational-reports-interface"
     },
     {
       "id": "hp-financeiro-services-mobile",
       "module": "08-financeiro",
       "title": "Horse Power — Lucro dos serviços com custo próprio",
       "description": "Componente real da versão definitiva com dados fictícios e requisições externas bloqueadas no CI. Não representa transação de produção.",
-      "route": "/financeiro/lucro-servicos",
+      "route": "/financeiro/servicos",
       "kind": "Relatório",
       "viewport": "mobile",
       "status": "capturada",
@@ -2144,7 +2152,8 @@
       "updatedAt": "2026-11-14",
       "commit": "a07dad78170222e83e10afecc24b294cc95cb2eb",
       "freshness": "atual",
-      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente."
+      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente.",
+      "driver": "operational-reports-interface"
     },
     {
       "id": "ops004-users-desktop",

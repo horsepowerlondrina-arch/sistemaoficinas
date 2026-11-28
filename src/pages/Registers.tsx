@@ -161,7 +161,7 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
           }}
         />
       )}
-      <section className={`panel register-panel${kind === "catalog" ? " products-register-panel" : ""}`}>
+      <section className={`panel register-panel${kind === "catalog" ? " products-register-panel" : kind === "customers" || kind === "vehicles" ? " people-register-panel" : ""}`}>
         {tabs}
         <div className="table-toolbar">
           <SearchBox
@@ -186,8 +186,8 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
           </div>
         </div>
         {rows.length ? (
-          <div className="table-scroll" tabIndex={kind === "catalog" ? 0 : undefined} role={kind === "catalog" ? "region" : undefined} aria-label={kind === "catalog" ? "Tabela de produtos" : undefined}>
-            <table className={kind === "catalog" ? "products-register-table" : undefined}>
+          <div className="table-scroll register-table-scroll" tabIndex={0} role="region" aria-label={kind === "catalog" ? "Tabela de produtos" : kind === "customers" ? "Tabela de clientes" : kind === "vehicles" ? "Tabela de veículos" : "Tabela de profissionais"}>
+            <table className={kind === "catalog" ? "products-register-table" : kind === "customers" || kind === "vehicles" ? "people-register-table" : undefined}>
               {kind === "catalog" && <colgroup><col className="product-col-description" /><col className="product-col-reference" /><col className="product-col-cost" /><col className="product-col-price" /><col className="product-col-stock" /><col className="product-col-edit" /></colgroup>}
               <thead>
                 <tr>

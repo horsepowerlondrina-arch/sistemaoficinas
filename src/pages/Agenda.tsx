@@ -55,13 +55,24 @@ export function Agenda() {
   const [services, setServices] = useState("");
   const week = useMemo(() => Array.from({ length: 7 }, (_, i) => shiftDate(startOfWeek(weekDay), i)), [weekDay]);
   const openDays = week.filter(workingFor);
-  const day = openDays.includes(selected) ? selected : (openDays.find(value => value >= weekDay) || openDays[0] || "");
+  const day = week.includes(selected) ? selected : (openDays.find(value => value >= weekDay) || openDays[0] || week[0]);
   const working = workingFor(day);
   const mechanics = data.professionals.filter(p => p.active && p.productive !== 0 && p.productive !== false);
   const toMinutes = (value: string) => Number(value.slice(0, 2)) * 60 + Number(value.slice(3, 5));
   const timeLabel = (value: number) => `${String(Math.floor(value / 60)).padStart(2, "0")}:${String(value % 60).padStart(2, "0")}`;
   const opening = working ? toMinutes(working.open) : 0;
   const closing = working ? toMinutes(working.close) : 0;
+  const visibleRows = rows.filter(row => row.starts_at.startsWith(day) && row.status !== "cancelled");
+  // A change to business hours must never make a stored booking disappear.
+  const outsideHours = (row: Appointment) => {
+    if (!working) return true;
+    const start = toMinutes(row.starts_at.slice(11)), end = toMinutes(row.ends_at.slice(11));
+    if (start < opening || end > closing) return true;
+    if (!working.break_start || !working.break_end) return false;
+    const pauseStart = toMinutes(working.break_start), pauseEnd = toMinutes(working.break_end);
+    return (start >= pauseStart && start < pauseEnd) || (end > pauseStart && end < pauseEnd);
+  };
+  const outsideRows = visibleRows.filter(outsideHours);
   const boundaries = new Set([opening, closing]);
   for (let slot = opening + 30; slot < closing; slot += 30) boundaries.add(slot);
   for (const value of [working?.break_start, working?.break_end, ...rows.flatMap(row =>
@@ -70,7 +81,6 @@ export function Agenda() {
   }
   const times = [...boundaries].sort((a, b) => a - b);
   const slots = times.slice(0, -1);
-  const visibleRows = rows.filter(row => row.starts_at.startsWith(day) && row.status !== "cancelled");
   const gridRows = [...mechanics, ...data.professionals.filter(p =>
     !mechanics.some(m => m.id === p.id) && visibleRows.some(row => row.professional_id === p.id))];
   if (visibleRows.some(row => !gridRows.some(p => p.id === row.professional_id)))
@@ -111,9 +121,19 @@ export function Agenda() {
     finally { setBusy(false); }
   };
 
+  const renderBooking = (row: Appointment, outside = false) => <div key={row.id} className="agenda-booking">
+                    <VehiclePlate value={row.plate} compact/>
+                    <strong>{row.starts_at.slice(11)}–{row.ends_at.slice(11)}</strong>
+                    <span>{row.customer_name}</span><span>{row.planned_services}</span>
+                    {outside && <span className="muted">{data.professionals.find(p => p.id === row.professional_id)?.name || "Sem mecânico atribuído"}</span>}
+                    {row.status === "scheduled" && day === today() && <button className="button" onClick={() => navigate(`/checklists/novo?agenda=${encodeURIComponent(row.id)}`)}><ClipboardCheck size={16}/> Checklist</button>}
+                    {row.status === "scheduled" && <button className="button" disabled={busy} onClick={() => void cancel(row)}><X size={16}/> Cancelar</button>}
+                    {row.status === "arrived" && row.checklist_id && <button className="button" onClick={() => navigate(`/checklists/${row.checklist_id}`)}>Abrir checklist</button>}
+  </div>;
+
   return <>
     <PageHeading eyebrow="GESTÃO" title="Agenda" description="Organize a chegada dos veículos conforme os horários de atendimento da oficina."
-      actions={<button className="button primary" onClick={() => { setFormError(""); setCreating(true); }}><Plus size={17}/> Novo agendamento</button>} />
+      actions={<button className="button primary" disabled={!working} onClick={() => { setFormError(""); setCreating(true); }}><Plus size={17}/> Novo agendamento</button>} />
     <section className="panel agenda-panel">
       <div className="agenda-day-toolbar">
         <button className="button" onClick={() => setWeekDay(shiftDate(weekDay, -7))}>Semana anterior</button>
@@ -121,12 +141,18 @@ export function Agenda() {
         <button className="button" onClick={() => setWeekDay(shiftDate(weekDay, 7))}>Próxima semana</button>
       </div>
       <div className="agenda-week" aria-label="Dias da semana">
-        {openDays.map(value => <button key={value} className={`button ${value === day ? "primary" : ""}`}
-          onClick={() => setSelected(value)}>{DAYS[new Date(`${value}T12:00:00Z`).getUTCDay()].slice(0, 3)}<br/>{value.slice(8)}</button>)}
+        {week.map(value => <button key={value} className={`button ${value === day ? "primary" : ""} ${workingFor(value) ? "" : "agenda-day-closed"}`}
+          aria-label={`${labelDate(value)}${workingFor(value) ? "" : " — fechado"}`} aria-pressed={value === day}
+          onClick={() => setSelected(value)}>{DAYS[new Date(`${value}T12:00:00Z`).getUTCDay()].slice(0, 3)}<br/>{value.slice(8)}{!workingFor(value) && <small>Fechado</small>}</button>)}
       </div>
-      <p className="muted">{working && !working.closed ? `Atendimento: ${working.open}–${working.close}${working.break_start ? ` · intervalo ${working.break_start}–${working.break_end}` : ""}` : "Sem atendimento cadastrado neste dia."}</p>
+      <p className="muted">{working && !working.closed ? `Atendimento: ${working.open}–${working.close}${working.break_start ? ` · intervalo ${working.break_start}–${working.break_end}` : ""}` : "Dia fechado para novos agendamentos. Reservas existentes continuam disponíveis."}</p>
       {error && <div className="error-box" role="alert">{error}</div>}
-      {loading ? <p>Carregando agenda...</p> : !day ? <Empty title="Sem dias de atendimento nesta semana" description="Confira o expediente nas configurações da oficina."/> : !gridRows.length ? <Empty title="Nenhum mecânico ativo" description="Cadastre um profissional em Gestão para receber agendamentos."/> :
+      {!loading && outsideRows.length > 0 && <section className="agenda-outside-hours" aria-label="Agendamentos fora do expediente atual">
+        <h3>Agendamentos fora do expediente atual</h3>
+        <p>Reservas anteriores foram preservadas. Confira os horários e, se necessário, cancele e reagende manualmente.</p>
+        <div className="agenda-outside-list">{outsideRows.map(row => renderBooking(row, true))}</div>
+      </section>}
+      {loading ? <p>Carregando agenda...</p> : !working ? (!outsideRows.length && <Empty title="Nenhum agendamento neste dia" description="Dia fechado para novos agendamentos."/>) : !gridRows.length ? <Empty title="Nenhum mecânico ativo" description="Cadastre um profissional em Gestão para receber agendamentos."/> :
         <div className="agenda-grid-scroll">
           <table className="agenda-grid">
             <thead><tr><th scope="col">Mecânico</th>{slots.map(slot => <th key={slot} scope="col">{timeLabel(slot)}</th>)}</tr></thead>
@@ -138,18 +164,11 @@ export function Agenda() {
                 const occupied = assigned.some(row => toMinutes(row.starts_at.slice(11)) < limit && toMinutes(row.ends_at.slice(11)) > slot);
                 const paused = Boolean(working?.break_start && working.break_end &&
                   toMinutes(working.break_start) < limit && toMinutes(working.break_end) > slot);
-                const startsHere = assigned.filter(row => Math.max(toMinutes(row.starts_at.slice(11)), opening) >= slot &&
+                const startsHere = assigned.filter(row => !outsideHours(row) && Math.max(toMinutes(row.starts_at.slice(11)), opening) >= slot &&
                   Math.max(toMinutes(row.starts_at.slice(11)), opening) < limit);
-                const canBook = !occupied && !paused && day >= currentDay && mechanics.some(p => p.id === mechanic.id);
+                const canBook = !!working && !occupied && !paused && day >= currentDay && mechanics.some(p => p.id === mechanic.id);
                 return <td key={slot} className={paused ? "agenda-break" : occupied ? "agenda-occupied" : canBook ? "agenda-free agenda-bookable" : "agenda-free"}>
-                  {startsHere.map(row => <div key={row.id} className="agenda-booking">
-                    <VehiclePlate value={row.plate} compact/>
-                    <strong>{row.starts_at.slice(11)}–{row.ends_at.slice(11)}</strong>
-                    <span>{row.customer_name}</span><span>{row.planned_services}</span>
-                    {row.status === "scheduled" && day === today() && <button className="button" onClick={() => navigate(`/checklists/novo?agenda=${encodeURIComponent(row.id)}`)}><ClipboardCheck size={16}/> Checklist</button>}
-                    {row.status === "scheduled" && <button className="button" disabled={busy} onClick={() => void cancel(row)}><X size={16}/> Cancelar</button>}
-                    {row.status === "arrived" && row.checklist_id && <button className="button" onClick={() => navigate(`/checklists/${row.checklist_id}`)}>Abrir checklist</button>}
-                  </div>)}
+                  {startsHere.map(row => renderBooking(row))}
                   {canBook && <button type="button" className="agenda-slot" aria-label={`Agendar ${mechanic.name} às ${timeLabel(slot)}`} onClick={() => {
                     setProfessional(mechanic.id); setTime(timeLabel(slot)); setEnd(timeLabel(limit)); setFormError(""); setCreating(true);
                   }}>+</button>}
