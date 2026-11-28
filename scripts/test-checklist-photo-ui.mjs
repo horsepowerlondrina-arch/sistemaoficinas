@@ -7,6 +7,7 @@ import { chromium, expect } from "@playwright/test";
 if (process.env.VERCEL || process.env.NODE_ENV === "production") throw Error("ISOLATED_ONLY");
 const files = ["checklist-photo-fixture.html", "checklist-photo-fixture.tsx"];
 if (files.some(existsSync)) throw Error("FIXTURE_ALREADY_EXISTS");
+const legacyCapture = process.env.CHECKLIST_LEGACY_PHOTO_UI === "1";
 const output = resolve(process.env.RUNNER_TEMP || "/tmp", "checklist-photo-ui");
 mkdirSync(output, { recursive: true });
 writeFileSync(files[0], '<div id="root"></div><script type="module" src="/checklist-photo-fixture.tsx"></script>');
@@ -24,55 +25,167 @@ try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const errors = []; page.on("pageerror", error => errors.push(error.message));
   let photos = [{ id: "fictional-photo-1", kind: "front" }];
-  let uploads = 0;
+  let uploads = 0, uploadAttempts = 0, failUploadAt = -1, failDelete = false, gets = 0;
+  const writes = [];
+  let persisted = { id: "fictional", status: "draft", customer_name: "Cliente Fictício", vehicle_label: "Veículo Fictício", plate: "ABC1D23", inspector: "Responsável Fictício", km: 0, fuel_level: 50, complaint: "", conditions: {}, accessories_notes: "", panel_lights: {}, panel_notes: "", functioning_notes: "", objects_left: "", damages: [], damage_notes: "", customer_confirmed: false, signature_data: "", signature_absent_reason: "" };
   await page.route("**/api/**", async route => {
     const { pathname, searchParams } = new URL(route.request().url());
-    if (pathname === "/api/checklists/fictional" && route.request().method() === "GET")
-      return route.fulfill({ json: { id: "fictional", status: "draft", customer_name: "Cliente Fictício", vehicle_label: "Veículo Fictício", plate: "ABC1D23", inspector: "Responsável Fictício", km: 0, fuel_level: 50, signature_data: "", signature_absent_reason: "", photos } });
+    if (pathname === "/api/checklists/fictional" && route.request().method() === "GET") {
+      gets++;
+      return route.fulfill({ json: { ...persisted, photos } });
+    }
+    if (pathname === "/api/checklists/fictional" && route.request().method() === "PUT") {
+      writes.push(route.request().postDataJSON());
+      persisted = { ...persisted, ...writes.at(-1) };
+      return route.fulfill({ json: { ...persisted, photos } });
+    }
     if (pathname === "/api/documents/checklist/fictional") return route.fulfill({ json: { legacy: false, revisions: [] } });
     if (pathname.startsWith("/api/checklist-photos/")) return route.fulfill({ contentType: "image/png", body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9R9C8AAAAASUVORK5CYII=", "base64") });
     if (pathname === "/api/checklists/fictional/photos" && route.request().method() === "POST") {
-      expect(searchParams.get("kind")).toBe("other");
+      expect(searchParams.get("kind")).toBe(legacyCapture ? "front" : "other");
       expect(route.request().headers()["content-type"]).toBe("image/jpeg");
       expect(route.request().postDataBuffer().length).toBeGreaterThan(100);
-      photos = [...photos, { id: `fictional-photo-${++uploads + 1}`, kind: "other" }];
+      if (++uploadAttempts === failUploadAt)
+        return route.fulfill({ status: 503, json: { error: "Falha fictícia ao salvar esta foto." } });
+      photos = [...photos, { id: `fictional-photo-${++uploads + 1}`, kind: legacyCapture ? "front" : "other" }];
       return route.fulfill({ status: 201, json: { id: photos.at(-1).id } });
+    }
+    if (pathname.startsWith("/api/checklists/fictional/photos/") && route.request().method() === "DELETE") {
+      if (failDelete) return route.fulfill({ status: 503, json: { error: "Falha fictícia ao excluir a foto." } });
+      const photoId = pathname.split("/").at(-1);
+      photos = photos.filter(photo => photo.id !== photoId);
+      return route.fulfill({ json: { ok: true } });
     }
     throw Error(`UNEXPECTED_API_REQUEST ${route.request().method()} ${pathname}`);
   });
   await page.goto("http://127.0.0.1:5189/checklist-photo-fixture.html");
   await expect(page.locator(".checklist-photo-grid img")).toHaveCount(1);
-  await expect(page.getByText("Foto 1", { exact: true })).toBeVisible();
-  await expect(page.locator(".photo-capture-bar select")).toHaveCount(0);
-  await expect(page.locator(".checklist-camera-body")).toHaveCount(0);
+  if (!legacyCapture) {
+    await expect(page.getByText("Foto 1", { exact: true })).toBeVisible();
+    await expect(page.locator(".photo-capture-bar select")).toHaveCount(0);
+    await expect(page.locator(".checklist-camera-body")).toHaveCount(0);
+    expect(await page.locator('input[multiple][type="file"]').count()).toBe(1);
+  }
   expect(await page.locator('input[capture="environment"]').count()).toBe(1);
-  expect(await page.locator('input[multiple][type="file"]').count()).toBe(1);
   await page.screenshot({ path: resolve(output, "checklist-photo-mobile.png"), fullPage: true });
   const picture = await page.evaluate(async () => {
     const canvas = document.createElement("canvas"); canvas.width = 200; canvas.height = 150;
     const context = canvas.getContext("2d"); context.fillStyle = "#b3342d"; context.fillRect(0, 0, 200, 150);
     return canvas.toDataURL("image/png").split(",")[1];
   });
+  // Fill every editable section before any photo is captured, without saving.
+  await page.getByLabel("Quilometragem (km)").fill("123456");
+  await page.getByLabel("Nível de combustível").selectOption("75");
+  await page.getByLabel(/Responsável pelo checklist/).fill("Inspetor de teste");
+  await page.getByLabel("Reclamação do cliente").fill("Reclamação fictícia ainda não salva");
+  await page.getByLabel("Rodas e pneus").selectOption("issue");
+  await page.getByLabel("Observações dos itens").fill("Acessórios em conferência");
+  await page.getByLabel("ABS", { exact: true }).check();
+  await page.getByLabel("Outras luzes / mensagens do painel").fill("Aviso fictício no painel");
+  await page.getByLabel("Observações de funcionamento").fill("Funcionamento em conferência");
+  await page.getByLabel("Objetos deixados no veículo").fill("Objeto fictício");
+  await page.locator(".damage-map").click({ position: { x: 50, y: 80 } });
+  await page.getByPlaceholder("Descrição da avaria").fill("Marca fictícia");
+  await page.getByLabel("Observações das avarias").fill("Detalhe fictício");
+  await page.getByLabel("Cliente conferiu as condições registradas").check();
+  const canvas = page.locator(".signature-box canvas");
+  await canvas.scrollIntoViewIfNeeded();
+  const rect = await canvas.boundingBox();
+  const blankSignature = await canvas.evaluate(element => element.toDataURL());
+  await page.mouse.move(rect.x + 20, rect.y + 25);
+  await page.mouse.down();
+  await page.mouse.move(rect.x + 90, rect.y + 40, { steps: 6 });
+  await page.mouse.up();
+  await expect.poll(() => canvas.evaluate(element => element.toDataURL())).not.toBe(blankSignature);
+  const signature = await canvas.evaluate(element => element.toDataURL());
+  const originalGets = gets;
+  async function assertDraftPreserved() {
+    await expect(page.getByLabel("Quilometragem (km)")).toHaveValue("123456");
+    await expect(page.getByLabel("Nível de combustível")).toHaveValue("75");
+    await expect(page.getByLabel(/Responsável pelo checklist/)).toHaveValue("Inspetor de teste");
+    await expect(page.getByLabel("Reclamação do cliente")).toHaveValue("Reclamação fictícia ainda não salva");
+    await expect(page.getByLabel("Rodas e pneus")).toHaveValue("issue");
+    await expect(page.getByLabel("Observações dos itens")).toHaveValue("Acessórios em conferência");
+    await expect(page.getByLabel("ABS", { exact: true })).toBeChecked();
+    await expect(page.getByLabel("Outras luzes / mensagens do painel")).toHaveValue("Aviso fictício no painel");
+    await expect(page.getByLabel("Observações de funcionamento")).toHaveValue("Funcionamento em conferência");
+    await expect(page.getByLabel("Objetos deixados no veículo")).toHaveValue("Objeto fictício");
+    await expect(page.getByPlaceholder("Descrição da avaria")).toHaveValue("Marca fictícia");
+    await expect(page.locator(".damage-marker")).toHaveCount(1);
+    await expect(page.getByLabel("Observações das avarias")).toHaveValue("Detalhe fictício");
+    await expect(page.getByLabel("Cliente conferiu as condições registradas")).toBeChecked();
+    await expect.poll(() => canvas.evaluate(element => element.toDataURL())).toBe(signature);
+    expect(gets).toBe(originalGets);
+    expect(writes).toHaveLength(0);
+  }
+  const file = name => ({ name, mimeType: "image/png", buffer: Buffer.from(picture, "base64") });
   const cameraChooser = page.waitForEvent("filechooser");
-  await page.getByText("Tirar foto", { exact: true }).click();
+  await page.getByText(legacyCapture ? "Tirar / adicionar foto" : "Tirar foto", { exact: true }).click();
   const nativeCamera = await cameraChooser;
   expect(await nativeCamera.element().getAttribute("capture")).toBe("environment");
-  await expect(page.locator(".checklist-photo-grid img")).toHaveCount(0);
-  await nativeCamera.setFiles({ name: "camera-ficticia.png", mimeType: "image/png", buffer: Buffer.from(picture, "base64") });
+  if (!legacyCapture) await expect(page.locator(".checklist-photo-grid img")).toHaveCount(0);
+  await nativeCamera.setFiles(file("camera-ficticia.png"));
   await expect(page.locator(".checklist-photo-grid img")).toHaveCount(2);
+  await assertDraftPreserved();
 
-  const chooser = page.waitForEvent("filechooser");
-  await page.getByText("Selecionar da galeria", { exact: true }).click();
-  const fileChooser = await chooser;
-  expect(fileChooser.isMultiple()).toBe(true);
-  await expect(page.locator(".checklist-photo-grid img")).toHaveCount(0);
-  await fileChooser.setFiles([1, 2].map(index => ({ name: `galeria-ficticia-${index}.png`, mimeType: "image/png", buffer: Buffer.from(picture, "base64") })));
-  await expect(page.locator(".checklist-photo-grid img")).toHaveCount(4);
-  await expect(page.getByText("Foto 4", { exact: true })).toBeVisible();
-  expect(uploads).toBe(3);
+  if (!legacyCapture) {
+    const chooser = page.waitForEvent("filechooser");
+    await page.getByText("Selecionar da galeria", { exact: true }).click();
+    const fileChooser = await chooser;
+    expect(fileChooser.isMultiple()).toBe(true);
+    await expect(page.locator(".checklist-photo-grid img")).toHaveCount(0);
+    await fileChooser.setFiles([file("galeria-1.png"), file("galeria-2.png")]);
+    await expect(page.locator(".checklist-photo-grid img")).toHaveCount(4);
+    await expect(page.getByText("Foto 4", { exact: true })).toBeVisible();
+    expect(uploads).toBe(3);
+    await assertDraftPreserved();
+
+    // A partial batch must show the one confirmed photo and the failure.
+    failUploadAt = uploadAttempts + 2;
+    await page.locator('input[multiple][type="file"]').setInputFiles([file("sucesso.png"), file("falha.png")]);
+    await expect(page.locator(".checklist-photo-grid img")).toHaveCount(5);
+    await expect(page.getByText(/Algumas fotos não foram salvas:.*falha.png/)).toBeVisible();
+  } else {
+    failUploadAt = uploadAttempts + 1;
+    await page.locator('input[capture="environment"]').setInputFiles(file("falha.png"));
+    await expect(page.getByText("Falha fictícia ao salvar esta foto.", { exact: true })).toBeVisible();
+    await expect(page.locator(".checklist-photo-grid img")).toHaveCount(2);
+  }
+  await assertDraftPreserved();
+
+  // Failed deletion must not change the gallery; confirmed deletion changes only photos.
+  const beforeDelete = photos.length;
+  failDelete = true;
+  await page.getByRole("button", { name: "Excluir foto" }).first().click();
+  await expect(page.getByText("Falha fictícia ao excluir a foto.", { exact: true })).toBeVisible();
+  await expect(page.locator(".checklist-photo-grid img")).toHaveCount(beforeDelete);
+  await assertDraftPreserved();
+  failDelete = false;
+  await page.getByRole("button", { name: "Excluir foto" }).first().click();
+  await expect(page.locator(".checklist-photo-grid img")).toHaveCount(beforeDelete - 1);
+  await assertDraftPreserved();
+  await page.screenshot({ path: resolve(output, "checklist-photo-draft-preserved.png"), fullPage: true });
+
+  // Save manually afterwards: all draft values, signature and damage are still submitted.
+  await page.getByRole("button", { name: "Salvar rascunho" }).click();
+  await expect.poll(() => writes.length).toBe(1);
+  expect(writes[0]).toMatchObject({
+    km: 123456, fuel_level: 75, inspector: "Inspetor de teste", complaint: "Reclamação fictícia ainda não salva",
+    conditions: { "Rodas e pneus": "issue" }, accessories_notes: "Acessórios em conferência",
+    panel_lights: { ABS: true }, panel_notes: "Aviso fictício no painel",
+    functioning_notes: "Funcionamento em conferência", objects_left: "Objeto fictício",
+    damages: [{ type: "Risco", note: "Marca fictícia" }], damage_notes: "Detalhe fictício",
+    customer_confirmed: true, signature_data: signature,
+  });
+  await expect(page.getByRole("button", { name: "Salvar rascunho" })).toBeEnabled();
+  await page.reload();
+  await expect(page.locator(".checklist-photo-grid img")).toHaveCount(beforeDelete - 1);
+  await expect(page.getByLabel("Reclamação do cliente")).toHaveValue("Reclamação fictícia ainda não salva");
+  await expect(page.getByPlaceholder("Descrição da avaria")).toHaveValue("Marca fictícia");
+  await expect.poll(() => canvas.evaluate(element => element.toDataURL())).toBe(signature);
   expect(errors).toEqual([]);
   if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) throw Error("MOBILE_OVERFLOW");
-  console.log("Câmera nativa e seleção múltipla da galeria conferidas em viewport móvel com API e imagens fictícias.");
+  console.log("AUD-01: rascunho preservado após inclusão, falha parcial, exclusão, falha de exclusão e salvamento explícito em viewport móvel.");
 } finally {
   await browser?.close(); server.kill("SIGTERM");
   for (const file of files) rmSync(file, { force: true });
