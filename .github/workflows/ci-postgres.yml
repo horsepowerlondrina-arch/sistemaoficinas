@@ -43,6 +43,14 @@ jobs:
         run: npm run db:local:migrate
       - name: Seed fictitious local workshops
         run: npm run db:local:seed
+      - name: AUD-15 and AUD-21 read-only PostgreSQL metadata and query plan review
+        run: node scripts/audit-db-readonly.mjs
+      - name: Store disposable database review
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-db-readonly
+          path: ${{ runner.temp }}/audit-db-readonly
+          retention-days: 14
       - name: OPS-004 concurrent access and RLS regression
         run: npx tsx --test tests/workshopUsers.postgres.integration.ts
       - name: Three-plan onboarding and operational journey on PostgreSQL 17
@@ -72,6 +80,16 @@ jobs:
       - name: AUD-03 and AUD-04 preserved bookings and responsive customer records
         run: node scripts/test-audit-03-04-ui.mjs
         timeout-minutes: 3
+      - name: AUD-07, AUD-10, AUD-11 and AUD-19 session and capability regressions
+        run: node scripts/test-audit-followup-ui.mjs
+        timeout-minutes: 3
+      - name: Store defensive follow-up interface evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-followup-interface
+          path: ${{ runner.temp }}/audit-followup-ui
+          retention-days: 14
       - name: Store AUD-03 and AUD-04 interface evidence
         if: always()
         uses: actions/upload-artifact@v4

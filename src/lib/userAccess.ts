@@ -15,9 +15,9 @@ export function canOpenPath(session: Session, path: string) {
     return (
       can(session, "orders.view") &&
       (!/nova|novo|editar/.test(p) || can(session, "orders.edit")) &&
-      (!p.endsWith("/receber") || can(session, "finance.receive"))
+      (!p.endsWith("/receber") || (session.modules?.finance === false ? can(session, "orders.basic_receive") : can(session, "finance.receive")))
     );
-  if (p.startsWith("/checklists")) return can(session, "checklists.view");
+  if (p.startsWith("/checklists")) return can(session, "checklists.view") && (p !== "/checklists/novo" || can(session, "checklists.create"));
   if (p.startsWith("/agenda")) return session.modules?.agenda !== false && can(session, "checklists.view");
   if (
     p.startsWith("/cadastros") ||

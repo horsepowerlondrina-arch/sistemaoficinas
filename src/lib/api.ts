@@ -1,3 +1,10 @@
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number, readonly path: string) { super(message); this.name = "ApiError"; }
+}
+export const isSessionEndingError = (error: unknown) => error instanceof ApiError &&
+  (error.status === 401 || (error.path === "/session" && error.status === 403 &&
+    error.message === "O acesso operacional desta oficina está indisponível."));
+
 export async function api<T = any>(
   path: string,
   options: RequestInit = {},
@@ -13,7 +20,7 @@ export async function api<T = any>(
     );
   const result = await response.json();
   if (!response.ok)
-    throw new Error(result.error || "Não foi possível concluir.");
+    throw new ApiError(result.error || "Não foi possível concluir.", response.status, path);
   return result;
 }
 export const send = (path: string, data: unknown, method = "POST") =>
