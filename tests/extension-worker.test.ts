@@ -426,3 +426,17 @@ test("Sky captures explicit application and only an unambiguous selected departm
  assert.equal(scope.parseProduct({innerText:raw}).department,"");
  assert.equal(scope.parseProduct({innerText:raw.replace("Aplicação: Cobalt 1.8 2013 a 2016","")}).application,"");
 });
+
+test("Rolemar receives the current plate through the authorized supplier context", async () => {
+  const w = worker();
+  const rolemar = { url: "https://rolemarmaster.com/produtos", frameId: 0, tab: { id: 8 } };
+  await w.send(connect, app);
+  const vehicle = await w.send({ type: "HP_VEHICLE" }, rolemar);
+  assert.equal(vehicle.plate, "ABC1D23");
+  assert.equal(vehicle.token, undefined);
+  assert.equal((await w.send({ type: "HP_VEHICLE" }, { ...rolemar, frameId: 1 })).ok, false);
+  await w.send({ ...connect, target: { ...connect.target, plate: "DEF2345" } }, app);
+  assert.equal((await w.send({ type: "HP_VEHICLE" }, rolemar)).plate, "DEF2345");
+  const manifest = JSON.parse(readFileSync("extension/horse-power/manifest.json", "utf8"));
+  assert.ok(manifest.content_scripts.some((entry: any) => entry.matches.includes("https://rolemarmaster.com/*") && entry.js.includes("rolemar-plate.js")));
+});

@@ -40,7 +40,8 @@
   max-width: min(420px, calc(100vw - 56px));
 }
 #hp-sky-freight,
-#hp-sky-plate {
+#hp-sky-plate,
+#hp-rolemar-plate {
   display: grid;
   gap: 7px;
   width: 100%;
@@ -59,7 +60,8 @@
 #hp-sky-freight input:disabled {
   opacity: 0.6;
 }
-#hp-sky-plate button:disabled {
+#hp-sky-plate button:disabled,
+#hp-rolemar-plate button:disabled {
   opacity: 0.5;
   cursor: default;
 }

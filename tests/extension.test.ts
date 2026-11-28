@@ -440,21 +440,25 @@ test("extension discard removes staged captures and revokes bearer token", async
   }
 });
 
-test("Rolemar preserves unit cost including ST and quantity without Sky freight", async () => {
+test("one capture freight defaults to zero and is shared by Sky and Rolemar", async () => {
   const db = fixture();
   try {
-    const session = await beginCapture(db, ctx, "o", "session", 1750);
+    const session = await beginCapture(db, ctx, "o", "session");
+    assert.equal(session.freight_total, 0);
     await importCapture(db, session.token, { ...product(), source: "rolemar", cost: 3591, quantity: 2 });
-    await importCapture(db, session.token, { ...product(), code: "SKY-OTHER", cost: 10000, quantity: 1 });
+    await importCapture(db, session.token, { ...product(), code: "SKY-OTHER", cost: 3591, quantity: 1 });
     const staged = await captureState(db, ctx, "o");
     const rolemar = staged.staged_items.find(item => item.capture_source === "rolemar")!;
     assert.equal(rolemar.cost, 3591);
     assert.equal(rolemar.quantity, 2);
+    await updateCaptureFreight(db, session.token, 3000);
+    const updated = await captureState(db, ctx, "o");
+    assert.ok(updated.staged_items.every(item => item.cost === 4591));
     await updateStagedCaptureItem(db, ctx, "o", rolemar.id, { quantity: 3 });
     const final = await finishCapture(db, ctx, "o");
     const item = final.items.find(item => item.capture_source === "rolemar")!;
     assert.equal(item.quantity, 3);
-    assert.equal(item.cost, 3591);
-    assert.equal(final.items.find(item => item.capture_source === "sky")!.cost, 11750);
+    assert.equal(item.cost, 4341);
+    assert.equal(final.items.find(item => item.capture_source === "sky")!.cost, 4341);
   } finally { db.close(); }
 });

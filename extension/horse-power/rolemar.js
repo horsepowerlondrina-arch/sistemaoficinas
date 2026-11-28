@@ -14,33 +14,33 @@
     return matches.length === 1 ? Number(matches[0]) : null;
   }
 
-  function extract(element, cart) {
+  function extract(element) {
     const values = lines(element);
     const entries = values.map((line, index) => ({ index, match: line.replace(/\s+SIMILARES$/i, "").match(identity) })).filter(row => row.match);
     if (entries.length !== 1) return null;
     const { index, match } = entries[0];
-    const code = cart ? match[2] : match[1];
-    const brand = cart ? match[1] : match[2];
+    const code = match[1];
+    const brand = match[2];
     const name = values.slice(index + 1).find(line => !/^SIMILARES$/i.test(line));
     const qty = quantity(element);
     if (!name || name.length < 3 || !qty || qty > 1000 || !/^[\w./-]+$/.test(code) || /\.\.\.|…/.test(brand)) return null;
     const prices = [...element.innerText.matchAll(money)].map(row => cents(row[1]));
-    // Search cards show base, ST and final cost; the cart shows the line total.
-    if (cart ? prices.length !== 1 || !/\bTOTAL\b/i.test(element.innerText) : prices.length !== 3 || prices[0] + prices[1] !== prices[2]) return null;
-    const cost = cart ? Math.round(prices[0] / qty) : prices[2];
+    // Search cards show base, ST and final cost.
+    if (prices.length !== 3 || prices[0] + prices[1] !== prices[2]) return null;
+    const cost = prices[2];
     if (!cost || cost > 100000000) return null;
     return { source: "rolemar", name, code: normalize(code), brand: normalize(brand), quantity: qty, cost, price: 0, vehicle: {} };
   }
 
-  function findCards(root, cart) {
+  function findCards(root) {
     const found = new Map();
     const candidates = root.querySelectorAll("button,a,div,span");
     for (const candidate of candidates) {
       const text = normalize(candidate.innerText);
-      if (cart ? text !== "TOTAL" : text !== "Adicionar") continue;
+      if (text !== "Adicionar") continue;
       for (let node = candidate.parentElement; node && node !== root; node = node.parentElement) {
         if (node.id === "hp-sky-float") break;
-        const item = extract(node, cart);
+        const item = extract(node);
         if (item) { found.set(node, item); break; }
       }
     }
@@ -51,14 +51,11 @@
   panel.id = "hp-sky-float";
   panel.setAttribute("aria-label", "Captura Rolemar Horse Power");
   const status = document.createElement("strong");
-  const sendCart = document.createElement("button");
-  sendCart.type = "button";
-  sendCart.textContent = "Enviar carrinho à Horse Power";
   const open = document.createElement("button");
   open.type = "button";
   open.textContent = "Abrir OS";
   open.onclick = () => window.hpOpenQuote();
-  panel.append(status, sendCart, open);
+  panel.append(status, open);
   document.body.append(panel);
   window.hpMinimizePanel(panel);
 
@@ -66,32 +63,8 @@
     return window.hpSendCapture({ ...item, capture_id: crypto.randomUUID() });
   }
 
-  function cartRoot() {
-    const title = [...document.querySelectorAll("h1,h2,h3,h4,div,span")].find(node =>
-      normalize(node.innerText) === "VISUALIZAÇÃO DO CARRINHO" && node.getClientRects().length);
-    for (let node = title; node && node !== document.body; node = node.parentElement) {
-      if (/Finalizar pedido/i.test(node.innerText)) return node;
-    }
-    return null;
-  }
-
-  sendCart.onclick = async () => {
-    sendCart.disabled = true;
-    try {
-      const root = cartRoot();
-      if (!root) throw Error("Abra o carrinho da Rolemar primeiro.");
-      const items = [...findCards(root, true).values()];
-      if (!items.length) throw Error("Nenhum item completo identificado. Confira o carrinho.");
-      const totalLabels = lines(root).filter(line => line === "TOTAL").length;
-      if (totalLabels !== items.length) throw Error("Não foi possível conferir todos os itens do carrinho.");
-      let count = 0;
-      for (const item of items) { await send(item); count++; status.textContent = count + " item(ns) enviado(s)."; }
-    } catch (error) { status.textContent = error.message; }
-    finally { sendCart.disabled = false; }
-  };
-
   function scan() {
-    for (const [card] of findCards(document.body, false)) {
+    for (const [card] of findCards(document.body)) {
       if (card.querySelector(".hp-rolemar-send")) continue;
       const button = document.createElement("button");
       button.type = "button";
@@ -100,7 +73,7 @@
       button.onclick = async event => {
         event.preventDefault(); event.stopPropagation(); button.disabled = true;
         try {
-          const item = extract(card, false);
+          const item = extract(card);
           if (!item) throw Error("Confira código, marca, quantidade e custo final.");
           const result = await send(item);
           status.textContent = result.duplicate ? "Peça já enviada." : "Peça enviada para revisão.";

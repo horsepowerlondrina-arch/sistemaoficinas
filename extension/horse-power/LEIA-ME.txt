@@ -1,6 +1,3 @@
 EXTENSÃO HORSE POWER — SKY PEÇAS E ROLEMAR
 
-Esta é a fonte única da extensão Horse Power publicada na Chrome Web Store.
-A versão 1.5.0 captura peças do Sky Peças e da Rolemar no sistema Horse Power. Na Rolemar, envie um produto da pesquisa ou abra o carrinho e envie seus itens. Confira a quantidade e o custo com ST na revisão do orçamento.
-A instalação e as atualizações da versão comercial são feitas pela Chrome Web Store.
-Os itens pendentes e as conexões desta extensão permanecem no armazenamento da mesma identidade da loja.
+Versão 1.5.2. Envie peças individualmente de cada fornecedor para revisão na OS. A placa é preenchida automaticamente nos dois sites. Informe o frete total da compra na tela do sistema, com padrão zero.
