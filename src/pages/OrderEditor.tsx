@@ -674,7 +674,7 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
                       onClick={() => void startCapture("sky")}
                     >
                       <Package size={17} />
-                      Adicionar produto · Sky Peças
+                      Adicionar produto Site Fornecedor
                     </button>
                   )}
                   {!locked && itemKind==='service' && <RepairServicePicker key={form.vehicle_id||lookupPlate||'guest'} vehicle={{ ...(vehicle||lookedUp), ...(serviceModelTouched ? { service_link_mode: serviceModelId ? "manual" : "none" } : {}) }} modelId={serviceModelId} onModelChange={handleServiceModelChange} onAdd={item=>setForm(f=>({...f,items:[...f.items,item]}))}/>}

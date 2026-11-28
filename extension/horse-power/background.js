@@ -5,6 +5,7 @@ const appOrigins = new Set([
 const defaultAppOrigin = "https://oficinahorsepower.com.br";
 const sources = {
   "https://cliente.skypecas.com.br": "sky",
+  "https://rolemarmaster.com": "rolemar",
 };
 const ready = Promise.all([
   chrome.storage.local.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" }),

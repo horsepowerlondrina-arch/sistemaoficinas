@@ -149,7 +149,7 @@ export function CapturePanel({
   async function syncStagedItemsBeforeComplete() {
     if (catalog) return;
     for (const item of [...stagedItems]) {
-      if (item.capture_source !== "sky") continue;
+      if (!["sky", "rolemar"].includes(item.capture_source)) continue;
       await send(
         `/orders/${targetId}/capture-items/${item.capture_receipt || item.id}`,
         { quantity: Math.max(0, Math.round(Number(item.quantity || 0))) },
@@ -202,7 +202,7 @@ export function CapturePanel({
   return (
     <Modal
       title={
-        "Adicionar produto do Sky Peças"
+        "Adicionar produto Site Fornecedor"
       }
       description={
         catalog
@@ -214,7 +214,7 @@ export function CapturePanel({
       <div className="modal-body capture-panel">
         <p>
           {connected
-            ? `Conectado ${catalog ? "ao catálogo" : `ao atendimento #${number}`}. Vá ao fornecedor e clique em S.O. Teste • Enviar no item desejado.`
+            ? `Conectado ${catalog ? "ao catálogo" : `ao atendimento #${number}`}. Escolha o fornecedor e envie os produtos desejados.`
             : "Conecte a extensão para definir esta tela como destino dos envios."}
         </p>
         {connected && (
@@ -275,9 +275,10 @@ export function CapturePanel({
               target="_blank"
               rel="noreferrer"
             >
-              Abrir Sky Peças
+              Sky Peças
             </a>
           )}
+          {connected && <a className="button" href="https://rolemarmaster.com/" target="_blank" rel="noreferrer">Rolemar</a>}
         </div>
         {!connected && window.location.hostname === "sistema-oficinas-homologacao.vercel.app" && (
           <details>
@@ -314,11 +315,11 @@ export function CapturePanel({
                 <small>
                   {i.capture_source === "sky"
                     ? "Sky Peças"
-                    : i.capture_source
+                    : i.capture_source === "rolemar" ? "Rolemar" : i.capture_source
                       ? "Captura anterior"
                       : "Catálogo"}
                 </small>
-              {i.capture_source === "sky" && <label className="capture-inline-field">
+              {["sky", "rolemar"].includes(i.capture_source) && <label className="capture-inline-field">
                 <span>Categoria</span>
                 <select aria-label={`Categoria de ${i.name}`} value={i.category || ""} disabled={busy || categoryBusy} onChange={async (e) => {
                   const category = e.target.value;
@@ -334,7 +335,7 @@ export function CapturePanel({
                 </select>
               </label>}
               </span>
-              {!catalog && i.capture_source === "sky" ? (
+              {!catalog && ["sky", "rolemar"].includes(i.capture_source) ? (
                 <label className="capture-inline-field">
                   <span>Qtd.</span>
                   <NumericInput
@@ -391,7 +392,7 @@ export function CapturePanel({
           ))}
         </div>
         <p className="muted">
-          {"O custo do Sky Peças, o frete rateado e o preço sugerido ficam prontos para revisão antes da conclusão. A disponibilidade do fornecedor não representa o estoque da oficina."}
+          {"O custo do fornecedor, o frete do Sky Peças e o preço sugerido ficam prontos para revisão antes da conclusão. A disponibilidade do fornecedor não representa o estoque da oficina."}
         </p>
       </div>
       <div className="modal-footer">
