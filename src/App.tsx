@@ -51,7 +51,7 @@ import {
   CalendarDays,
   TriangleAlert,
 } from "lucide-react";
-import { api, send } from "./lib/api";
+import { api, send, isSessionEndingError } from "./lib/api";
 import { AppContext } from "./lib/context";
 import { today, initials, type Workspace, type Session } from "./lib/types";
 import { Modal, SearchBox, Empty } from "./components/ui";
@@ -70,6 +70,7 @@ export function App({ homePath = "/inicio" }: { homePath?: "/" | "/inicio" } = {
   const [data, setData] = useState<Workspace | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [sessionWarning, setSessionWarning] = useState(false);
   const [toast, setToast] = useState("");
   const [mobile, setMobile] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -93,10 +94,13 @@ export function App({ homePath = "/inicio" }: { homePath?: "/" | "/inicio" } = {
       ]);
       setSession(nextSession);
       setData(nextData);
+      setSessionWarning(false);
     } catch (e) {
-      if ((e as Error).message.includes("Entre na sua conta")) {
+      if (isSessionEndingError(e)) {
         clearOrderFilterSession(sessionStorage);
         setSession(null);
+        setData(null);
+        setSessionWarning(false);
       }
       else setLoadError((e as Error).message);
     } finally {
@@ -138,21 +142,36 @@ export function App({ homePath = "/inicio" }: { homePath?: "/" | "/inicio" } = {
     const timer = window.setInterval(async () => {
       if (busy) return;
       busy = true;
+      let confirmedAccessChange = false;
       try {
         const next = await api<Session>("/session");
         if (!active) return;
-        if (JSON.stringify(next.access) !== JSON.stringify(session.access) || next.tenant.id !== session.tenant.id || next.access?.orderScope === "assigned") {
+        confirmedAccessChange = JSON.stringify(next.access) !== JSON.stringify(session.access) ||
+          JSON.stringify(next.modules) !== JSON.stringify(session.modules) ||
+          next.tenant.id !== session.tenant.id || next.user.id !== session.user.id || next.role !== session.role;
+        if (confirmedAccessChange || next.access?.orderScope === "assigned") {
           const nextData = await api<Workspace>("/workspace");
           if (!active) return;
           setSession(next);
           setData(nextData);
         }
-      } catch {
-        if (active) { setSession(null); setData(null); }
+        setSessionWarning(false);
+      } catch (error) {
+        if (!active) return;
+        if (isSessionEndingError(error)) {
+          clearOrderFilterSession(sessionStorage);
+          setSession(null); setData(null); setSessionWarning(false);
+        } else if (confirmedAccessChange) {
+          // Never keep previously authorized data after a confirmed access change.
+          setData(null);
+          setLoadError("Seu acesso à oficina foi atualizado. Tente carregar novamente.");
+        } else {
+          setSessionWarning(true);
+        }
       } finally { busy = false; }
     }, 15000);
     return () => { active = false; window.clearInterval(timer); };
-  }, [session?.tenant.id, JSON.stringify(session?.access)]);
+  }, [session?.tenant.id, session?.user.id, session?.role, JSON.stringify(session?.access), JSON.stringify(session?.modules)]);
 
   useEffect(()=>{const changed=(event:Event)=>{const target=event.target as HTMLElement;const form=target.closest('main form');if(form)form.setAttribute('data-dirty','true');};document.addEventListener('input',changed);document.addEventListener('change',changed);return()=>{document.removeEventListener('input',changed);document.removeEventListener('change',changed);};},[]);
 
@@ -399,6 +418,7 @@ export function App({ homePath = "/inicio" }: { homePath?: "/" | "/inicio" } = {
             </div>
           </header>
           <main className="page-content">
+            {sessionWarning && <p className="session-connection-notice" role="status">Conexão temporariamente indisponível. Seus dados nesta tela foram preservados; o sistema tentará reconectar automaticamente.</p>}
             {!admin &&
             location.pathname !== homePath &&
             !/^\/ordens(?:\/[^/]+)?$/.test(location.pathname) ? (
@@ -486,12 +506,13 @@ export function App({ homePath = "/inicio" }: { homePath?: "/" | "/inicio" } = {
                   element={
                     <Empty
                       title="Página não encontrada"
+                      description="O endereço não corresponde a uma página disponível. Volte ao início."
                       action={
                         <button
                           className="button"
-                          onClick={() => navigate("/dashboard")}
+                          onClick={() => navigate("/inicio")}
                         >
-                          Voltar ao painel
+                          Voltar ao início
                         </button>
                       }
                     />

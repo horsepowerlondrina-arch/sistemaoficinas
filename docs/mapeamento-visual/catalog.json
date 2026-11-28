@@ -261,7 +261,7 @@
       "updatedAt": "2026-10-22",
       "commit": null,
       "freshness": "revisar",
-      "reason": "Captura real com dados fictícios feita em 22/10/2026. O commit de origem não foi registrado; recaptura Playwright e atualização do commit estão pendentes."
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
     },
     {
       "id": "checklist-novo",
@@ -276,7 +276,7 @@
       "updatedAt": "2026-10-22",
       "commit": null,
       "freshness": "revisar",
-      "reason": "Captura real com dados fictícios feita em 22/10/2026. O commit de origem não foi registrado; recaptura Playwright e atualização do commit estão pendentes."
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
     },
     {
       "id": "orcamento-novo",
@@ -351,7 +351,7 @@
       "updatedAt": "2026-10-22",
       "commit": null,
       "freshness": "revisar",
-      "reason": "Captura real com dados fictícios feita em 22/10/2026. O commit de origem não foi registrado; recaptura Playwright e atualização do commit estão pendentes."
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
     },
     {
       "id": "financeiro-receber",
@@ -366,7 +366,7 @@
       "updatedAt": "2026-10-22",
       "commit": null,
       "freshness": "revisar",
-      "reason": "Captura real com dados fictícios feita em 22/10/2026. O commit de origem não foi registrado; recaptura Playwright e atualização do commit estão pendentes."
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
     },
     {
       "id": "financeiro-caixa",
@@ -381,7 +381,7 @@
       "updatedAt": "2026-10-22",
       "commit": null,
       "freshness": "revisar",
-      "reason": "Captura real com dados fictícios feita em 22/10/2026. O commit de origem não foi registrado; recaptura Playwright e atualização do commit estão pendentes."
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
     },
     {
       "id": "financeiro-caixa-historico",
@@ -396,7 +396,7 @@
       "updatedAt": "2026-10-22",
       "commit": null,
       "freshness": "revisar",
-      "reason": "Captura real com dados fictícios feita em 22/10/2026. O commit de origem não foi registrado; recaptura Playwright e atualização do commit estão pendentes."
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
     },
     {
       "id": "financeiro-lucro-pecas",
@@ -411,7 +411,7 @@
       "updatedAt": "2026-10-22",
       "commit": null,
       "freshness": "revisar",
-      "reason": "Captura real com dados fictícios feita em 22/10/2026. O commit de origem não foi registrado; recaptura Playwright e atualização do commit estão pendentes."
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
     },
     {
       "id": "financeiro-lucro-servicos",
@@ -426,7 +426,7 @@
       "updatedAt": "2026-10-22",
       "commit": null,
       "freshness": "revisar",
-      "reason": "Captura real com dados fictícios feita em 22/10/2026. O commit de origem não foi registrado; recaptura Playwright e atualização do commit estão pendentes."
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
     },
     {
       "id": "cadastro-produtos",
@@ -440,8 +440,8 @@
       "image": "docs/mapeamento-visual/capturas/09-cadastros-servicos/produtos.png",
       "updatedAt": "2026-11-02",
       "commit": "b2ca47dda74859162d1c81866caab8c774c8a689",
-      "freshness": "atual",
-      "reason": null
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
     },
     {
       "id": "catalogo-tempos",
@@ -560,8 +560,8 @@
       "image": "docs/mapeamento-visual/capturas/14-configuracoes/dados-oficina-a.png",
       "updatedAt": "2026-11-10",
       "commit": "87f4e7157094219d64c30322a5d954aeb2fca465",
-      "freshness": "atual",
-      "reason": null
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
     },
     {
       "id": "config-geral-taxas",
@@ -575,8 +575,8 @@
       "image": "docs/mapeamento-visual/capturas/14-configuracoes/geral-e-taxas.png",
       "updatedAt": "2026-11-01",
       "commit": "26770cc4da2ccbf9de3620882b0a87066fdce927",
-      "freshness": "atual",
-      "reason": null
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
     },
     {
       "id": "config-mao-obra",
@@ -590,8 +590,8 @@
       "image": "docs/mapeamento-visual/capturas/14-configuracoes/mao-de-obra.png",
       "updatedAt": "2026-11-01",
       "commit": "56b226764ee6420a52bdff3a41bd459113618460",
-      "freshness": "atual",
-      "reason": null
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
     },
     {
       "id": "config-lucro-pecas",
@@ -605,8 +605,8 @@
       "image": "docs/mapeamento-visual/capturas/14-configuracoes/lucro-pecas-terceiros.png",
       "updatedAt": "2026-11-10",
       "commit": "87f4e7157094219d64c30322a5d954aeb2fca465",
-      "freshness": "atual",
-      "reason": null
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
     },
     {
       "id": "login-painel-central",
@@ -950,8 +950,8 @@
       "image": "docs/mapeamento-visual/capturas/09-cadastros-servicos/produtos-desktop.png",
       "updatedAt": "2026-11-02",
       "commit": "b2ca47dda74859162d1c81866caab8c774c8a689",
-      "freshness": "atual",
-      "reason": null
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
     },
     {
       "id": "catalogo-tempos-desktop",
@@ -1100,8 +1100,8 @@
       "image": "docs/mapeamento-visual/capturas/14-configuracoes/dados-oficina-a-desktop.png",
       "updatedAt": "2026-11-10",
       "commit": "87f4e7157094219d64c30322a5d954aeb2fca465",
-      "freshness": "atual",
-      "reason": null
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
     },
     {
       "id": "config-geral-taxas-desktop",
@@ -1115,8 +1115,8 @@
       "image": "docs/mapeamento-visual/capturas/14-configuracoes/geral-e-taxas-desktop.png",
       "updatedAt": "2026-11-01",
       "commit": "26770cc4da2ccbf9de3620882b0a87066fdce927",
-      "freshness": "atual",
-      "reason": null
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
     },
     {
       "id": "config-mao-obra-desktop",
@@ -1130,8 +1130,8 @@
       "image": "docs/mapeamento-visual/capturas/14-configuracoes/mao-de-obra-desktop.png",
       "updatedAt": "2026-11-01",
       "commit": "56b226764ee6420a52bdff3a41bd459113618460",
-      "freshness": "atual",
-      "reason": null
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
     },
     {
       "id": "config-lucro-pecas-desktop",
@@ -1145,8 +1145,8 @@
       "image": "docs/mapeamento-visual/capturas/14-configuracoes/lucro-pecas-terceiros-desktop.png",
       "updatedAt": "2026-11-10",
       "commit": "87f4e7157094219d64c30322a5d954aeb2fca465",
-      "freshness": "atual",
-      "reason": null
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
     },
     {
       "id": "cliente-novo",
@@ -1230,8 +1230,9 @@
       "image": "docs/mapeamento-visual/capturas/05-checklist/checklist-photo-mobile.png",
       "updatedAt": "2026-11-18",
       "commit": "922676979c1ded9a642575b7043be5cdd27d7304",
-      "reason": "Captura da interface real com API e dados fictícios no CI PostgreSQL 17 #974; a câmera do aparelho exige validação manual.",
-      "driver": "checklist-photo-interface"
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI.",
+      "driver": "checklist-photo-interface",
+      "freshness": "revisar"
     },
     {
       "id": "checklist-finalizado",
@@ -1685,8 +1686,8 @@
       "image": "docs/mapeamento-visual/capturas/05-checklist/cad005-checklist-desktop.png",
       "updatedAt": "2026-10-30",
       "commit": "f6e2a4cb13517dc8f57dc1703586ce27268d004c",
-      "freshness": "atual",
-      "reason": null
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
     },
     {
       "id": "cad005-checklist-mobile",
@@ -1700,8 +1701,8 @@
       "image": "docs/mapeamento-visual/capturas/05-checklist/cad005-checklist-mobile.png",
       "updatedAt": "2026-10-30",
       "commit": "f6e2a4cb13517dc8f57dc1703586ce27268d004c",
-      "freshness": "atual",
-      "reason": null
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
     },
     {
       "id": "cad005-order-desktop",
@@ -1903,8 +1904,8 @@
       "image": "docs/mapeamento-visual/capturas/14-configuracoes/config-conta-integracoes-desktop.png",
       "updatedAt": "2026-11-10",
       "commit": "87f4e7157094219d64c30322a5d954aeb2fca465",
-      "freshness": "atual",
-      "reason": null
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
     },
     {
       "id": "config-conta-integracoes-mobile",
@@ -1918,8 +1919,8 @@
       "image": "docs/mapeamento-visual/capturas/14-configuracoes/config-conta-integracoes-mobile.png",
       "updatedAt": "2026-11-10",
       "commit": "87f4e7157094219d64c30322a5d954aeb2fca465",
-      "freshness": "atual",
-      "reason": null
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
     },
     {
       "id": "ops002-machine-editor-desktop",
@@ -1933,8 +1934,8 @@
       "image": "docs/mapeamento-visual/capturas/14-configuracoes/ops002-machine-editor-desktop.png",
       "updatedAt": "2026-11-01",
       "commit": "26770cc4da2ccbf9de3620882b0a87066fdce927",
-      "freshness": "atual",
-      "reason": null
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
     },
     {
       "id": "ops002-receipt-desktop",
@@ -1948,8 +1949,8 @@
       "image": "docs/mapeamento-visual/capturas/08-financeiro/ops002-receipt-desktop.png",
       "updatedAt": "2026-11-14",
       "commit": "94fa2812fa6090116c74c9a9f830de8c2ed378d3",
-      "freshness": "atual",
-      "reason": null
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
     },
     {
       "id": "ops002-machine-editor-mobile",
@@ -1963,8 +1964,8 @@
       "image": "docs/mapeamento-visual/capturas/14-configuracoes/ops002-machine-editor-mobile.png",
       "updatedAt": "2026-11-01",
       "commit": "26770cc4da2ccbf9de3620882b0a87066fdce927",
-      "freshness": "atual",
-      "reason": null
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
     },
     {
       "id": "ops002-receipt-mobile",
@@ -1978,8 +1979,8 @@
       "image": "docs/mapeamento-visual/capturas/08-financeiro/ops002-receipt-mobile.png",
       "updatedAt": "2026-11-01",
       "commit": "26770cc4da2ccbf9de3620882b0a87066fdce927",
-      "freshness": "atual",
-      "reason": null
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
     },
     {
       "id": "stripe-admin-desktop",
@@ -2012,8 +2013,8 @@
       "image": "docs/mapeamento-visual/capturas/14-configuracoes/stripe-oficina-desktop.png",
       "updatedAt": "2026-11-05",
       "commit": "ffa6ae17881c2848a19a373d48599d99fc35ef4f",
-      "freshness": "atual",
-      "reason": "CI #583. Dados exclusivamente fictícios; integração PostgreSQL validada separadamente."
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
     },
     {
       "id": "stripe-oficina-mobile",
@@ -2029,8 +2030,8 @@
       "image": "docs/mapeamento-visual/capturas/14-configuracoes/stripe-oficina-mobile.png",
       "updatedAt": "2026-11-05",
       "commit": "ffa6ae17881c2848a19a373d48599d99fc35ef4f",
-      "freshness": "atual",
-      "reason": "CI #583. Dados exclusivamente fictícios; integração PostgreSQL validada separadamente."
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
     },
     {
       "id": "hp-financeiro-pass-desktop",
@@ -2044,8 +2045,8 @@
       "image": "docs/mapeamento-visual/capturas/08-financeiro/hp-financeiro-pass-desktop.png",
       "updatedAt": "2026-11-14",
       "commit": "a07dad78170222e83e10afecc24b294cc95cb2eb",
-      "freshness": "atual",
-      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente.",
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI.",
       "driver": "financial-interface"
     },
     {
@@ -2060,8 +2061,8 @@
       "image": "docs/mapeamento-visual/capturas/08-financeiro/hp-financeiro-pass-mobile.png",
       "updatedAt": "2026-11-14",
       "commit": "a07dad78170222e83e10afecc24b294cc95cb2eb",
-      "freshness": "atual",
-      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente.",
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI.",
       "driver": "financial-interface"
     },
     {
@@ -2076,8 +2077,8 @@
       "image": "docs/mapeamento-visual/capturas/08-financeiro/hp-financeiro-pass-interest-desktop.png",
       "updatedAt": "2026-11-14",
       "commit": "a07dad78170222e83e10afecc24b294cc95cb2eb",
-      "freshness": "atual",
-      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente.",
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI.",
       "driver": "financial-interface"
     },
     {
@@ -2092,8 +2093,8 @@
       "image": "docs/mapeamento-visual/capturas/08-financeiro/hp-financeiro-pass-interest-mobile.png",
       "updatedAt": "2026-11-14",
       "commit": "a07dad78170222e83e10afecc24b294cc95cb2eb",
-      "freshness": "atual",
-      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente.",
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI.",
       "driver": "financial-interface"
     },
     {
@@ -2108,8 +2109,8 @@
       "image": "docs/mapeamento-visual/capturas/08-financeiro/hp-financeiro-gains-desktop.png",
       "updatedAt": "2026-11-14",
       "commit": "a07dad78170222e83e10afecc24b294cc95cb2eb",
-      "freshness": "atual",
-      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente.",
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI.",
       "driver": "operational-reports-interface"
     },
     {
@@ -2124,8 +2125,8 @@
       "image": "docs/mapeamento-visual/capturas/08-financeiro/hp-financeiro-gains-mobile.png",
       "updatedAt": "2026-11-14",
       "commit": "a07dad78170222e83e10afecc24b294cc95cb2eb",
-      "freshness": "atual",
-      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente.",
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI.",
       "driver": "operational-reports-interface"
     },
     {
@@ -2140,8 +2141,8 @@
       "image": "docs/mapeamento-visual/capturas/08-financeiro/hp-financeiro-services-desktop.png",
       "updatedAt": "2026-11-14",
       "commit": "a07dad78170222e83e10afecc24b294cc95cb2eb",
-      "freshness": "atual",
-      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente.",
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI.",
       "driver": "operational-reports-interface"
     },
     {
@@ -2156,8 +2157,8 @@
       "image": "docs/mapeamento-visual/capturas/08-financeiro/hp-financeiro-services-mobile.png",
       "updatedAt": "2026-11-14",
       "commit": "a07dad78170222e83e10afecc24b294cc95cb2eb",
-      "freshness": "atual",
-      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente.",
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI.",
       "driver": "operational-reports-interface"
     },
     {
@@ -2172,8 +2173,8 @@
       "image": "docs/mapeamento-visual/capturas/14-configuracoes/ops004-users-desktop.png",
       "updatedAt": "2026-11-15",
       "commit": "794eeb0f56b2cd13a634812e74945cab86d83690",
-      "freshness": "atual",
-      "reason": null,
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI.",
       "driver": "ops004-interface"
     },
     {
@@ -2188,8 +2189,8 @@
       "image": "docs/mapeamento-visual/capturas/14-configuracoes/ops004-permissions-desktop.png",
       "updatedAt": "2026-11-15",
       "commit": "794eeb0f56b2cd13a634812e74945cab86d83690",
-      "freshness": "atual",
-      "reason": null,
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI.",
       "driver": "ops004-interface"
     },
     {
@@ -2204,8 +2205,8 @@
       "image": "docs/mapeamento-visual/capturas/14-configuracoes/ops004-staff-desktop.png",
       "updatedAt": "2026-11-15",
       "commit": "794eeb0f56b2cd13a634812e74945cab86d83690",
-      "freshness": "atual",
-      "reason": null,
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI.",
       "driver": "ops004-interface"
     },
     {
@@ -2220,8 +2221,8 @@
       "image": "docs/mapeamento-visual/capturas/14-configuracoes/ops004-approvals-desktop.png",
       "updatedAt": "2026-11-15",
       "commit": "794eeb0f56b2cd13a634812e74945cab86d83690",
-      "freshness": "atual",
-      "reason": null,
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI.",
       "driver": "ops004-interface"
     },
     {
@@ -2236,8 +2237,8 @@
       "image": "docs/mapeamento-visual/capturas/14-configuracoes/ops004-users-mobile.png",
       "updatedAt": "2026-11-15",
       "commit": "794eeb0f56b2cd13a634812e74945cab86d83690",
-      "freshness": "atual",
-      "reason": null,
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI.",
       "driver": "ops004-interface"
     },
     {
@@ -2252,8 +2253,8 @@
       "image": "docs/mapeamento-visual/capturas/14-configuracoes/ops004-permissions-mobile.png",
       "updatedAt": "2026-11-15",
       "commit": "794eeb0f56b2cd13a634812e74945cab86d83690",
-      "freshness": "atual",
-      "reason": null,
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI.",
       "driver": "ops004-interface"
     },
     {
@@ -2268,8 +2269,8 @@
       "image": "docs/mapeamento-visual/capturas/14-configuracoes/ops004-staff-mobile.png",
       "updatedAt": "2026-11-15",
       "commit": "794eeb0f56b2cd13a634812e74945cab86d83690",
-      "freshness": "atual",
-      "reason": null,
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI.",
       "driver": "ops004-interface"
     },
     {
@@ -2284,8 +2285,8 @@
       "image": "docs/mapeamento-visual/capturas/14-configuracoes/ops004-approvals-mobile.png",
       "updatedAt": "2026-11-15",
       "commit": "794eeb0f56b2cd13a634812e74945cab86d83690",
-      "freshness": "atual",
-      "reason": null,
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI.",
       "driver": "ops004-interface"
     },
     {
@@ -2428,8 +2429,8 @@
       "image": "docs/mapeamento-visual/capturas/08-financeiro/monthly-payables-desktop.png",
       "updatedAt": "2026-11-15",
       "commit": "9bfc575c784b77cf424ec8f5f4c5188989ff841e",
-      "freshness": "atual",
-      "reason": null,
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI.",
       "driver": "monthly-expenses-interface"
     },
     {
@@ -2444,8 +2445,8 @@
       "image": "docs/mapeamento-visual/capturas/08-financeiro/monthly-planning-desktop.png",
       "updatedAt": "2026-11-15",
       "commit": "9bfc575c784b77cf424ec8f5f4c5188989ff841e",
-      "freshness": "atual",
-      "reason": null,
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI.",
       "driver": "monthly-expenses-interface"
     },
     {
@@ -2460,8 +2461,8 @@
       "image": "docs/mapeamento-visual/capturas/08-financeiro/monthly-config-desktop.png",
       "updatedAt": "2026-11-15",
       "commit": "9bfc575c784b77cf424ec8f5f4c5188989ff841e",
-      "freshness": "atual",
-      "reason": null,
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI.",
       "driver": "monthly-expenses-interface"
     },
     {
@@ -2476,8 +2477,8 @@
       "image": "docs/mapeamento-visual/capturas/08-financeiro/monthly-payables-mobile.png",
       "updatedAt": "2026-11-15",
       "commit": "9bfc575c784b77cf424ec8f5f4c5188989ff841e",
-      "freshness": "atual",
-      "reason": null,
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI.",
       "driver": "monthly-expenses-interface"
     },
     {
@@ -2492,8 +2493,8 @@
       "image": "docs/mapeamento-visual/capturas/08-financeiro/monthly-planning-mobile.png",
       "updatedAt": "2026-11-15",
       "commit": "9bfc575c784b77cf424ec8f5f4c5188989ff841e",
-      "freshness": "atual",
-      "reason": null,
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI.",
       "driver": "monthly-expenses-interface"
     },
     {
@@ -2508,8 +2509,8 @@
       "image": "docs/mapeamento-visual/capturas/08-financeiro/monthly-config-mobile.png",
       "updatedAt": "2026-11-15",
       "commit": "9bfc575c784b77cf424ec8f5f4c5188989ff841e",
-      "freshness": "atual",
-      "reason": null,
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI.",
       "driver": "monthly-expenses-interface"
     },
     {
@@ -2524,8 +2525,8 @@
       "image": "docs/mapeamento-visual/capturas/20-agenda/agenda-lista-desktop.png",
       "updatedAt": "2026-11-28",
       "commit": "b6ca0d3e0d28f8c76f0fddf0fca3f2d761adee1a",
-      "freshness": "atual",
-      "reason": null,
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI.",
       "driver": "agenda-interface"
     },
     {
@@ -2540,8 +2541,8 @@
       "image": "docs/mapeamento-visual/capturas/20-agenda/agenda-novo-desktop.png",
       "updatedAt": "2026-11-28",
       "commit": "b6ca0d3e0d28f8c76f0fddf0fca3f2d761adee1a",
-      "freshness": "atual",
-      "reason": null,
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI.",
       "driver": "agenda-interface"
     },
     {
@@ -2556,8 +2557,8 @@
       "image": "docs/mapeamento-visual/capturas/20-agenda/agenda-dia-fechado-mobile.png",
       "updatedAt": "2026-11-28",
       "commit": "b6ca0d3e0d28f8c76f0fddf0fca3f2d761adee1a",
-      "freshness": "atual",
-      "reason": null,
+      "freshness": "revisar",
+      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI.",
       "driver": "agenda-interface"
     },
     {
@@ -2591,6 +2592,70 @@
       "freshness": "atual",
       "reason": null,
       "driver": "people-register-interface"
+    },
+    {
+      "id": "aud07-session-temporary-mobile",
+      "module": "05-checklist",
+      "title": "Conexão temporariamente indisponível",
+      "description": "Aviso durante edição de checklist; rascunho preservado até a recuperação.",
+      "route": "/checklists/fixture",
+      "kind": "Estado",
+      "viewport": "mobile",
+      "status": "pendente",
+      "image": "docs/mapeamento-visual/capturas/05-checklist/aud07-session-temporary-mobile.png",
+      "updatedAt": null,
+      "commit": null,
+      "freshness": "revisar",
+      "reason": "Evidência gerada pelo CI audit-followup-interface com dados fictícios; aguarda inclusão do PNG revisado.",
+      "driver": "audit-followup-interface"
+    },
+    {
+      "id": "aud11-checklist-readonly-mobile",
+      "module": "05-checklist",
+      "title": "Checklist em modo somente leitura",
+      "description": "Perfil de consulta visualiza o rascunho sem ações de escrita.",
+      "route": "/checklists/fixture",
+      "kind": "Estado",
+      "viewport": "mobile",
+      "status": "pendente",
+      "image": "docs/mapeamento-visual/capturas/05-checklist/aud11-checklist-readonly-mobile.png",
+      "updatedAt": null,
+      "commit": null,
+      "freshness": "revisar",
+      "reason": "Evidência gerada pelo CI audit-followup-interface com dados fictícios; aguarda inclusão do PNG revisado.",
+      "driver": "audit-followup-interface"
+    },
+    {
+      "id": "aud10-finance-permissions-desktop",
+      "module": "08-financeiro",
+      "title": "Abas financeiras por permissão",
+      "description": "Perfil de consulta com escopo atribuído; caixa e lucratividade não aparecem.",
+      "route": "/financeiro",
+      "kind": "Estado",
+      "viewport": "desktop",
+      "status": "pendente",
+      "image": "docs/mapeamento-visual/capturas/08-financeiro/aud10-finance-permissions-desktop.png",
+      "updatedAt": null,
+      "commit": null,
+      "freshness": "revisar",
+      "reason": "Evidência gerada pelo CI audit-followup-interface com dados fictícios; aguarda inclusão do PNG revisado.",
+      "driver": "audit-followup-interface"
+    },
+    {
+      "id": "aud19-billing-disabled-desktop",
+      "module": "14-configuracoes",
+      "title": "Conta sem cobrança comercial",
+      "description": "Aba de assinatura oculta quando o ambiente não oferece cobrança comercial.",
+      "route": "/configuracoes?aba=conta",
+      "kind": "Estado",
+      "viewport": "desktop",
+      "status": "pendente",
+      "image": "docs/mapeamento-visual/capturas/14-configuracoes/aud19-billing-disabled-desktop.png",
+      "updatedAt": null,
+      "commit": null,
+      "freshness": "revisar",
+      "reason": "Evidência gerada pelo CI audit-followup-interface com dados fictícios; aguarda inclusão do PNG revisado.",
+      "driver": "audit-followup-interface"
     }
   ],
   "flows": [
