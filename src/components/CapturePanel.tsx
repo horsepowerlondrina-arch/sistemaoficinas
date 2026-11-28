@@ -287,10 +287,10 @@ export function CapturePanel({
               <li>Baixe e extraia o pacote de teste em uma pasta permanente.</li>
               <li>Abra <code>chrome://extensions</code> e ative o modo desenvolvedor.</li>
               <li>Clique em “Carregar sem compactação” e selecione a pasta extraída.</li>
-              <li>No Sky Peças, use o botão “S.O. Teste • Enviar” para enviar à homologação.</li>
+              <li>Desative temporariamente a extensão comercial, recarregue as páginas e use a extensão de teste nos fornecedores.</li>
             </ol>
             <p className="muted">
-              Esta extensão tem nome, armazenamento e conexão separados. Ela funciona somente com a homologação e pode permanecer instalada junto à extensão Horse Power da Chrome Web Store. Não remova a versão comercial.
+              A extensão de teste conecta somente à homologação. Reative a versão comercial ao terminar o teste.
             </p>
             <a className="button" href="/downloads/sistema-oficinas-test-extension.zip" download>
               Baixar extensão de teste INT-015 (.zip)
