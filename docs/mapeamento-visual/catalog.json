@@ -1237,7 +1237,8 @@
       "image": "docs/mapeamento-visual/capturas/05-checklist/checklist-photo-mobile.png",
       "updatedAt": "2026-11-18",
       "commit": "5d634cce5b3b91af135fa9dcfdef444f658442d2",
-      "reason": "Captura da interface real com API e dados fictícios no CI PostgreSQL 17 #973; a câmera do aparelho exige validação manual."
+      "reason": "Captura da interface real com API e dados fictícios no CI PostgreSQL 17 #973; a câmera do aparelho exige validação manual.",
+      "driver": "checklist-photo-interface"
     },
     {
       "id": "checklist-finalizado",
@@ -2779,7 +2780,8 @@
       "updatedAt": null,
       "commit": null,
       "freshness": "revisar",
-      "reason": "Captura com dados fictícios em ambiente descartável pendente; a migração da Agenda ainda não foi aplicada ao banco de testes."
+      "reason": "Captura dedicada do CI com agenda fictícia e validação explícita de estados.",
+      "driver": "agenda-interface"
     },
     {
       "id": "agenda-novo-desktop",
@@ -2794,7 +2796,8 @@
       "updatedAt": null,
       "commit": null,
       "freshness": "revisar",
-      "reason": "Captura com dados fictícios em ambiente descartável pendente; a migração da Agenda ainda não foi aplicada ao banco de testes."
+      "reason": "Captura dedicada do CI com agenda fictícia e validação explícita de estados.",
+      "driver": "agenda-interface"
     }
   ],
   "flows": [
