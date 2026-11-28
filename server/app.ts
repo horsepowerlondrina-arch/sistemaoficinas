@@ -435,7 +435,7 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
       await updateCaptureFreight(
         db,
         token,
-        integer.parse(req.body.freight_total ?? 1750),
+        integer.parse(req.body.freight_total ?? 0),
       ),
     );
   });
@@ -973,7 +973,7 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
         res.locals.context,
         String(req.params.id),
         tokenFrom(req),
-        integer.parse(req.body.freight_total ?? req.body.freight_unit ?? 1750),
+        integer.parse(req.body.freight_total ?? req.body.freight_unit ?? 0),
         z.string().uuid().optional().parse(req.body.batch_id),
       ),
     );
@@ -1021,7 +1021,7 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
         res.locals.context,
         String(req.params.id),
         tokenFrom(req),
-        integer.parse(req.body.freight_total ?? req.body.freight_unit ?? 1750),
+        integer.parse(req.body.freight_total ?? req.body.freight_unit ?? 0),
         z.string().uuid().optional().parse(req.body.batch_id),
       ),
     ),
