@@ -477,6 +477,7 @@ export function ChecklistEditor() {
   const removePhoto = async (photoId: string) => {
     if (!record) return;
     setBusy(true);
+    setError("");
     try {
       await send(
         `/checklists/${record.id}/photos/${photoId}`,
