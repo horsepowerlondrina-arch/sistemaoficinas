@@ -239,7 +239,7 @@
       input.type = "number";
       input.min = "0";
       input.step = "0.01";
-      input.value = "17.50";
+      input.value = "0.00";
       input.addEventListener("change", async () => {
         const cents = Math.max(
           0,
@@ -277,7 +277,7 @@
       if (input) {
         input.disabled = !info.connected;
         if (document.activeElement !== input)
-          input.value = ((info.freightTotal ?? 1750) / 100).toFixed(2);
+          input.value = ((info.freightTotal ?? 0) / 100).toFixed(2);
       }
     } catch {
       if (e) e.textContent = "Conecte uma OS na Horse Power";

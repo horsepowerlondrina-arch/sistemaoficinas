@@ -15,10 +15,9 @@ test("Rolemar search captures the final price with ST", () => {
   assert.equal(item.quantity, 2);
 });
 
-test("Rolemar cart converts line total into unit cost", () => {
-  const item = parser(card("PERFECT | TDI1003\nTERMINAL DE DIRECAO LD\nTOTAL\nR$ 71,82", 2), true);
-  assert.equal(item.code, "TDI1003");
-  assert.equal(item.cost, 3591);
+test("Rolemar cart rows are not captured after removing bulk send", () => {
+  assert.equal(parser(card("PERFECT | TDI1003\nTERMINAL DE DIRECAO LD\nTOTAL\nR$ 71,82", 2)), null);
+  assert.ok(!script.includes("sendAllCart"));
 });
 
 test("Rolemar rejects uncertain totals and truncated data", () => {

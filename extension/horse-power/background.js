@@ -106,7 +106,7 @@ async function handle(msg, sender) {
         : "",
       freightTotal: Number.isInteger(msg.target.freight_total)
         ? msg.target.freight_total
-        : 1750,
+        : 0,
       batchId: typeof msg.target.batch_id === "string" ? msg.target.batch_id : "",
       origin,
       tabId: sender.tab.id,
@@ -133,7 +133,7 @@ async function handle(msg, sender) {
       plateAutofill: true,
       catalogCapture: true,
       label: visibleTarget?.label,
-      freightTotal: visibleTarget?.freightTotal ?? 1750,
+      freightTotal: visibleTarget?.freightTotal ?? 0,
     };
   }
   if (
