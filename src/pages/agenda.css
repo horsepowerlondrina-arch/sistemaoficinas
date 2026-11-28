@@ -11,3 +11,10 @@
 .agenda-booking { display: grid; gap: 5px; min-width: 128px; overflow-wrap: anywhere; }
 .agenda-legend { display: flex; gap: 8px; }
 .agenda-legend span { padding: 4px 8px; border-radius: 4px; }
+
+.agenda-day-closed small { display: block; font-size: 10px; margin-top: 3px; }
+.agenda-day-closed:not(.primary) { color: #64748b; background: #f1f5f9; }
+.agenda-outside-hours { margin: 16px 0; padding: 16px; border: 1px solid #e1b95c; background: #fff9e8; border-radius: 8px; }
+.agenda-outside-hours h3 { margin-top: 0; }
+.agenda-outside-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; margin-top: 12px; }
+.agenda-outside-list .agenda-booking { padding: 12px; background: white; border: 1px solid #e4d8b9; border-radius: 6px; }

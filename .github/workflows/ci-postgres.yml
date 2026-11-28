@@ -64,6 +64,16 @@ jobs:
           retention-days: 14
       - name: Horse Power cash balance regression on PostgreSQL 17
         run: npx tsx --test tests/hpFinancial.postgres.integration.ts
+      - name: AUD-03 and AUD-04 preserved bookings and responsive customer records
+        run: node scripts/test-audit-03-04-ui.mjs
+        timeout-minutes: 3
+      - name: Store AUD-03 and AUD-04 interface evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-03-04-interface
+          path: ${{ runner.temp }}/audit-03-04-ui
+          retention-days: 14
       - name: Financial report and mixed payment regression
         run: |
           node scripts/test-operational-reports-ui.mjs
@@ -117,6 +127,10 @@ jobs:
           name: ops004-users-interface
           path: ${{ runner.temp }}/ops004-users-ui
           retention-days: 14
+      - name: AUD-05 validate dedicated visual evidence and expected pages
+        run: |
+          node --test tests/visual-capture-policy.test.mjs
+          node scripts/assert-dedicated-visual-evidence.mjs
       - name: Capture visual screens in isolated environment
         run: npm run visual:capture -- --start --no-write --output-dir "${{ runner.temp }}/map-001-captures"
         env:

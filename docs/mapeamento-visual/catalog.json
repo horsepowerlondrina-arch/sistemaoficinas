@@ -91,6 +91,11 @@
       "id": "18-resultados",
       "name": "Resultados da oficina",
       "description": "Área retirada da interface; os relatórios permanecem em Financeiro."
+    },
+    {
+      "id": "20-agenda",
+      "name": "Agenda da oficina",
+      "description": "Reserva de horários, busca interna por placa e entrada por checklist."
     }
   ],
   "entries": [
@@ -195,8 +200,8 @@
       "image": "docs/mapeamento-visual/capturas/03-clientes/clientes-lista-oficina-a.png",
       "updatedAt": "2026-11-02",
       "commit": "1ff8b23afa9003fed6f1135c110aeb02920c9a8e",
-      "freshness": "atual",
-      "reason": null
+      "freshness": "revisar",
+      "reason": "Captura anterior ao AUD-04; consulte a nova evidência responsiva do CI no mesmo módulo."
     },
     {
       "id": "clientes-lista-b",
@@ -211,7 +216,7 @@
       "updatedAt": "2026-10-22",
       "commit": null,
       "freshness": "revisar",
-      "reason": "Captura real com dados fictícios feita em 22/10/2026. O commit de origem não foi registrado; recaptura Playwright e atualização do commit estão pendentes."
+      "reason": "Captura anterior ao AUD-04; consulte a nova evidência responsiva do CI no mesmo módulo."
     },
     {
       "id": "veiculos-lista-a",
@@ -225,8 +230,8 @@
       "image": "docs/mapeamento-visual/capturas/04-veiculos/veiculos-lista-oficina-a.png",
       "updatedAt": "2026-11-02",
       "commit": "1ff8b23afa9003fed6f1135c110aeb02920c9a8e",
-      "freshness": "atual",
-      "reason": null
+      "freshness": "revisar",
+      "reason": "Captura anterior ao AUD-04; consulte a nova evidência responsiva do CI no mesmo módulo."
     },
     {
       "id": "veiculos-lista-b",
@@ -241,7 +246,7 @@
       "updatedAt": "2026-10-22",
       "commit": null,
       "freshness": "revisar",
-      "reason": "Captura real com dados fictícios feita em 22/10/2026. O commit de origem não foi registrado; recaptura Playwright e atualização do commit estão pendentes."
+      "reason": "Captura anterior ao AUD-04; consulte a nova evidência responsiva do CI no mesmo módulo."
     },
     {
       "id": "checklist-lista",
@@ -705,8 +710,8 @@
       "image": "docs/mapeamento-visual/capturas/03-clientes/clientes-lista-oficina-a-desktop.png",
       "updatedAt": "2026-11-02",
       "commit": "1ff8b23afa9003fed6f1135c110aeb02920c9a8e",
-      "freshness": "atual",
-      "reason": null
+      "freshness": "revisar",
+      "reason": "Captura anterior ao AUD-04; consulte a nova evidência responsiva do CI no mesmo módulo."
     },
     {
       "id": "clientes-lista-b-desktop",
@@ -735,8 +740,8 @@
       "image": "docs/mapeamento-visual/capturas/04-veiculos/veiculos-lista-oficina-a-desktop.png",
       "updatedAt": "2026-11-02",
       "commit": "1ff8b23afa9003fed6f1135c110aeb02920c9a8e",
-      "freshness": "atual",
-      "reason": null
+      "freshness": "revisar",
+      "reason": "Captura anterior ao AUD-04; consulte a nova evidência responsiva do CI no mesmo módulo."
     },
     {
       "id": "veiculos-lista-b-desktop",
@@ -1225,7 +1230,8 @@
       "image": "docs/mapeamento-visual/capturas/05-checklist/checklist-photo-mobile.png",
       "updatedAt": "2026-11-18",
       "commit": "922676979c1ded9a642575b7043be5cdd27d7304",
-      "reason": "Captura da interface real com API e dados fictícios no CI PostgreSQL 17 #974; a câmera do aparelho exige validação manual."
+      "reason": "Captura da interface real com API e dados fictícios no CI PostgreSQL 17 #974; a câmera do aparelho exige validação manual.",
+      "driver": "checklist-photo-interface"
     },
     {
       "id": "checklist-finalizado",
@@ -2039,7 +2045,8 @@
       "updatedAt": "2026-11-14",
       "commit": "a07dad78170222e83e10afecc24b294cc95cb2eb",
       "freshness": "atual",
-      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente."
+      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente.",
+      "driver": "financial-interface"
     },
     {
       "id": "hp-financeiro-pass-mobile",
@@ -2054,7 +2061,8 @@
       "updatedAt": "2026-11-14",
       "commit": "a07dad78170222e83e10afecc24b294cc95cb2eb",
       "freshness": "atual",
-      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente."
+      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente.",
+      "driver": "financial-interface"
     },
     {
       "id": "hp-financeiro-pass-interest-desktop",
@@ -2069,7 +2077,8 @@
       "updatedAt": "2026-11-14",
       "commit": "a07dad78170222e83e10afecc24b294cc95cb2eb",
       "freshness": "atual",
-      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente."
+      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente.",
+      "driver": "financial-interface"
     },
     {
       "id": "hp-financeiro-pass-interest-mobile",
@@ -2084,7 +2093,8 @@
       "updatedAt": "2026-11-14",
       "commit": "a07dad78170222e83e10afecc24b294cc95cb2eb",
       "freshness": "atual",
-      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente."
+      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente.",
+      "driver": "financial-interface"
     },
     {
       "id": "hp-financeiro-gains-desktop",
@@ -2099,7 +2109,8 @@
       "updatedAt": "2026-11-14",
       "commit": "a07dad78170222e83e10afecc24b294cc95cb2eb",
       "freshness": "atual",
-      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente."
+      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente.",
+      "driver": "operational-reports-interface"
     },
     {
       "id": "hp-financeiro-gains-mobile",
@@ -2114,14 +2125,15 @@
       "updatedAt": "2026-11-14",
       "commit": "a07dad78170222e83e10afecc24b294cc95cb2eb",
       "freshness": "atual",
-      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente."
+      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente.",
+      "driver": "operational-reports-interface"
     },
     {
       "id": "hp-financeiro-services-desktop",
       "module": "08-financeiro",
       "title": "Horse Power — Lucro dos serviços com custo próprio",
       "description": "Componente real da versão definitiva com dados fictícios e requisições externas bloqueadas no CI. Não representa transação de produção.",
-      "route": "/financeiro/lucro-servicos",
+      "route": "/financeiro/servicos",
       "kind": "Relatório",
       "viewport": "desktop",
       "status": "capturada",
@@ -2129,14 +2141,15 @@
       "updatedAt": "2026-11-14",
       "commit": "a07dad78170222e83e10afecc24b294cc95cb2eb",
       "freshness": "atual",
-      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente."
+      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente.",
+      "driver": "operational-reports-interface"
     },
     {
       "id": "hp-financeiro-services-mobile",
       "module": "08-financeiro",
       "title": "Horse Power — Lucro dos serviços com custo próprio",
       "description": "Componente real da versão definitiva com dados fictícios e requisições externas bloqueadas no CI. Não representa transação de produção.",
-      "route": "/financeiro/lucro-servicos",
+      "route": "/financeiro/servicos",
       "kind": "Relatório",
       "viewport": "mobile",
       "status": "capturada",
@@ -2144,7 +2157,8 @@
       "updatedAt": "2026-11-14",
       "commit": "a07dad78170222e83e10afecc24b294cc95cb2eb",
       "freshness": "atual",
-      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente."
+      "reason": "GitHub Actions 43663504991: PostgreSQL 17 e captura isolada de componente.",
+      "driver": "operational-reports-interface"
     },
     {
       "id": "ops004-users-desktop",
@@ -2497,6 +2511,86 @@
       "freshness": "atual",
       "reason": null,
       "driver": "monthly-expenses-interface"
+    },
+    {
+      "id": "agenda-lista-desktop",
+      "module": "20-agenda",
+      "title": "Agenda da semana",
+      "description": "Grade de horários e reservas preservadas, inclusive fora do expediente atual.",
+      "route": "/agenda",
+      "kind": "Lista",
+      "viewport": "desktop",
+      "status": "capturada",
+      "image": "docs/mapeamento-visual/capturas/20-agenda/agenda-lista-desktop.png",
+      "updatedAt": "2026-11-28",
+      "commit": "b6ca0d3e0d28f8c76f0fddf0fca3f2d761adee1a",
+      "freshness": "atual",
+      "reason": null,
+      "driver": "agenda-interface"
+    },
+    {
+      "id": "agenda-novo-desktop",
+      "module": "20-agenda",
+      "title": "Novo agendamento",
+      "description": "Formulário de agendamento fictício em um horário livre.",
+      "route": "/agenda",
+      "kind": "Formulário",
+      "viewport": "desktop",
+      "status": "capturada",
+      "image": "docs/mapeamento-visual/capturas/20-agenda/agenda-novo-desktop.png",
+      "updatedAt": "2026-11-28",
+      "commit": "b6ca0d3e0d28f8c76f0fddf0fca3f2d761adee1a",
+      "freshness": "atual",
+      "reason": null,
+      "driver": "agenda-interface"
+    },
+    {
+      "id": "agenda-dia-fechado-mobile",
+      "module": "20-agenda",
+      "title": "Agenda em dia fechado",
+      "description": "Reserva anterior visível mesmo após alteração do expediente; sem novas vagas.",
+      "route": "/agenda",
+      "kind": "Lista",
+      "viewport": "mobile",
+      "status": "capturada",
+      "image": "docs/mapeamento-visual/capturas/20-agenda/agenda-dia-fechado-mobile.png",
+      "updatedAt": "2026-11-28",
+      "commit": "b6ca0d3e0d28f8c76f0fddf0fca3f2d761adee1a",
+      "freshness": "atual",
+      "reason": null,
+      "driver": "agenda-interface"
+    },
+    {
+      "id": "aud04-clientes-mobile",
+      "module": "03-clientes",
+      "title": "Clientes — tabela responsiva",
+      "description": "Registros fictícios com texto longo, tabela com rolagem interna e ações acessíveis (390 px).",
+      "route": "/cadastros?aba=clientes",
+      "kind": "Lista",
+      "viewport": "mobile",
+      "status": "capturada",
+      "image": "docs/mapeamento-visual/capturas/03-clientes/aud04-clientes-mobile.png",
+      "updatedAt": "2026-11-28",
+      "commit": "b6ca0d3e0d28f8c76f0fddf0fca3f2d761adee1a",
+      "freshness": "atual",
+      "reason": null,
+      "driver": "people-register-interface"
+    },
+    {
+      "id": "aud04-veiculos-mobile",
+      "module": "04-veiculos",
+      "title": "Veículos — tabela responsiva",
+      "description": "Registros fictícios com texto longo, tabela com rolagem interna e ações acessíveis (390 px).",
+      "route": "/cadastros?aba=veiculos",
+      "kind": "Lista",
+      "viewport": "mobile",
+      "status": "capturada",
+      "image": "docs/mapeamento-visual/capturas/04-veiculos/aud04-veiculos-mobile.png",
+      "updatedAt": "2026-11-28",
+      "commit": "b6ca0d3e0d28f8c76f0fddf0fca3f2d761adee1a",
+      "freshness": "atual",
+      "reason": null,
+      "driver": "people-register-interface"
     }
   ],
   "flows": [

@@ -1,3 +1,5 @@
+if (process.env.LOCAL_HOMOLOGATION === "true") throw new Error("Capturas exigem PostgreSQL descartável.");
+import {isGenericCapture,assertCapturePage} from "./visual-capture-policy.mjs";
 import {captureCardMachines,capturedOrders,capturedProducts} from "./capture-card-machines.mjs";
 import { spawn, execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -55,7 +57,7 @@ if (args.includes("--affected")) {
 }
 if (moduleFilter && !catalog.modules.some((module) => module.id === moduleFilter)) throw new Error(`Módulo desconhecido: ${moduleFilter}`);
 
-const candidates = catalog.entries.filter((entry) => entry.driver !== "monthly-expenses-interface" && entry.driver !== "admin-interface" && entry.driver !== "ops004-interface" && entry.image && entry.route.startsWith("/") && (!selectedModules || selectedModules.has(entry.module)) && entry.id !== "login-painel-central");
+const candidates = catalog.entries.filter(entry => isGenericCapture(entry) && (!selectedModules || selectedModules.has(entry.module)));
 if (!selectedModules || selectedModules.has("14-configuracoes")) {
   for (const viewport of ["desktop","mobile"]) {
     const id = "config-conta-integracoes-" + viewport;
@@ -102,9 +104,13 @@ try {
   let est009Reference = "";
   const outputFor = (entry) => noWrite ? join(outputDir, `${entry.id}.png`) : resolve(root, entry.image);
   const save = async (page, entry) => {
+    console.log("Validando captura: " + entry.id);
+    const executionErrors = [];
+    const collectError = error => executionErrors.push(error.message);
+    page.on("pageerror", collectError);
     const status = await page.goto(new URL(entry.route, baseUrl).toString(), { waitUntil: "domcontentloaded", timeout: 30000 });
     if (!status?.ok()) throw new Error(`A tela ${entry.id} respondeu HTTP ${status?.status() || "sem resposta"}.`);
-    await page.getByRole("main").first().waitFor({ state: "visible", timeout: 15000 }).catch(() => {});
+    await assertCapturePage(page, entry, expect);
     if (entry.id.startsWith("est009-os-private-")) {
       await page.getByRole("button", { name: "Adicionar produtos e serviços" }).click();
       await page.getByRole("button", { name: "Serviços", exact: true }).click();
@@ -208,12 +214,14 @@ try {
         await expect(stockRegion.getByText("2 un.")).toBeVisible();
       }
     }
-    await page.waitForTimeout(300);
+    await assertCapturePage(page, entry, expect, true);
+    expect(executionErrors, "Erro JavaScript na captura " + entry.id).toEqual([]);
     const path = outputFor(entry);
     mkdirSync(dirname(path), { recursive: true });
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path, fullPage: !(entry.id.startsWith("cad005-") && /register|review/.test(entry.id)), animations: "disabled" });
     if (stockRoute) await page.unroute("**/api/workspace", stockRoute);
+    page.off("pageerror", collectError);
     return path;
   };
   let captures = 0;
@@ -237,7 +245,7 @@ try {
     await page.getByLabel("Senha", { exact: true }).fill(credential.password);
     const [loginResponse] = await Promise.all([page.waitForResponse((response) => response.url().endsWith("/api/login") && response.request().method() === "POST"), page.getByRole("button", { name: "Entrar na oficina" }).click()]);
     if (loginResponse.status() !== 200) throw new Error("A autenticação com a conta fictícia de teste falhou; nenhuma credencial foi exibida.");
-    await page.getByRole("heading", { name: "Início" }).waitFor({ state: "visible", timeout: 15000 }).catch(() => {});
+    await expect(page.getByRole("heading", { name: "Por onde vamos começar?", exact: true })).toBeVisible({timeout:15000});
     for (const entry of entries) {
       await page.setViewportSize(entry.viewport === "desktop" ? { width: 1440, height: 1000 } : { width: 390, height: 844 });
       await save(page, entry);
