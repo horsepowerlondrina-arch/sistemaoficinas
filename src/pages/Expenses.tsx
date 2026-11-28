@@ -12,6 +12,7 @@ import {
 import { api, send } from "../lib/api";
 import { money, today, type Entity } from "../lib/types";
 import { useApp } from "../lib/context";
+import { canOpenPath } from "../lib/userAccess";
 import {
   PageHeading,
   Field,
@@ -21,18 +22,16 @@ import {
   SearchBox,
 } from "../components/ui";
 export function FinanceNav() {
-  return (
-    <div className="tabs finance-nav">
-      <NavLink to="/financeiro" end>
-        Contas a pagar
-      </NavLink>
-      <NavLink to="/financeiro/receber">Contas a receber</NavLink>
-      <NavLink to="/financeiro/caixa">Caixa</NavLink>
-      <NavLink to="/financeiro/pecas">Lucro das peças</NavLink>
-      <NavLink to="/financeiro/servicos">Lucro dos serviços</NavLink>
-      <NavLink to="/financeiro/ganhos">Ganhos por período</NavLink>
-    </div>
-  );
+  const { session } = useApp();
+  const links = [
+    ["/financeiro", "Contas a pagar"], ["/financeiro/receber", "Contas a receber"],
+    ["/financeiro/caixa", "Caixa"], ["/financeiro/pecas", "Lucro das peças"],
+    ["/financeiro/servicos", "Lucro dos serviços"], ["/financeiro/ganhos", "Ganhos por período"],
+  ];
+  return <div className="tabs finance-nav">
+    {session.modules?.finance !== false && links.filter(([path]) => canOpenPath(session, path)).map(([path, label]) =>
+      <NavLink key={path} to={path} end={path === "/financeiro"}>{label}</NavLink>)}
+  </div>;
 }
 export function Expenses({ cash = false }: { cash?: boolean }) {
   const { data, notify } = useApp();

@@ -3,11 +3,15 @@ import { useEffect, useMemo, useState } from "react";
 import { Camera, ClipboardCheck, Plus } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../lib/api";
+import { useApp } from "../lib/context";
+import { can } from "../lib/userAccess";
 import { dateLabel, type Entity } from "../lib/types";
 import { Empty, PageHeading, SearchBox } from "../components/ui";
 
 export function Checklists() {
   const navigate = useNavigate();
+  const { session } = useApp();
+  const mayCreate = can(session, "checklists.create");
   const [params] = useSearchParams();
   const orderId = params.get("order") || "";
   const initialSearch = params.get("q") || "";
@@ -41,7 +45,7 @@ export function Checklists() {
         eyebrow="ENTRADA DO VEÍCULO"
         title="Checklists"
         description="Comece pela placa, registre a entrada e deixe o sistema abrir uma OS no status Orçamento ao finalizar."
-        actions={
+        actions={mayCreate && (
           <button
             className="button primary"
             onClick={() =>
@@ -53,7 +57,7 @@ export function Checklists() {
             <Plus size={18} />
             Novo checklist
           </button>
-        }
+        )}
       />
       {error && <div className="error-box">{error}</div>}
       <section className="panel">
@@ -106,9 +110,9 @@ export function Checklists() {
             description={
               orderId
                 ? "Ainda não existe checklist vinculado a esta OS."
-                : "Crie o primeiro checklist de entrada do veículo."
+                : mayCreate ? "Crie o primeiro checklist de entrada do veículo." : "Ainda não há checklists disponíveis para consulta."
             }
-            action={
+            action={mayCreate && (
               <button
                 className="button"
                 onClick={() =>
@@ -120,7 +124,7 @@ export function Checklists() {
                 <Plus size={16} />
                 Novo checklist
               </button>
-            }
+            )}
           />
         )}
       </section>

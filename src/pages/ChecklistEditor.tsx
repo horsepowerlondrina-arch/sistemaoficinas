@@ -21,6 +21,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { api, send } from "../lib/api";
 import { compressChecklistPhoto } from "../lib/checklistPhotoCompression";
 import { useApp } from "../lib/context";
+import { can } from "../lib/userAccess";
 import type { Entity } from "../lib/types";
 import { Empty, Field, PageHeading } from "../components/ui";
 import { PlateField } from "../components/PlateField";
@@ -219,6 +220,8 @@ export function ChecklistEditor() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const { data, session, notify, refresh } = useApp();
+  const mayEdit = can(session, "checklists.edit");
+  const mayFinalize = mayEdit && can(session, "checklists.finalize");
   const orderParam = params.get("order") || "";
   const appointmentParam = params.get("agenda") || "";
   const initialOrder = data.orders.find((o) => o.id === orderParam);
@@ -323,6 +326,7 @@ export function ChecklistEditor() {
   );
 
   const create = async () => {
+    if (!can(session, "checklists.create")) return;
     setBusy(true);
     setError("");
     try {
@@ -360,7 +364,7 @@ export function ChecklistEditor() {
   });
 
   const save = async (silent = false) => {
-    if (!record || record.status !== "draft") return record;
+    if (!mayEdit || !record || record.status !== "draft") return record;
     setBusy(true);
     setError("");
     try {
@@ -381,7 +385,7 @@ export function ChecklistEditor() {
   };
 
   const finalize = async () => {
-    if (!record) return;
+    if (!mayFinalize || !record || record.status !== "draft") return;
     if (!(record.photos || []).length) {
       const proceed = window.confirm(
         "Nenhuma foto foi registrada. Deseja finalizar o checklist mesmo assim?",
@@ -425,7 +429,7 @@ export function ChecklistEditor() {
   };
 
   const upload = async (files: File[]) => {
-    if (!files.length || !record) {
+    if (!mayEdit || !files.length || !record || record.status !== "draft") {
       setPhotoPickerActive(false);
       return;
     }
@@ -475,7 +479,7 @@ export function ChecklistEditor() {
   const preparePhotoPicker = () => flushSync(() => setPhotoPickerActive(true));
 
   const removePhoto = async (photoId: string) => {
-    if (!record) return;
+    if (!mayEdit || !record || record.status !== "draft") return;
     setBusy(true);
     setError("");
     try {
@@ -767,11 +771,12 @@ export function ChecklistEditor() {
     return (
       <Empty
         title="Checklist não encontrado"
-        description={error || "O registro não pôde ser carregado."}
+        description={error && error !== "Checklist não encontrado" ? error : "O registro não pôde ser carregado. Verifique se ainda está disponível na oficina."}
+        action={<button className="button" onClick={() => navigate("/checklists")}>Voltar aos checklists</button>}
       />
     );
 
-  const locked = record.status === "completed";
+  const locked = record.status === "completed" || !mayEdit;
   const set = (key: string, value: any) =>
     setRecord((current) =>
       current ? { ...current, [key]: value } : current,
@@ -809,7 +814,7 @@ export function ChecklistEditor() {
         {locked && (
           <div className="checklist-readonly">
             <CheckCircle2 size={18} />
-            Checklist finalizado · somente leitura
+            {record.status === "completed" ? "Checklist finalizado · somente leitura" : "Seu perfil permite apenas consultar este checklist."}
           </div>
         )}
 
@@ -1227,14 +1232,14 @@ export function ChecklistEditor() {
               <Save size={17} />
               {busy ? "Salvando..." : "Salvar rascunho"}
             </button>
-            <button
+            {mayFinalize && <button
               className="button primary"
               disabled={busy}
               onClick={() => void finalize()}
             >
               <CheckCircle2 size={17} />
               Finalizar checklist
-            </button>
+            </button>}
           </div>
         )}
       </div>

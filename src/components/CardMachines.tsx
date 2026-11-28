@@ -67,7 +67,7 @@ export function CardMachineChoice({
         {error ||
           (rate === undefined
             ? "Cadastre ou selecione uma máquina ativa com taxa para esta modalidade e parcelas."
-            : `Taxa total da operação: ${(rate / 100).toFixed(2)}%`)}
+            : `Taxa total da operação: ${(rate / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`)}
       </p>
     </div>
   );

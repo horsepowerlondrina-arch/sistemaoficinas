@@ -49,6 +49,7 @@ export interface Session {
   tenants: Entity[];
   role: string;
   support_available?: boolean;
+  commercial_billing_available?: boolean;
   modules?: Record<string, boolean>;
 }
 export const money = (value: number) =>

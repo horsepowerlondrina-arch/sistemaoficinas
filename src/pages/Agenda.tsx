@@ -1,5 +1,6 @@
 import "./agenda.css";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { can } from "../lib/userAccess";
 import { ClipboardCheck, Plus, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { api, send } from "../lib/api";
@@ -58,6 +59,14 @@ export function Agenda() {
   const day = week.includes(selected) ? selected : (openDays.find(value => value >= weekDay) || openDays[0] || week[0]);
   const working = workingFor(day);
   const mechanics = data.professionals.filter(p => p.active && p.productive !== 0 && p.productive !== false);
+  const maySchedule = can(session, "checklists.create");
+  const creationUnavailable = !maySchedule ? "Seu perfil permite apenas consultar a agenda." :
+    !working ? "Dia fechado para novos agendamentos." :
+    day < currentDay ? "Dias anteriores não aceitam novos agendamentos." :
+    !mechanics.length ? "Cadastre um profissional ativo em Cadastros > Profissionais para receber agendamentos." : "";
+  const selectedDay = useRef(day);
+  selectedDay.current = day;
+  const loadVersion = useRef(0);
   const toMinutes = (value: string) => Number(value.slice(0, 2)) * 60 + Number(value.slice(3, 5));
   const timeLabel = (value: number) => `${String(Math.floor(value / 60)).padStart(2, "0")}:${String(value % 60).padStart(2, "0")}`;
   const opening = working ? toMinutes(working.open) : 0;
@@ -89,17 +98,26 @@ export function Agenda() {
   const knownCustomer = data.customers.find(c => c.id === knownVehicle?.customer_id);
 
   const load = async () => {
-    if (!day) { setRows([]); setLoading(false); return; }
+    if (selectedDay.current !== day) return;
+    const version = ++loadVersion.current;
+    const current = () => version === loadVersion.current && selectedDay.current === day;
     setLoading(true);
     setError("");
-    try { setRows(await api<Appointment[]>(`/agenda?date=${encodeURIComponent(day)}`)); }
-    catch (e) { setError((e as Error).message); }
-    finally { setLoading(false); }
+    try {
+      const next = await api<Appointment[]>(`/agenda?date=${encodeURIComponent(day)}`);
+      if (current()) setRows(next);
+    } catch (e) { if (current()) setError((e as Error).message); }
+    finally { if (current()) setLoading(false); }
   };
-  useEffect(() => { void load(); }, [day]);
+  useEffect(() => {
+    setRows([]);
+    void load();
+    return () => { ++loadVersion.current; };
+  }, [day]);
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
+    if (creationUnavailable) { setFormError(creationUnavailable); return; }
     if (!checkedPlate) { setFormError("Informe uma placa válida para pesquisar o cadastro."); return; }
     if (!day || !working) { setFormError("Selecione um dia de atendimento em Configurações ou na Agenda."); return; }
     setBusy(true); setFormError("");
@@ -114,6 +132,7 @@ export function Agenda() {
     finally { setBusy(false); }
   };
   const cancel = async (row: Appointment) => {
+    if (!maySchedule) return;
     if (!window.confirm(`Cancelar o agendamento de ${row.plate}?`)) return;
     setBusy(true); setError("");
     try { await send(`/agenda/${row.id}/cancel`, {}); await load(); notify("Agendamento cancelado."); }
@@ -126,14 +145,14 @@ export function Agenda() {
                     <strong>{row.starts_at.slice(11)}–{row.ends_at.slice(11)}</strong>
                     <span>{row.customer_name}</span><span>{row.planned_services}</span>
                     {outside && <span className="muted">{data.professionals.find(p => p.id === row.professional_id)?.name || "Sem mecânico atribuído"}</span>}
-                    {row.status === "scheduled" && day === today() && <button className="button" onClick={() => navigate(`/checklists/novo?agenda=${encodeURIComponent(row.id)}`)}><ClipboardCheck size={16}/> Checklist</button>}
-                    {row.status === "scheduled" && <button className="button" disabled={busy} onClick={() => void cancel(row)}><X size={16}/> Cancelar</button>}
-                    {row.status === "arrived" && row.checklist_id && <button className="button" onClick={() => navigate(`/checklists/${row.checklist_id}`)}>Abrir checklist</button>}
+                    {row.status === "scheduled" && day === today() && maySchedule && session.modules?.checklists !== false && <button className="button" onClick={() => navigate(`/checklists/novo?agenda=${encodeURIComponent(row.id)}`)}><ClipboardCheck size={16}/> Checklist</button>}
+                    {row.status === "scheduled" && maySchedule && <button className="button" disabled={busy} onClick={() => void cancel(row)}><X size={16}/> Cancelar</button>}
+                    {row.status === "arrived" && row.checklist_id && session.modules?.checklists !== false && <button className="button" onClick={() => navigate(`/checklists/${row.checklist_id}`)}>Abrir checklist</button>}
   </div>;
 
   return <>
     <PageHeading eyebrow="GESTÃO" title="Agenda" description="Organize a chegada dos veículos conforme os horários de atendimento da oficina."
-      actions={<button className="button primary" disabled={!working} onClick={() => { setFormError(""); setCreating(true); }}><Plus size={17}/> Novo agendamento</button>} />
+      actions={<button className="button primary" disabled={Boolean(creationUnavailable)} title={creationUnavailable || undefined} onClick={() => { setFormError(""); setCreating(true); }}><Plus size={17}/> Novo agendamento</button>} />
     <section className="panel agenda-panel">
       <div className="agenda-day-toolbar">
         <button className="button" onClick={() => setWeekDay(shiftDate(weekDay, -7))}>Semana anterior</button>
@@ -146,13 +165,14 @@ export function Agenda() {
           onClick={() => setSelected(value)}>{DAYS[new Date(`${value}T12:00:00Z`).getUTCDay()].slice(0, 3)}<br/>{value.slice(8)}{!workingFor(value) && <small>Fechado</small>}</button>)}
       </div>
       <p className="muted">{working && !working.closed ? `Atendimento: ${working.open}–${working.close}${working.break_start ? ` · intervalo ${working.break_start}–${working.break_end}` : ""}` : "Dia fechado para novos agendamentos. Reservas existentes continuam disponíveis."}</p>
+      {creationUnavailable && working && <p className="muted">{creationUnavailable}</p>}
       {error && <div className="error-box" role="alert">{error}</div>}
       {!loading && outsideRows.length > 0 && <section className="agenda-outside-hours" aria-label="Agendamentos fora do expediente atual">
         <h3>Agendamentos fora do expediente atual</h3>
         <p>Reservas anteriores foram preservadas. Confira os horários e, se necessário, cancele e reagende manualmente.</p>
         <div className="agenda-outside-list">{outsideRows.map(row => renderBooking(row, true))}</div>
       </section>}
-      {loading ? <p>Carregando agenda...</p> : !working ? (!outsideRows.length && <Empty title="Nenhum agendamento neste dia" description="Dia fechado para novos agendamentos."/>) : !gridRows.length ? <Empty title="Nenhum mecânico ativo" description="Cadastre um profissional em Gestão para receber agendamentos."/> :
+      {loading ? <p>Carregando agenda...</p> : !working ? (!outsideRows.length && <Empty title="Nenhum agendamento neste dia" description="Dia fechado para novos agendamentos."/>) : !gridRows.length ? <Empty title="Nenhum mecânico ativo" description="Cadastre um profissional ativo em Cadastros > Profissionais para receber agendamentos."/> :
         <div className="agenda-grid-scroll">
           <table className="agenda-grid">
             <thead><tr><th scope="col">Mecânico</th>{slots.map(slot => <th key={slot} scope="col">{timeLabel(slot)}</th>)}</tr></thead>
@@ -166,7 +186,7 @@ export function Agenda() {
                   toMinutes(working.break_start) < limit && toMinutes(working.break_end) > slot);
                 const startsHere = assigned.filter(row => !outsideHours(row) && Math.max(toMinutes(row.starts_at.slice(11)), opening) >= slot &&
                   Math.max(toMinutes(row.starts_at.slice(11)), opening) < limit);
-                const canBook = !!working && !occupied && !paused && day >= currentDay && mechanics.some(p => p.id === mechanic.id);
+                const canBook = !creationUnavailable && !occupied && !paused && mechanics.some(p => p.id === mechanic.id);
                 return <td key={slot} className={paused ? "agenda-break" : occupied ? "agenda-occupied" : canBook ? "agenda-free agenda-bookable" : "agenda-free"}>
                   {startsHere.map(row => renderBooking(row))}
                   {canBook && <button type="button" className="agenda-slot" aria-label={`Agendar ${mechanic.name} às ${timeLabel(slot)}`} onClick={() => {
