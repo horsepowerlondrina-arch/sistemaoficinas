@@ -415,6 +415,15 @@ export function ChecklistEditor() {
     }
   };
 
+  // Photo mutations are persisted independently of the checklist draft.
+  // Merge only the confirmed photo change into the latest local record, so
+  // unsaved fields (including damage marks and signature) remain untouched.
+  const appendPhoto = (checklistId: string, photo: Entity) => {
+    setRecord(current => current?.id === checklistId
+      ? { ...current, photos: [...(current.photos || []).filter((item: Entity) => item.id !== photo.id), photo] }
+      : current);
+  };
+
   const upload = async (files: File[]) => {
     if (!files.length || !record) {
       setPhotoPickerActive(false);
@@ -439,13 +448,16 @@ export function ChecklistEditor() {
           });
           const result = await response.json();
           if (!response.ok) throw new Error(result.error || "Não foi possível salvar a foto.");
+          if (typeof result.id !== "string" || !result.id) {
+            throw new Error("Não foi possível confirmar a foto salva.");
+          }
+          appendPhoto(record.id, { id: result.id, kind: "other", mime: "image/jpeg" });
           saved++;
         } catch (cause) {
           failed.push(`${file.name}: ${(cause as Error).message}`);
         }
       }
       if (saved) {
-        await load();
         notify(`${saved} ${saved === 1 ? "foto adicionada" : "fotos adicionadas"}.`);
       }
       if (files.length > selected.length) failed.push(`Limite de 40 fotos: ${files.length - selected.length} não enviada(s).`);
@@ -465,13 +477,16 @@ export function ChecklistEditor() {
   const removePhoto = async (photoId: string) => {
     if (!record) return;
     setBusy(true);
+    setError("");
     try {
       await send(
         `/checklists/${record.id}/photos/${photoId}`,
         {},
         "DELETE",
       );
-      await load();
+      setRecord(current => current?.id === record.id
+        ? { ...current, photos: (current.photos || []).filter((photo: Entity) => photo.id !== photoId) }
+        : current);
       notify("Foto excluída.");
     } catch (e) {
       setError((e as Error).message);
@@ -1032,6 +1047,7 @@ export function ChecklistEditor() {
                         type="button"
                         className="icon-button danger"
                         aria-label="Excluir foto"
+                        disabled={busy}
                         onClick={() => void removePhoto(photo.id)}
                       >
                         <Trash2 size={15} />
