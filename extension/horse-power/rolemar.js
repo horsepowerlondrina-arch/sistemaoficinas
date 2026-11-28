@@ -75,8 +75,20 @@
     return null;
   }
 
-  sendCart.onclick = async () => {
+  let sendingCart = false;
+  async function sendAllCart(event) {
+    event?.preventDefault();
+    event?.stopPropagation();
+    if (sendingCart) return;
+    sendingCart = true;
+    const cartButton = document.querySelector(".hp-rolemar-cart-send");
     sendCart.disabled = true;
+    if (cartButton) cartButton.disabled = true;
+    const report = message => {
+      status.textContent = message;
+      const result = document.querySelector(".hp-rolemar-cart-result");
+      if (result) result.textContent = message;
+    };
     try {
       const root = cartRoot();
       if (!root) throw Error("Abra o carrinho da Rolemar primeiro.");
@@ -85,12 +97,31 @@
       const totalLabels = lines(root).filter(line => line === "TOTAL").length;
       if (totalLabels !== items.length) throw Error("Não foi possível conferir todos os itens do carrinho.");
       let count = 0;
-      for (const item of items) { await send(item); count++; status.textContent = count + " item(ns) enviado(s)."; }
-    } catch (error) { status.textContent = error.message; }
-    finally { sendCart.disabled = false; }
-  };
+      for (const item of items) { await send(item); count++; report(count + " item(ns) enviado(s)."); }
+    } catch (error) { report(error.message); }
+    finally { sendingCart = false; sendCart.disabled = false; if (cartButton) cartButton.disabled = false; }
+  }
+  sendCart.onclick = sendAllCart;
 
   function scan() {
+    const root = cartRoot();
+    if (root && !root.querySelector(".hp-rolemar-cart-send")) {
+      const actions = [...root.querySelectorAll("button,a,input[type=button],input[type=submit]")]
+        .find(node => normalize(node.innerText || node.value) === "Finalizar pedido");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "hp-sky-btn hp-rolemar-cart-send";
+      button.textContent = "Enviar todos à Horse Power";
+      button.onclick = sendAllCart;
+      const result = document.createElement("div");
+      result.className = "hp-rolemar-cart-result";
+      result.setAttribute("role", "status");
+      const group = document.createElement("div");
+      group.className = "hp-rolemar-cart-actions";
+      group.append(button, result);
+      if (actions?.parentElement && actions.parentElement !== root) actions.parentElement.before(group);
+      else root.append(group);
+    }
     for (const [card] of findCards(document.body, false)) {
       if (card.querySelector(".hp-rolemar-send")) continue;
       const button = document.createElement("button");

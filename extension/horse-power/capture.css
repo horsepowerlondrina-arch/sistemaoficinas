@@ -40,7 +40,8 @@
   max-width: min(420px, calc(100vw - 56px));
 }
 #hp-sky-freight,
-#hp-sky-plate {
+#hp-sky-plate,
+#hp-rolemar-plate {
   display: grid;
   gap: 7px;
   width: 100%;
@@ -59,7 +60,8 @@
 #hp-sky-freight input:disabled {
   opacity: 0.6;
 }
-#hp-sky-plate button:disabled {
+#hp-sky-plate button:disabled,
+#hp-rolemar-plate button:disabled {
   opacity: 0.5;
   cursor: default;
 }
@@ -101,3 +103,6 @@
 #hp-sky-float .hp-panel-toggle:focus-visible {
   outline: 2px solid #17212b; outline-offset: 2px;
 }
+
+.hp-rolemar-cart-actions { padding: 4px 8px; text-align: center; }
+.hp-rolemar-cart-result { font-size: 12px; color: #17212b; }
