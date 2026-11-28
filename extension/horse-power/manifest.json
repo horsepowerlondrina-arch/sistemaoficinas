@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Horse Power · Conector",
-  "version": "1.4.3",
-  "description": "Envie peças do Sky Peças aos orçamentos da Horse Power.",
+  "name": "Horse Power \u00b7 Conector",
+  "version": "1.5.0",
+  "description": "Envie pe\u00e7as do Sky Pe\u00e7as e Rolemar aos or\u00e7amentos da Horse Power.",
   "permissions": [
     "storage"
   ],
@@ -25,6 +25,19 @@
         "transport.js",
         "sky.js",
         "sky-plate.js"
+      ],
+      "css": [
+        "capture.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://rolemarmaster.com/*"
+      ],
+      "js": [
+        "transport.js",
+        "rolemar.js"
       ],
       "css": [
         "capture.css"
