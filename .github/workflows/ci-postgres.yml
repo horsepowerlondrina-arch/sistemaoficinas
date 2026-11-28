@@ -166,7 +166,7 @@ jobs:
         env:
           CI_PG_ADMIN_URL: postgres://postgres:ci-temporary-only@127.0.0.1:5432/postgres
       - name: Verify Horse Power extension
-        run: node --test tests/extension-panel.test.mjs tests/chrome-web-store.test.mjs
+        run: node --test tests/extension-panel.test.mjs tests/chrome-web-store.test.mjs tests/rolemar-capture.test.mjs
       - name: PostgreSQL integration suite
         timeout-minutes: 6
         run: npm run test:postgres
