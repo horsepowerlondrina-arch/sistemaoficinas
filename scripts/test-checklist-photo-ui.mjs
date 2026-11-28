@@ -7,7 +7,6 @@ import { chromium, expect } from "@playwright/test";
 if (process.env.VERCEL || process.env.NODE_ENV === "production") throw Error("ISOLATED_ONLY");
 const files = ["checklist-photo-fixture.html", "checklist-photo-fixture.tsx"];
 if (files.some(existsSync)) throw Error("FIXTURE_ALREADY_EXISTS");
-const legacyCapture = process.env.CHECKLIST_LEGACY_PHOTO_UI === "1";
 const output = resolve(process.env.RUNNER_TEMP || "/tmp", "checklist-photo-ui");
 mkdirSync(output, { recursive: true });
 writeFileSync(files[0], '<div id="root"></div><script type="module" src="/checklist-photo-fixture.tsx"></script>');
@@ -42,12 +41,12 @@ try {
     if (pathname === "/api/documents/checklist/fictional") return route.fulfill({ json: { legacy: false, revisions: [] } });
     if (pathname.startsWith("/api/checklist-photos/")) return route.fulfill({ contentType: "image/png", body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9R9C8AAAAASUVORK5CYII=", "base64") });
     if (pathname === "/api/checklists/fictional/photos" && route.request().method() === "POST") {
-      expect(searchParams.get("kind")).toBe(legacyCapture ? "front" : "other");
+      expect(searchParams.get("kind")).toBe("other");
       expect(route.request().headers()["content-type"]).toBe("image/jpeg");
       expect(route.request().postDataBuffer().length).toBeGreaterThan(100);
       if (++uploadAttempts === failUploadAt)
         return route.fulfill({ status: 503, json: { error: "Falha fictícia ao salvar esta foto." } });
-      photos = [...photos, { id: `fictional-photo-${++uploads + 1}`, kind: legacyCapture ? "front" : "other" }];
+      photos = [...photos, { id: `fictional-photo-${++uploads + 1}`, kind: "other" }];
       return route.fulfill({ status: 201, json: { id: photos.at(-1).id } });
     }
     if (pathname.startsWith("/api/checklists/fictional/photos/") && route.request().method() === "DELETE") {
@@ -60,12 +59,10 @@ try {
   });
   await page.goto("http://127.0.0.1:5189/checklist-photo-fixture.html");
   await expect(page.locator(".checklist-photo-grid img")).toHaveCount(1);
-  if (!legacyCapture) {
-    await expect(page.getByText("Foto 1", { exact: true })).toBeVisible();
-    await expect(page.locator(".photo-capture-bar select")).toHaveCount(0);
-    await expect(page.locator(".checklist-camera-body")).toHaveCount(0);
-    expect(await page.locator('input[multiple][type="file"]').count()).toBe(1);
-  }
+  await expect(page.getByText("Foto 1", { exact: true })).toBeVisible();
+  await expect(page.locator(".photo-capture-bar select")).toHaveCount(0);
+  await expect(page.locator(".checklist-camera-body")).toHaveCount(0);
+  expect(await page.locator('input[multiple][type="file"]').count()).toBe(1);
   expect(await page.locator('input[capture="environment"]').count()).toBe(1);
   await page.screenshot({ path: resolve(output, "checklist-photo-mobile.png"), fullPage: true });
   const picture = await page.evaluate(async () => {
@@ -120,37 +117,30 @@ try {
   }
   const file = name => ({ name, mimeType: "image/png", buffer: Buffer.from(picture, "base64") });
   const cameraChooser = page.waitForEvent("filechooser");
-  await page.getByText(legacyCapture ? "Tirar / adicionar foto" : "Tirar foto", { exact: true }).click();
+  await page.getByText("Tirar foto", { exact: true }).click();
   const nativeCamera = await cameraChooser;
   expect(await nativeCamera.element().getAttribute("capture")).toBe("environment");
-  if (!legacyCapture) await expect(page.locator(".checklist-photo-grid img")).toHaveCount(0);
+  await expect(page.locator(".checklist-photo-grid img")).toHaveCount(0);
   await nativeCamera.setFiles(file("camera-ficticia.png"));
   await expect(page.locator(".checklist-photo-grid img")).toHaveCount(2);
   await assertDraftPreserved();
 
-  if (!legacyCapture) {
-    const chooser = page.waitForEvent("filechooser");
-    await page.getByText("Selecionar da galeria", { exact: true }).click();
-    const fileChooser = await chooser;
-    expect(fileChooser.isMultiple()).toBe(true);
-    await expect(page.locator(".checklist-photo-grid img")).toHaveCount(0);
-    await fileChooser.setFiles([file("galeria-1.png"), file("galeria-2.png")]);
-    await expect(page.locator(".checklist-photo-grid img")).toHaveCount(4);
-    await expect(page.getByText("Foto 4", { exact: true })).toBeVisible();
-    expect(uploads).toBe(3);
-    await assertDraftPreserved();
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByText("Selecionar da galeria", { exact: true }).click();
+  const fileChooser = await chooser;
+  expect(fileChooser.isMultiple()).toBe(true);
+  await expect(page.locator(".checklist-photo-grid img")).toHaveCount(0);
+  await fileChooser.setFiles([file("galeria-1.png"), file("galeria-2.png")]);
+  await expect(page.locator(".checklist-photo-grid img")).toHaveCount(4);
+  await expect(page.getByText("Foto 4", { exact: true })).toBeVisible();
+  expect(uploads).toBe(3);
+  await assertDraftPreserved();
 
-    // A partial batch must show the one confirmed photo and the failure.
-    failUploadAt = uploadAttempts + 2;
-    await page.locator('input[multiple][type="file"]').setInputFiles([file("sucesso.png"), file("falha.png")]);
-    await expect(page.locator(".checklist-photo-grid img")).toHaveCount(5);
-    await expect(page.getByText(/Algumas fotos não foram salvas:.*falha.png/)).toBeVisible();
-  } else {
-    failUploadAt = uploadAttempts + 1;
-    await page.locator('input[capture="environment"]').setInputFiles(file("falha.png"));
-    await expect(page.getByText("Falha fictícia ao salvar esta foto.", { exact: true })).toBeVisible();
-    await expect(page.locator(".checklist-photo-grid img")).toHaveCount(2);
-  }
+  // A partial batch must show the one confirmed photo and the failure.
+  failUploadAt = uploadAttempts + 2;
+  await page.locator('input[multiple][type="file"]').setInputFiles([file("sucesso.png"), file("falha.png")]);
+  await expect(page.locator(".checklist-photo-grid img")).toHaveCount(5);
+  await expect(page.getByText(/Algumas fotos não foram salvas:.*falha.png/)).toBeVisible();
   await assertDraftPreserved();
 
   // Failed deletion must not change the gallery; confirmed deletion changes only photos.
@@ -163,6 +153,7 @@ try {
   failDelete = false;
   await page.getByRole("button", { name: "Excluir foto" }).first().click();
   await expect(page.locator(".checklist-photo-grid img")).toHaveCount(beforeDelete - 1);
+  await expect(page.getByText("Falha fictícia ao excluir a foto.", { exact: true })).toHaveCount(0);
   await assertDraftPreserved();
   await page.screenshot({ path: resolve(output, "checklist-photo-draft-preserved.png"), fullPage: true });
 
