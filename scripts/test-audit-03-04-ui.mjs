@@ -45,6 +45,7 @@ try {
     const url=new URL(route.request().url());
     if(url.pathname==="/api/agenda"&&route.request().method()==="GET")return route.fulfill({json:appointments.filter(a=>a.starts_at.startsWith(url.searchParams.get("date")))});
     if(url.pathname==="/api/agenda/closed/cancel"&&route.request().method()==="POST"){appointments=appointments.filter(a=>a.id!=="closed");return route.fulfill({json:{ok:true}})}
+    if(url.pathname==="/api/vehicles/model-options")return route.fulfill({json:{options:[]}});
     return route.fulfill({json:[]});
   });
   await page.goto("http://127.0.0.1:5191/audit-ui-fixture.html?screen=agenda");
@@ -59,6 +60,7 @@ try {
   await page.screenshot({path:resolve(output,"agenda-expediente-alterado-desktop.png"),fullPage:true});
   await free.click();
   await expect(page.getByLabel("Horário inicial")).toHaveValue("10:00");
+  await page.screenshot({path:resolve(output,"agenda-novo-desktop.png"),fullPage:true});
   await page.getByRole("button",{name:"Voltar",exact:true}).click();
   await page.getByRole("button",{name:/terça-feira.*fechado/i}).click();
   await expect(outside.getByText("Reserva de dia fechado")).toBeVisible();
