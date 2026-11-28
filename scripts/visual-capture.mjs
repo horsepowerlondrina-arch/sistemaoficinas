@@ -109,6 +109,7 @@ try {
   let est009Reference = "";
   const outputFor = (entry) => noWrite ? join(outputDir, `${entry.id}.png`) : resolve(root, entry.image);
   const save = async (page, entry) => {
+    console.log("Validando captura: " + entry.id);
     const executionErrors = [];
     const collectError = error => executionErrors.push(error.message);
     page.on("pageerror", collectError);

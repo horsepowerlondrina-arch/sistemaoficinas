@@ -2,7 +2,7 @@
 export const dedicatedDrivers = new Set([
   "monthly-expenses-interface", "stripe-interface", "financial-interface",
   "operational-reports-interface", "self-service-interface", "admin-interface",
-  "ops004-interface", "checklist-photo-interface", "agenda-interface",
+  "ops004-interface", "checklist-photo-interface", "agenda-interface", "people-register-interface",
 ]);
 export function isGenericCapture(entry) {
   if (entry.driver) {
@@ -17,6 +17,7 @@ export const invalidPageTexts = [
 ];
 export function expectedCaptureHeading(entry, afterInteraction = false) {
   if (afterInteraction && entry.id.startsWith("ops002-receipt")) return /^Receber OS #/;
+  if (afterInteraction && entry.id === "cad005-order-desktop") return /^Ordem de Serviço #/i;
   const url = new URL(entry.route, "http://127.0.0.1");
   const path = url.pathname;
   if (path === "/") return /^Entre na sua oficina$/;
