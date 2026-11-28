@@ -84,7 +84,7 @@ async function activeCaptureSession(db: DB, token: string) {
   return capture;
 }
 
-async function redistributeSkyFreight(
+async function redistributeCaptureFreight(
   db: DB,
   ctx: Context,
   session: Record<string, any>,
@@ -98,7 +98,7 @@ async function redistributeSkyFreight(
   const captures = await db
     .prepare(
       `SELECT * FROM external_captures
-       WHERE tenant_id=? AND batch_id=? AND source='sky' AND ${targetColumn}=?
+       WHERE tenant_id=? AND batch_id=? AND source IN ('sky','rolemar') AND ${targetColumn}=?
        ORDER BY created_at,id`,
     )
     .all(ctx.tenantId, batchId, targetId);
@@ -192,7 +192,7 @@ export async function updateCaptureFreight(
         "UPDATE capture_sessions SET freight_total=? WHERE token_hash=? AND tenant_id=?",
       )
       .run(freightTotal, s.token_hash, ctx.tenantId);
-    return redistributeSkyFreight(db, ctx, {
+    return redistributeCaptureFreight(db, ctx, {
       ...s,
       freight_total: freightTotal,
     });
@@ -204,7 +204,7 @@ export async function beginCapture(
   ctx: Context,
   orderId: string,
   sessionToken: string,
-  freightTotal = 1750,
+  freightTotal = 0,
   batchId: string = randomUUID(),
 ) {
   requireAdmin(ctx);
@@ -285,8 +285,7 @@ export async function captureState(db: DB, ctx: Context, orderId: string) {
         .prepare(
           `SELECT e.id,e.catalog_id,c.kind,c.name,c.brand,c.manufacturer_code,c.application,c.usage_vehicles,c.category,e.source_quantity quantity,e.source_price price,
              CASE
-               WHEN e.source='sky' THEN e.source_cost + CAST(ROUND(e.freight_total * 1.0 / e.source_quantity) AS INTEGER)
-               WHEN e.source='rolemar' THEN e.source_cost
+               WHEN e.source IN ('sky','rolemar') THEN e.source_cost + CAST(ROUND(e.freight_total * 1.0 / e.source_quantity) AS INTEGER)
                ELSE c.cost
              END cost,
              e.source capture_source,1 capture_staged,e.id capture_receipt,
@@ -302,7 +301,7 @@ export async function captureState(db: DB, ctx: Context, orderId: string) {
     items: items.map(hydrateOrderItem),
     staged_items: stagedItems,
     total: order.total,
-    freight_total: Number(session?.freight_total ?? 1750),
+    freight_total: Number(session?.freight_total ?? 0),
   };
 }
 
@@ -348,7 +347,7 @@ export async function updateStagedCaptureItem(
         .run(v.quantity, ctx.tenantId, orderId, captureId, session.batch_id);
     }
 
-    await redistributeSkyFreight(db, ctx, session);
+    await redistributeCaptureFreight(db, ctx, session);
     return captureState(db, ctx, orderId);
   });
 }
@@ -408,13 +407,13 @@ export async function finishCapture(db: DB, ctx: Context, orderId: string) {
             ? Math.max(1, Number(capture.source_quantity || 1))
             : 1;
         const freightUnit =
-          capture.source === "sky"
+          ["sky", "rolemar"].includes(capture.source)
             ? Math.round(Number(capture.freight_total || 0) / quantity)
             : 0;
         const landedCost =
-          capture.source === "sky"
+          ["sky", "rolemar"].includes(capture.source)
             ? Number(capture.source_cost) + freightUnit
-            : capture.source === "rolemar" ? Number(capture.source_cost) : Number(capture.catalog_cost || 0);
+            : Number(capture.catalog_cost || 0);
         const price = Number(capture.source_price);
         if (["sky", "rolemar"].includes(capture.source))
           await db
@@ -659,8 +658,7 @@ export async function importCapture(db: DB, token: string, input: unknown) {
         v.quantity,
         0,
       );
-    if (v.source === "sky")
-      await redistributeSkyFreight(db, ctx, s);
+    await redistributeCaptureFreight(db, ctx, s);
     await audit(db, ctx, "extension.imported", order?.id || s.catalog_target);
     return {
       ok: true,
@@ -677,7 +675,7 @@ export async function beginCatalogCapture(
   ctx: Context,
   target: string,
   sessionToken: string,
-  freightTotal = 1750,
+  freightTotal = 0,
   batchId: string = randomUUID(),
 ) {
   requireAdmin(ctx);
@@ -747,7 +745,7 @@ export async function catalogCaptureState(
       .all(ctx.tenantId, target);
     return {
       items: [...new Map(items.map((i) => [i.id, i])).values()],
-      freight_total: Number(session?.freight_total ?? 1750),
+      freight_total: Number(session?.freight_total ?? 0),
     };
   });
 }

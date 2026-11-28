@@ -35,7 +35,7 @@ export function CapturePanel({
   const [stagedItems, setStagedItems] = useState<Entity[]>([]);
   const [number, setNumber] = useState<number>();
   const [expires, setExpires] = useState(0);
-  const [freight, setFreight] = useState(1750);
+  const [freight, setFreight] = useState(0);
   const [freightBusy, setFreightBusy] = useState(false);
   useEffect(() => {
     let current = true;
@@ -50,7 +50,7 @@ export function CapturePanel({
           if (!editingCapture.current)
             setStagedItems(r.staged_items || []);
           if (
-            source === "sky" &&
+            source === "sky" && status?.connected && status.orderId === targetId &&
             !freightEditing.current &&
             Number.isInteger(r.freight_total)
           )
@@ -251,7 +251,7 @@ export function CapturePanel({
               }}
             />
             <small>
-              Frete total da compra. O padrão é R$ 17,50. Você pode alterar a
+              Informe o frete de um fornecedor ou a soma dos dois. O padrão é R$ 0,00. Você pode alterar a
               qualquer momento; o valor é redistribuído proporcionalmente entre
               as peças desta mesma captura, inclusive as já enviadas.
             </small>
@@ -392,7 +392,7 @@ export function CapturePanel({
           ))}
         </div>
         <p className="muted">
-          {"O custo do fornecedor, o frete do Sky Peças e o preço sugerido ficam prontos para revisão antes da conclusão. A disponibilidade do fornecedor não representa o estoque da oficina."}
+          {"O custo do fornecedor, o frete total informado e o preço sugerido ficam prontos para revisão antes da conclusão. A disponibilidade do fornecedor não representa o estoque da oficina."}
         </p>
       </div>
       <div className="modal-footer">
