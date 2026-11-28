@@ -142,6 +142,14 @@ Lista de clientes com abas abaixo do cabeçalho.
 
 Estado: capturada · desktop · captura 2026-11-02 · commit de origem: 1ff8b23afa9003fed6f1135c110aeb02920c9a8e · [arquivo completo](./capturas/03-clientes/clientes-lista-oficina-a-desktop.png)
 
+### Clientes — tabela responsiva
+
+Registros fictícios com texto longo, tabela com rolagem interna e ações acessíveis (390 px).
+
+[![Clientes — tabela responsiva](./capturas/03-clientes/aud04-clientes-mobile.png)](./capturas/03-clientes/aud04-clientes-mobile.png)
+
+Estado: capturada · mobile · captura 2026-11-28 · commit de origem: b395e7ac06f91bb1649ce474e757c029fd96bece · [arquivo completo](./capturas/03-clientes/aud04-clientes-mobile.png)
+
 ## 04 — Veículos
 
 Lista, pesquisa, seleção e edição de veículos.
@@ -233,6 +241,14 @@ Formulário real com dados fictícios; modelo em lista suspensa que fecha após 
 [![CAD-005 — Escolha de modelo com FIPE divergente (mobile)](./capturas/04-veiculos/cad005-review-catalog-mobile.png)](./capturas/04-veiculos/cad005-review-catalog-mobile.png)
 
 Estado: capturada · mobile · captura 2026-11-17 · commit de origem: 27c7fb615ef31f460c7b9d12778dfd91fecaba01 · [arquivo completo](./capturas/04-veiculos/cad005-review-catalog-mobile.png)
+
+### Veículos — tabela responsiva
+
+Registros fictícios com texto longo, tabela com rolagem interna e ações acessíveis (390 px).
+
+[![Veículos — tabela responsiva](./capturas/04-veiculos/aud04-veiculos-mobile.png)](./capturas/04-veiculos/aud04-veiculos-mobile.png)
+
+Estado: capturada · mobile · captura 2026-11-28 · commit de origem: b395e7ac06f91bb1649ce474e757c029fd96bece · [arquivo completo](./capturas/04-veiculos/aud04-veiculos-mobile.png)
 
 ## 05 — Checklist
 
@@ -1100,7 +1116,29 @@ Estado: capturada · mobile · captura 2026-11-13 · commit de origem: 1c7a0ed13
 
 Reserva de horários, busca interna por placa e entrada por checklist.
 
-Sem imagens reais disponíveis nesta área.
+### Agenda da semana
+
+Grade de horários e reservas preservadas, inclusive fora do expediente atual.
+
+[![Agenda da semana](./capturas/20-agenda/agenda-lista-desktop.png)](./capturas/20-agenda/agenda-lista-desktop.png)
+
+Estado: capturada · desktop · captura 2026-11-28 · commit de origem: b395e7ac06f91bb1649ce474e757c029fd96bece · [arquivo completo](./capturas/20-agenda/agenda-lista-desktop.png)
+
+### Novo agendamento
+
+Formulário de agendamento fictício em um horário livre.
+
+[![Novo agendamento](./capturas/20-agenda/agenda-novo-desktop.png)](./capturas/20-agenda/agenda-novo-desktop.png)
+
+Estado: capturada · desktop · captura 2026-11-28 · commit de origem: b395e7ac06f91bb1649ce474e757c029fd96bece · [arquivo completo](./capturas/20-agenda/agenda-novo-desktop.png)
+
+### Agenda em dia fechado
+
+Reserva anterior visível mesmo após alteração do expediente; sem novas vagas.
+
+[![Agenda em dia fechado](./capturas/20-agenda/agenda-dia-fechado-mobile.png)](./capturas/20-agenda/agenda-dia-fechado-mobile.png)
+
+Estado: capturada · mobile · captura 2026-11-28 · commit de origem: b395e7ac06f91bb1649ce474e757c029fd96bece · [arquivo completo](./capturas/20-agenda/agenda-dia-fechado-mobile.png)
 
 ## 99 — Fluxos completos
 

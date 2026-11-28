@@ -205,8 +205,8 @@
       "image": "docs/mapeamento-visual/capturas/03-clientes/clientes-lista-oficina-a.png",
       "updatedAt": "2026-11-02",
       "commit": "1ff8b23afa9003fed6f1135c110aeb02920c9a8e",
-      "freshness": "atual",
-      "reason": null
+      "freshness": "revisar",
+      "reason": "Captura anterior ao AUD-04; consulte a nova evidência responsiva do CI no mesmo módulo."
     },
     {
       "id": "clientes-lista-b",
@@ -221,7 +221,7 @@
       "updatedAt": "2026-10-22",
       "commit": null,
       "freshness": "revisar",
-      "reason": "Captura real com dados fictícios feita em 22/10/2026. O commit de origem não foi registrado; recaptura Playwright e atualização do commit estão pendentes."
+      "reason": "Captura anterior ao AUD-04; consulte a nova evidência responsiva do CI no mesmo módulo."
     },
     {
       "id": "veiculos-lista-a",
@@ -235,8 +235,8 @@
       "image": "docs/mapeamento-visual/capturas/04-veiculos/veiculos-lista-oficina-a.png",
       "updatedAt": "2026-11-02",
       "commit": "1ff8b23afa9003fed6f1135c110aeb02920c9a8e",
-      "freshness": "atual",
-      "reason": null
+      "freshness": "revisar",
+      "reason": "Captura anterior ao AUD-04; consulte a nova evidência responsiva do CI no mesmo módulo."
     },
     {
       "id": "veiculos-lista-b",
@@ -251,7 +251,7 @@
       "updatedAt": "2026-10-22",
       "commit": null,
       "freshness": "revisar",
-      "reason": "Captura real com dados fictícios feita em 22/10/2026. O commit de origem não foi registrado; recaptura Playwright e atualização do commit estão pendentes."
+      "reason": "Captura anterior ao AUD-04; consulte a nova evidência responsiva do CI no mesmo módulo."
     },
     {
       "id": "checklist-lista",
@@ -716,8 +716,8 @@
       "image": "docs/mapeamento-visual/capturas/03-clientes/clientes-lista-oficina-a-desktop.png",
       "updatedAt": "2026-11-02",
       "commit": "1ff8b23afa9003fed6f1135c110aeb02920c9a8e",
-      "freshness": "atual",
-      "reason": null
+      "freshness": "revisar",
+      "reason": "Captura anterior ao AUD-04; consulte a nova evidência responsiva do CI no mesmo módulo."
     },
     {
       "id": "clientes-lista-b-desktop",
@@ -746,8 +746,8 @@
       "image": "docs/mapeamento-visual/capturas/04-veiculos/veiculos-lista-oficina-a-desktop.png",
       "updatedAt": "2026-11-02",
       "commit": "1ff8b23afa9003fed6f1135c110aeb02920c9a8e",
-      "freshness": "atual",
-      "reason": null
+      "freshness": "revisar",
+      "reason": "Captura anterior ao AUD-04; consulte a nova evidência responsiva do CI no mesmo módulo."
     },
     {
       "id": "veiculos-lista-b-desktop",
@@ -1237,7 +1237,8 @@
       "image": "docs/mapeamento-visual/capturas/05-checklist/checklist-photo-mobile.png",
       "updatedAt": "2026-11-18",
       "commit": "5d634cce5b3b91af135fa9dcfdef444f658442d2",
-      "reason": "Captura da interface real com API e dados fictícios no CI PostgreSQL 17 #973; a câmera do aparelho exige validação manual."
+      "reason": "Captura da interface real com API e dados fictícios no CI PostgreSQL 17 #973; a câmera do aparelho exige validação manual.",
+      "driver": "checklist-photo-interface"
     },
     {
       "id": "checklist-finalizado",
@@ -2770,31 +2771,81 @@
       "id": "agenda-lista-desktop",
       "module": "20-agenda",
       "title": "Agenda da semana",
-      "description": "Lista de agendamentos da oficina fictícia, sem dados reais.",
+      "description": "Grade de horários e reservas preservadas, inclusive fora do expediente atual.",
       "route": "/agenda",
       "kind": "Lista",
       "viewport": "desktop",
-      "status": "pendente",
+      "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/20-agenda/agenda-lista-desktop.png",
-      "updatedAt": null,
-      "commit": null,
-      "freshness": "revisar",
-      "reason": "Captura com dados fictícios em ambiente descartável pendente; a migração da Agenda ainda não foi aplicada ao banco de testes."
+      "updatedAt": "2026-11-28",
+      "commit": "b395e7ac06f91bb1649ce474e757c029fd96bece",
+      "freshness": "atual",
+      "reason": null,
+      "driver": "agenda-interface"
     },
     {
       "id": "agenda-novo-desktop",
       "module": "20-agenda",
       "title": "Novo agendamento",
-      "description": "Pesquisa local de placa, contato provisório e estimativa de duração.",
+      "description": "Formulário de agendamento fictício em um horário livre.",
       "route": "/agenda",
       "kind": "Formulário",
       "viewport": "desktop",
-      "status": "pendente",
+      "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/20-agenda/agenda-novo-desktop.png",
-      "updatedAt": null,
-      "commit": null,
-      "freshness": "revisar",
-      "reason": "Captura com dados fictícios em ambiente descartável pendente; a migração da Agenda ainda não foi aplicada ao banco de testes."
+      "updatedAt": "2026-11-28",
+      "commit": "b395e7ac06f91bb1649ce474e757c029fd96bece",
+      "freshness": "atual",
+      "reason": null,
+      "driver": "agenda-interface"
+    },
+    {
+      "id": "agenda-dia-fechado-mobile",
+      "module": "20-agenda",
+      "title": "Agenda em dia fechado",
+      "description": "Reserva anterior visível mesmo após alteração do expediente; sem novas vagas.",
+      "route": "/agenda",
+      "kind": "Lista",
+      "viewport": "mobile",
+      "status": "capturada",
+      "image": "docs/mapeamento-visual/capturas/20-agenda/agenda-dia-fechado-mobile.png",
+      "updatedAt": "2026-11-28",
+      "commit": "b395e7ac06f91bb1649ce474e757c029fd96bece",
+      "freshness": "atual",
+      "reason": null,
+      "driver": "agenda-interface"
+    },
+    {
+      "id": "aud04-clientes-mobile",
+      "module": "03-clientes",
+      "title": "Clientes — tabela responsiva",
+      "description": "Registros fictícios com texto longo, tabela com rolagem interna e ações acessíveis (390 px).",
+      "route": "/cadastros?aba=clientes",
+      "kind": "Lista",
+      "viewport": "mobile",
+      "status": "capturada",
+      "image": "docs/mapeamento-visual/capturas/03-clientes/aud04-clientes-mobile.png",
+      "updatedAt": "2026-11-28",
+      "commit": "b395e7ac06f91bb1649ce474e757c029fd96bece",
+      "freshness": "atual",
+      "reason": null,
+      "driver": "people-register-interface"
+    },
+    {
+      "id": "aud04-veiculos-mobile",
+      "module": "04-veiculos",
+      "title": "Veículos — tabela responsiva",
+      "description": "Registros fictícios com texto longo, tabela com rolagem interna e ações acessíveis (390 px).",
+      "route": "/cadastros?aba=veiculos",
+      "kind": "Lista",
+      "viewport": "mobile",
+      "status": "capturada",
+      "image": "docs/mapeamento-visual/capturas/04-veiculos/aud04-veiculos-mobile.png",
+      "updatedAt": "2026-11-28",
+      "commit": "b395e7ac06f91bb1649ce474e757c029fd96bece",
+      "freshness": "atual",
+      "reason": null,
+      "driver": "people-register-interface"
     }
   ],
   "flows": [

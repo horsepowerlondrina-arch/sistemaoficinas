@@ -5604,3 +5604,15 @@ body {
 @media (max-width: 600px) {
   .post-receipt-actions > .button { flex: 1 1 100%; justify-content: center; }
 }
+
+/* AUD-04: keep wide customer/vehicle tables inside their own scroll region. */
+.people-register-panel { min-width: 0; max-width: 100%; }
+.people-register-panel .register-table-scroll { position: relative; width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; }
+.people-register-panel .register-table-scroll:focus-visible { outline: 2px solid var(--red); outline-offset: -2px; }
+.people-register-table { table-layout: fixed; min-width: 780px; white-space: normal; }
+.people-register-table th, .people-register-table td { overflow-wrap: anywhere; vertical-align: middle; }
+.people-register-table th:first-child { width: 30%; }
+.people-register-table th:last-child { width: 66px; }
+.people-register-table .person-cell, .people-register-table .person-cell > div { min-width: 0; }
+.people-register-table .person-cell .square-icon { flex-shrink: 0; }
+.people-register-table .person-cell small, .people-register-table .cell-link { max-width: none; white-space: normal; overflow-wrap: anywhere; }
