@@ -51,6 +51,13 @@ try {
       return route.fulfill({json:appointments.filter(a=>a.starts_at.startsWith(url.searchParams.get("date")))});
     }
     if(url.pathname==="/api/agenda/closed/cancel"&&route.request().method()==="POST"){appointments=appointments.filter(a=>a.id!=="closed");return route.fulfill({json:{ok:true}})}
+    if (/^\/api\/(customers\/c1|vehicles\/v1)\/history$/.test(url.pathname)) {
+      const older = url.searchParams.has("before");
+      return route.fulfill({json:{
+        entries:[{id:older?"older":"recent",number:older?1001:1002,brand:"Marca Fictícia",model:"Modelo Fictício",total:10000}],
+        next:older?null:1002,
+      }});
+    }
     if(url.pathname==="/api/vehicles/model-options")return route.fulfill({json:{options:[]}});
     return route.fulfill({json:[]});
   });
@@ -124,6 +131,11 @@ try {
     await page.setViewportSize({width:390,height:844});
     await region.getByRole("button",{name:/^Editar /}).first().click();
     await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page.getByRole("button",{name:/^#1002/})).toBeVisible();
+    await page.getByRole("button",{name:"Carregar mais atendimentos"}).click();
+    await expect(page.getByRole("button",{name:/^#1001/})).toBeVisible();
+    await expect(page.getByRole("button",{name:/^#1002/})).toBeVisible();
+    await expect(page.getByRole("button",{name:"Carregar mais atendimentos"})).toHaveCount(0);
     await page.getByRole("button",{name:"Fechar",exact:true}).click();
   }
   expect(errors).toEqual([]);
