@@ -91,10 +91,40 @@
         {
           "key": "X-Frame-Options",
           "value": "DENY"
-        },
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "missing": [
+        {
+          "type": "host",
+          "value": "sistema-oficinas-homologacao.vercel.app"
+        }
+      ],
+      "headers": [
         {
           "key": "Content-Security-Policy-Report-Only",
           "value": "default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https:; worker-src 'self' blob:"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "sistema-oficinas-homologacao.vercel.app"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Reporting-Endpoints",
+          "value": "csp-test=\"https://sistema-oficinas-homologacao.vercel.app/api/csp-reports\""
+        },
+        {
+          "key": "Content-Security-Policy-Report-Only",
+          "value": "default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https:; worker-src 'self' blob:; report-uri /api/csp-reports; report-to csp-test"
         }
       ]
     }
