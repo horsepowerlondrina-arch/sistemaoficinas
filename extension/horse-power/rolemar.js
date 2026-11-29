@@ -59,6 +59,19 @@
   document.body.append(panel);
   window.hpMinimizePanel(panel);
 
+  const notice = document.createElement("div");
+  notice.id = "hp-sky-toast";
+  notice.setAttribute("role", "status");
+  notice.setAttribute("aria-live", "polite");
+  document.body.append(notice);
+  let noticeTimer;
+  function toast(message) {
+    notice.textContent = message;
+    notice.classList.add("show");
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => notice.classList.remove("show"), 1800);
+  }
+
   async function send(item) {
     return window.hpSendCapture({ ...item, capture_id: crypto.randomUUID() });
   }
@@ -76,9 +89,21 @@
           const item = extract(card);
           if (!item) throw Error("Confira código, marca, quantidade e custo final.");
           const result = await send(item);
-          status.textContent = result.duplicate ? "Peça já enviada." : "Peça enviada para revisão.";
-        } catch (error) { status.textContent = error.message; }
-        finally { button.disabled = false; }
+          const message = result.duplicate
+            ? "Peça já enviada. Ajuste a quantidade na Horse Power."
+            : `Peça salva: ${result.label || `OS #${result.number}`}`;
+          status.textContent = message;
+          toast(message);
+          button.textContent = "✓ Enviado";
+          button.classList.add("hp-added");
+          setTimeout(() => {
+            button.textContent = "Enviar à Horse Power";
+            button.classList.remove("hp-added");
+          }, 6000);
+        } catch (error) {
+          status.textContent = error.message;
+          toast(error.message);
+        } finally { button.disabled = false; }
       };
       card.append(button);
     }
