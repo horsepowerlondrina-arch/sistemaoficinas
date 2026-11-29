@@ -218,10 +218,17 @@ const receiptPlanSchema = z.union([paymentSchema,z.object({payments:z.array(paym
 const receiptPlanRequestSchema = receiptPlanSchema.and(
   z.object({ discount: receiptDiscountSchema.optional() }),
 );
-function requestSecuritySettings(req: express.Request) {
-  const loginEmail = req.path === "/login" && typeof req.body?.email === "string"
-    ? req.body.email.trim().toLowerCase()
-    : "";
+const workshopLoginSchema = z.object({
+  email: z.string().email().transform(value => value.toLowerCase()),
+  password: z.string().min(1).max(200),
+});
+const workshopLoginLimit = 10;
+const workshopLoginWindowMs = 5 * 60 * 1000;
+type AdmittedWorkshopLogin = z.infer<typeof workshopLoginSchema> & {
+  key: string; count: number; untilAt: number; startedAt: number;
+};
+
+function requestSecuritySettings(req: express.Request, login?: AdmittedWorkshopLogin) {
   const setupToken = req.path === "/setup" && typeof req.body?.token === "string"
     ? req.body.token
     : "";
@@ -231,8 +238,8 @@ function requestSecuritySettings(req: express.Request) {
     : "";
   return {
     "app.session_hash": digest(tokenFrom(req)),
-    "app.login_email": loginEmail,
-    "app.login_key": loginEmail ? digest((req.ip || "local") + ":" + loginEmail) : "",
+    "app.login_email": login?.email ?? "",
+    "app.login_key": login?.key ?? "",
     "app.setup_hash": /^[a-f0-9]{64}$/.test(setupToken) ? digest(setupToken) : "",
     "app.public_share_hash": publicToken ? digest(publicToken) : "",
     "app.extension_hash": /^[a-f0-9]{64}$/.test(extensionToken) ? digest(extensionToken) : "",
@@ -299,12 +306,42 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
     const allowed=db.recordAccessAttempt?await db.recordAccessAttempt(key):Number((await db.prepare('INSERT INTO login_attempts(key,count,until_at) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=CASE WHEN login_attempts.until_at<? THEN 1 ELSE login_attempts.count+1 END,until_at=CASE WHEN login_attempts.until_at<? THEN excluded.until_at ELSE login_attempts.until_at END RETURNING count').get(key,now+300000,now,now))?.count)<=10;
     if(!allowed){res.status(429).json({error:'Aguarde alguns minutos antes de tentar novamente.'});return;}next();
   });
+  // Reserve and commit before the authentication transaction, whose failure is
+  // intentionally rolled back. Do not call next() while this context is active.
+  app.post("/api/login", async (req, res, next) => {
+    const input = workshopLoginSchema.parse(req.body);
+    const key = digest((req.ip || "local") + ":" + input.email);
+    const startedAt = Date.now();
+    const reserve = async () => db.prepare(
+      `INSERT INTO login_attempts(key,count,until_at) VALUES(?,1,?)
+       ON CONFLICT(key) DO UPDATE SET count=CASE
+         WHEN login_attempts.until_at<? THEN 1
+         WHEN login_attempts.count<? THEN login_attempts.count+1
+         ELSE login_attempts.count END,
+         until_at=CASE WHEN login_attempts.until_at<? THEN excluded.until_at ELSE login_attempts.until_at END
+       RETURNING count,until_at`,
+    ).get(key, startedAt + workshopLoginWindowMs, startedAt, workshopLoginLimit + 1, startedAt);
+    const attempt = db.withRequestContext
+      ? await db.withRequestContext({ "app.login_key": key }, reserve)
+      : await reserve();
+    const count = Number(attempt?.count);
+    const untilAt = Number(attempt?.until_at);
+    if (!Number.isInteger(count) || count < 1 || !Number.isSafeInteger(untilAt) || untilAt < startedAt) {
+      throw new Error("Não foi possível verificar o limite de tentativas.");
+    }
+    if (count > workshopLoginLimit) {
+      res.status(429).json({ error: "Aguarde alguns minutos antes de tentar novamente." });
+      return;
+    }
+    res.locals.workshopLogin = { ...input, key, count, untilAt, startedAt } satisfies AdmittedWorkshopLogin;
+    next();
+  });
   app.use("/api", (req, res, next) => {
     if (!db.withRequestContext || req.path.startsWith("/admin-api") || req.path.startsWith("/password-reset/") || req.path.startsWith("/employee-invites/")) {
       next();
       return;
     }
-    respondAfterCommit(db, requestSecuritySettings(req), res, next);
+    respondAfterCommit(db, requestSecuritySettings(req, res.locals.workshopLogin), res, next);
   });
   if (process.env.VERCEL) app.set("trust proxy", 1);
   app.post("/api/setup", async (req, res) => {
@@ -373,36 +410,14 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
     res.json({ ok: true, message: "Senha alterada. Entre novamente na sua oficina." });
   });
   app.post("/api/login", async (req, res) => {
-    const input = z
-      .object({
-        email: z.string().email(),
-        password: z.string().min(1).max(200),
-      })
-      .parse(req.body);
-    const key = digest((req.ip || "local") + ":" + input.email.toLowerCase());
-    const now = Date.now();
-    const attempt = await db
-      .prepare(
-        "INSERT INTO login_attempts(key,count,until_at) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=CASE WHEN login_attempts.until_at<? THEN 1 ELSE login_attempts.count+1 END,until_at=CASE WHEN login_attempts.until_at<? THEN excluded.until_at ELSE login_attempts.until_at END RETURNING count",
-      )
-      .get(key, now + 300000, now, now);
-    if (Number(attempt?.count) > 10) {
-      res
-        .status(429)
-        .json({ error: "Aguarde alguns minutos antes de tentar novamente." });
-      return;
-    }
-    const user = await db
-      .prepare("SELECT * FROM users WHERE email=?")
-      .get(input.email.toLowerCase());
+    const input = res.locals.workshopLogin as AdmittedWorkshopLogin | undefined;
+    if (!input) throw new Error("Não foi possível verificar o limite de tentativas.");
+    const user = await db.prepare("SELECT * FROM users WHERE email=?").get(input.email);
     if (!user || !verifyPassword(input.password, String(user.password_hash))) {
       res.status(401).json({ error: "E-mail ou senha incorretos." });
       return;
     }
     await db.setRequestIdentity?.("", String(user.id));
-    await db
-      .prepare("DELETE FROM login_attempts WHERE key=? OR until_at<?")
-      .run(key, now);
     const membership = await db
       .prepare(
         res.locals.userAccessEnabled?"SELECT m.tenant_id FROM memberships m LEFT JOIN workshop_user_access a ON a.tenant_id=m.tenant_id AND a.user_id=m.user_id WHERE m.user_id=? AND COALESCE(a.active,1)=1 ORDER BY m.tenant_id LIMIT 1":"SELECT tenant_id FROM memberships WHERE user_id=? ORDER BY tenant_id LIMIT 1",
@@ -412,6 +427,10 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
       res.status(403).json({ error: "Acesso não habilitado." });
       return;
     }
+    // A completed login may clear its own reservation, never a newer count
+    // admitted by another request in the meantime.
+    await db.prepare("DELETE FROM login_attempts WHERE (key=? AND count=? AND until_at=?) OR until_at<?")
+      .run(input.key, input.count, input.untilAt, input.startedAt);
     await db.setRequestIdentity?.(String(membership.tenant_id), String(user.id));
     await db
       .prepare("DELETE FROM sessions WHERE expires_at<? OR token_hash=?")
