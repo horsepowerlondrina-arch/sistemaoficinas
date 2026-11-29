@@ -49,3 +49,9 @@ test("workspace skips only data that the existing projection discards", () => {
   const mechanic: Context["access"] = {profile:"mechanic",orderScope:"assigned",permissions:profileDefaults("mechanic"),active:true,discountBps:0,discountCents:null};
   assert.deepEqual(workspaceLoadPolicy({...owner,access:mechanic}),{finance:false,cash:false,movements:false});
 });
+
+test("lazy routes initialize only after the React import (Vite development and production)",()=>{
+ const source=readFileSync("src/main.tsx","utf8");
+ assert.ok(source.indexOf("import React, { lazy, Suspense }")>=0);
+ assert.ok(source.indexOf("import React, { lazy, Suspense }") < source.indexOf(" = lazy("));
+});
