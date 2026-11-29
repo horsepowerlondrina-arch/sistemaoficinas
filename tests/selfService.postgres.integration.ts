@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { randomUUID, randomBytes } from "node:crypto";
+import { createHash, randomUUID, randomBytes } from "node:crypto";
 import express from "express";
 import { once } from "node:events";
 import pg from "pg";
@@ -18,6 +18,7 @@ import type { Context } from "../server/auth/session.js";
 import { digest } from "../server/auth/session.js";
 import { operationalJourney } from './helpers/operationalJourney.js';
 import { financialJourney, type FinancialCall } from './helpers/financialJourney.js';
+import { workshopLegalVersions, workshopLegalDocuments } from "../shared/workshopLegal.js";
 import { nextBankingDay } from '../shared/bankingDays.js';
 
 test("three plans: registration, email activation, settled payment, seats and isolated user access on PostgreSQL17", async () => {
@@ -39,6 +40,7 @@ test("three plans: registration, email activation, settled payment, seats and is
   const server = app.listen(0, "127.0.0.1"); await once(server, "listening");
   const address = server.address(); assert.ok(address && typeof address !== "string");
   const post = (path: string, body: unknown, cookie = "") => fetch(`http://127.0.0.1:${address.port}` + path, { method: "POST", headers: { Origin: "http://127.0.0.1:5173", "Content-Type": "application/json", ...(cookie ? { Cookie: cookie } : {}) }, body: JSON.stringify(body) });
+  const legal = { ...workshopLegalVersions, terms_accepted: true, privacy_acknowledged: true };
   const resources = new Map<string, any>();
   const transport: StripeRequest = async (path, input) => {
     if (path === "/checkout/sessions" && input) {
@@ -72,11 +74,38 @@ test("three plans: registration, email activation, settled payment, seats and is
     await assert.rejects(billing.summary(commercialTenant), /não está autorizada/);
     for (let i = 0; i < plans.length; i++) {
       const plan = plans[i], email = emails[i];
-      const registration = await post("/admin-api/workshop-registration", { workshop: { name: `Oficina Fictícia ${plan}`, responsible_name: "Master Fictício", responsible_email: email }, plan_code: plan });
+      const signup = { workshop: { name: `Oficina Fictícia ${plan}`, responsible_name: "Master Fictício", responsible_email: email }, plan_code: plan };
+      assert.equal((await post("/admin-api/workshop-registration", signup)).status, 400);
+      assert.equal((await post("/admin-api/workshop-registration", { ...signup, legal: { ...legal, terms_version: "old" } })).status, 409);
+      assert.equal((await root.query("SELECT 1 FROM platform_admin.workshops WHERE responsible_email=$1", [email])).rowCount, 0);
+      assert.equal(tokens.has(email), false);
+      const registration = await post("/admin-api/workshop-registration", { ...signup, legal });
       assert.equal(registration.status, 202); assert.ok(tokens.has(email));
       const token = tokens.get(email)!;
       const pending = (await root.query("SELECT tenant_id,status,email_verified_at FROM platform_admin.workshops WHERE responsible_email=$1", [email])).rows[0];
       offices.push(pending.tenant_id); assert.equal(pending.status, "pending_verification"); assert.equal(pending.email_verified_at, null);
+      const record = await root.query(`SELECT a.id, a.created_at, a.technical_context, a.actor_email,
+          b.subject_tenant_id AS registration_tenant, b.actor_email AS requester
+        FROM platform_admin.audit_events a
+        JOIN platform_admin.audit_events b ON b.id=a.technical_context->>'registration_event_id'
+        WHERE a.subject_tenant_id=$1 AND a.action='workshop.self_service.legal_acknowledged'
+          AND b.action='workshop.self_service.registered'`, [pending.tenant_id]);
+      assert.equal(record.rowCount, 1);
+      const receipt = record.rows[0];
+      assert.equal(receipt.registration_tenant, pending.tenant_id);
+      assert.equal(receipt.requester, email);
+      assert.equal(receipt.actor_email, "");
+      assert.ok(receipt.created_at instanceof Date);
+      for (const [key, value] of Object.entries(legal)) assert.equal(receipt.technical_context[key], value);
+      const checksum = (document: unknown) => createHash("sha256").update(JSON.stringify(document)).digest("hex");
+      assert.equal(receipt.technical_context.terms_sha256, checksum(workshopLegalDocuments.termos));
+      assert.equal(receipt.technical_context.privacy_sha256, checksum(workshopLegalDocuments.privacidade));
+      if (i === 0) {
+        assert.equal((await post("/admin-api/workshop-registration", { ...signup, legal })).status, 202);
+        assert.equal(tokens.get(email), token);
+        assert.equal((await root.query("SELECT 1 FROM platform_admin.audit_events WHERE subject_tenant_id=$1 AND action='workshop.self_service.legal_acknowledged'", [pending.tenant_id])).rowCount, 1);
+        await assert.rejects(pool.query("UPDATE platform_admin.audit_events SET result='blocked' WHERE id=$1", [receipt.id]));
+      }
       await assert.rejects(billing.summary(pending.tenant_id), /não está autorizada/);
       const preview = await post("/admin-api/workshop-activation/validate", { token }); assert.equal(preview.status, 200);
       assert.equal(JSON.stringify(await preview.json()).includes(email), false);

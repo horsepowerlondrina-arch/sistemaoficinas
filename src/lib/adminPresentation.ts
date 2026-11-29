@@ -11,6 +11,7 @@ export const plannedWorkshopPlans = [
   { code: "premium", label: "Premium", users: 10, description: "Profissional e Catálogo Técnico de Tempos." },
 ] as const;
 const actions: Record<string,string> = {
+ "workshop.self_service.legal_acknowledged":"Termos aceitos e ciência da Política registrada",
  "integration.stripe.failure":"Falha na comunicação com Stripe",
  "integration.fipeplaca.failure":"Falha na consulta externa de placas",
  "integration.resend.failure":"Falha no envio de e-mail",

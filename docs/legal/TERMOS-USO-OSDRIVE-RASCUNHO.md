@@ -1,25 +1,51 @@
-# Termos de Uso do OSDrive — rascunho para revisão
+# Termos de Uso do OSDrive — minuta
 
-**Não publicar antes de completar identificação, preços e revisão contratual.** Versão de trabalho: 15/11/2026.
+**Versão de trabalho, não vigente.** Não publicar como contrato comercial nem colher aceites reais antes de preencher os campos **[A CONFIRMAR]**, conferir a operação e concluir a revisão jurídica. Uma prévia no OSDrive Testes serve apenas para validação com dados fictícios.
 
-## Serviço e conta
+## 1. Prestador, contratante e serviço
 
-O OSDrive, oferecido por **[RAZÃO SOCIAL E CNPJ A CONFIRMAR]**, é um sistema de gestão para oficinas. O responsável pela oficina cadastra usuários autorizados, cuida da correção dos dados inseridos e define o uso dos documentos e links públicos emitidos. Acesso e funções dependem do plano contratado, das permissões aplicáveis e da disponibilidade de integrações externas. A oficina deve manter suas credenciais sob sigilo e comunicar uso indevido pelo canal **[CONTATO DE SUPORTE A CONFIRMAR]**.
+O OSDrive é um sistema de gestão para oficinas. O prestador é **[A CONFIRMAR: nome completo ou razão social, CPF ou CNPJ conforme aplicável, endereço e contato comercial]**. O canal de suporte é **[A CONFIRMAR: canal responsável, além dos chamados na área autenticada quando disponíveis]**.
 
-## Planos, teste e pagamento
+A oficina deve ser representada por pessoa autorizada a criar sua conta e, quando aplicável, contratar e cancelar a assinatura. Cada usuário usa suas próprias credenciais. O responsável pela oficina mantém o cadastro atualizado, controla os acessos da equipe e comunica suspeitas de uso indevido pelo suporte.
 
-O plano, o preço e o ciclo de cobrança apresentados no momento da contratação são os aplicáveis à assinatura. O período de teste gratuito, quando concedido, é de 14 dias. O sistema poderá oferecer Pix com pagamento pelo cliente a cada mês e cartão com renovação automática, conforme as opções exibidas na contratação. **[CONFIRMAR REGRAS COMERCIAIS, ESTORNO, CANCELAMENTO E PROVEDOR ANTES DE PUBLICAR]**.
+Conforme o plano e as permissões, o OSDrive oferece recursos para cadastros, checklists, orçamentos, ordens de serviço e outros fluxos de gestão. O plano contratado e as integrações disponíveis devem ser apresentados antes da contratação. O OSDrive não presta serviços de reparação de veículos nem substitui a conferência técnica, contábil ou fiscal da oficina. A oficina deve revisar os documentos e valores que usa ou entrega a seus clientes.
 
-## Vencimento e encerramento
+## 2. Testes, piloto e contratação
 
-Após o fim do período pago ou do teste sem renovação, a oficina passa a somente leitura. A regra proposta concede 90 dias para renovar e exportar os dados, com avisos nos dias 30, 60 e 89. Depois de 90 dias, o sistema poderá excluir os dados operacionais após conferir pagamentos e concluir um backup criptografado de segurança. A cópia técnica será eliminada em até 15 dias adicionais. **Esta regra ainda não está em vigor; não publicar como condição contratual antes de implementar e validar o processo.**
+O **OSDrive Testes** é um ambiente destinado à validação. Use apenas dados fictícios e, quando houver teste de pagamento, as credenciais de teste autorizadas. O acesso a esse ambiente não contrata assinatura do OSDrive comercial.
 
-Uma exclusão administrativa antecipada exige procedimento específico e confirmação reforçada. Registros que precisem ser conservados por obrigação aplicável seguem prazo próprio, descrito na Política de Privacidade.
+Quando o cadastro comercial oferecer o período gratuito, o teste começa após a ativação da oficina e tem a duração e os recursos apresentados no cadastro. O fluxo verificado informa **14 dias com recursos do Premium**. A criação da conta ou o aceite destes Termos não autoriza cobrança futura: a assinatura paga exige contratação separada. **[A CONFIRMAR: condições de elegibilidade, regra de contagem e configuração comercial vigente.]**
 
-## Dados e documentos
+Se for oferecido piloto gratuito por convite, as condições e datas da participação devem constar no convite ou em regulamento específico. O piloto não inicia renovação automática nem converte a participação em assinatura paga sem contratação separada.
 
-A oficina deve informar seus clientes sobre o tratamento de dados realizado em seus atendimentos e usar o sistema de acordo com a legislação aplicável. O OSDrive mantém controles de isolamento entre oficinas. Recursos externos, como consulta de placa e pagamentos, podem depender de provedores terceiros. A oficina deve conferir documentos, cálculos e informações antes de usá-los em decisões comerciais ou fiscais.
+## 3. Plano, preço e pagamentos
 
-## Suporte e mudanças
+Antes da confirmação, a oferta deve exibir o plano, o preço total, a periodicidade, a data de início da cobertura, os meios disponíveis e se há renovação automática. Aplicam-se à assinatura as condições aceitas nessa oferta. O checkout comercial documentado usa cartão mensal na Stripe; outros meios só serão oferecidos quando disponíveis e expressamente apresentados.
 
-Pedidos de suporte podem ser enviados pelo painel ou por **[CANAL DE CONTATO A CONFIRMAR]**. Alterações materiais destes Termos serão comunicadas com antecedência adequada. A data da versão vigente e o histórico de aceite devem ser registrados antes da publicação comercial.
+Quando a oficina autorizar a renovação recorrente por cartão, a assinatura poderá renovar nas condições aceitas até o cancelamento. Eventuais mudanças de preço ou de condições essenciais serão comunicadas antes de produzirem efeitos, com orientação para cancelar antes de uma nova cobrança e novo aceite quando aplicável. **[A CONFIRMAR: antecedência, reajuste, data de vigência e regras de mudança de plano.]**
+
+## 4. Cancelamento, pagamentos contestados e reembolsos
+
+O responsável pode solicitar cancelamento pelo controle de assinatura na área autenticada, quando disponível, ou pelo **[A CONFIRMAR: canal de cancelamento e confirmação do pedido]**. Cancelar a renovação impede cobranças futuras conforme o prazo e a regra informados na contratação. Cancelar a renovação e pedir reembolso são ações distintas. O cancelamento não apaga imediatamente os dados da oficina.
+
+Pedidos relativos a cobrança indevida, cancelamento e reembolso serão tratados pelo canal de suporte. **[A CONFIRMAR: vigência do período já pago, procedimento e prazos de estorno, cancelamento e reembolso.]** Estas regras não limitam garantias legais, inclusive o direito de arrependimento nas hipóteses em que a legislação de consumo se aplicar.
+
+## 5. Inadimplência, exportação e encerramento
+
+Ao fim da cobertura paga ou do teste gratuito, sem renovação confirmada, a oficina pode passar a somente leitura. Esse modo restringe novas operações e alterações; não equivale à exclusão imediata. A comunicação de encerramento deve indicar o prazo e o procedimento de exportação, o canal de suporte e a data prevista de desativação. **[A CONFIRMAR: quais exportações estão disponíveis nessa situação, a quem e por qual procedimento.]**
+
+**Regra de encerramento prevista, sujeita à confirmação de ativação em produção:** período de até 90 dias para renovação e exportação, com avisos nos dias 30, 60 e 89. Antes de remover os dados operacionais de uma oficina real, o procedimento previsto revalida os pagamentos e as condições de encerramento e exige cópia criptografada verificada para recuperação técnica, mantida por até 15 dias após a exclusão. Essa recuperação não substitui a exportação pela oficina nem constitui promessa de restauração sob demanda. **[A CONFIRMAR: estado do processo automático e sua data de vigência; retirar ou ajustar esta regra se a produção não a aplicar.]**
+
+Ao encerrar a conta, alguns registros mínimos podem ser conservados pelas finalidades e prazos aplicáveis, conforme a [Política de Privacidade](POLITICA-PRIVACIDADE-OSDRIVE-RASCUNHO.md). A oficina deve guardar, com segurança, os documentos e arquivos exportados cuja conservação lhe caiba.
+
+## 6. Uso dos dados, documentos e integrações
+
+A oficina deve manter os acessos de seus usuários sob controle, inserir somente os dados necessários ao atendimento e informar seus clientes sobre os tratamentos que realiza. Se emitir um link para um documento, deve compartilhá-lo com o destinatário adequado e revogá-lo quando o acesso não for mais necessário. Quem possui o endereço pode consultar o documento enquanto o link estiver válido. Revogar o link não apaga cópias feitas anteriormente.
+
+Serviços de terceiros, como a consulta veicular ou o processamento da assinatura, podem depender de disponibilidade externa. A Política de Privacidade explica as finalidades dos tratamentos e os canais para titulares. Aceitar estes Termos não equivale a consentimento geral para tratamento de dados pessoais.
+
+## 7. Suporte, alterações e versão dos Termos
+
+A oficina pode consultar o suporte sobre acesso, assinatura e exportação. A proteção da conta ou dos dados pode exigir interrupção de uma funcionalidade ou limitação temporária de acesso; quando possível e cabível, o prestador informará a situação e o canal de solução. **[A CONFIRMAR: horário de suporte, meios de atendimento e compromissos efetivamente assumidos.]**
+
+A versão vigente deve ficar disponível para consulta. Mudanças relevantes serão comunicadas e, quando necessário, submetidas a novo aceite. O aceite eletrônico pelo responsável deve se referir à versão apresentada, sem presumir aceites anteriores. **[A CONFIRMAR: versão, vigência e forma de registrar e disponibilizar o aceite comercial.]**

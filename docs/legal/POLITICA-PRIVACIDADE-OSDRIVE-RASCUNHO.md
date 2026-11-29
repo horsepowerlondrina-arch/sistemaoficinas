@@ -1,28 +1,64 @@
-# Política de Privacidade do OSDrive — rascunho para revisão
+# Política de Privacidade do OSDrive — minuta
 
-**Não publicar antes de preencher os campos pendentes e conferir a operação efetiva.** Versão de trabalho: 15/11/2026.
+**Versão de trabalho, não vigente.** Antes de publicar, revise os campos **[A CONFIRMAR]** e confira as finalidades, os prazos e os fornecedores efetivos. Este documento não é a política da Horse Power nem do seu conector de navegador.
 
-## Quem opera o serviço
+## 1. Quem trata os dados e como entrar em contato
 
-O OSDrive é oferecido por **[RAZÃO SOCIAL E CNPJ A CONFIRMAR]**. Pedidos sobre privacidade podem ser encaminhados a **[E-MAIL DE PRIVACIDADE EM OSDRIVE.COM.BR, COM RECEBIMENTO A CONFIRMAR]**. Cada oficina usa o sistema para atender seus clientes e decide quais dados incluir nos cadastros e documentos. As responsabilidades do OSDrive e da oficina para cada tratamento serão detalhadas no contrato e dependem da finalidade efetiva de cada fluxo.
+O OSDrive é operado por **[A CONFIRMAR: nome completo ou razão social, identificação e contato do responsável pelo tratamento]**. O canal de privacidade registrado para receber solicitações é [privacidade@osdrive.com.br](mailto:privacidade@osdrive.com.br). **[A CONFIRMAR: responsável operacional pelo canal, encarregado ou hipótese de dispensa aplicável e forma de encaminhar solicitações às oficinas.]**
 
-## Quais dados são tratados e por quê
+O OSDrive decide sobre o tratamento necessário à gestão de contas e assinaturas, à segurança e ao suporte do próprio serviço. Em relação aos registros inseridos para os atendimentos da oficina, ela decide quais dados coletar e por que usá-los. Quando trata esses registros conforme as instruções da oficina para disponibilizar as funcionalidades contratadas, o OSDrive atua como operador. Esses papéis dependem de quem toma as decisões sobre cada tratamento.
 
-- Conta e oficina: nome, e-mail, telefone, identificação empresarial, senha protegida por hash, vínculos, permissões e eventos de acesso para criar a conta, autenticar usuários e proteger o serviço.
-- Operação: dados de clientes, veículos e placas, atendimentos, imagens de checklist, serviços, produtos, profissionais, fornecedores, documentos e valores financeiros para executar as funções escolhidas pela oficina.
-- Contratação e suporte: plano, referências de faturas e pagamentos, mensagens de suporte e registros de auditoria para prestar suporte, cobrar e manter a segurança. Dados completos de cartão não devem ser armazenados pelo OSDrive.
-- Integrações opcionais: placa e dados necessários à consulta externa de veículos; endereço de e-mail usado para convites e recuperação de senha; identificadores necessários ao processamento de pagamentos.
+## 2. Quais dados tratamos e por quê
 
-O acesso operacional é limitado à oficina e aos usuários autorizados. A oficina pode emitir links públicos para documentos específicos; esses links devem poder ser revogados. Prestadores de hospedagem, banco, armazenamento, e-mail, pagamentos e consulta veicular recebem apenas os dados necessários à função contratada. **[CONFIRMAR LISTA, LOCALIZAÇÃO E CONTRATOS DOS PRESTADORES]**.
+| Dados e origem | Para que são usados |
+| --- | --- |
+| Informações do responsável, da oficina e dos usuários, como nome, contatos, identificação quando solicitada, perfil e vínculo | Criar a oficina, convidar a equipe, confirmar e recuperar contas e aplicar permissões. |
+| Credenciais protegidas, identificadores de sessão e registros de acesso, tentativas ou auditoria | Autenticar usuários, manter a sessão, prevenir uso indevido e investigar incidentes. |
+| Registros que a oficina insere: clientes, placas e veículos, equipe, fornecedores, checklists, fotos e assinaturas, orçamentos, ordens de serviço e registros financeiros da operação | Permitir que a oficina gerencie seus atendimentos, emita documentos, consulte o histórico e, quando disponível, exporte seus registros. |
+| Plano e referências de pagamento, valores, período coberto, identificação de assinatura e contato de faturamento | Oferecer a assinatura, processar, conciliar e auditar cobranças e prestar suporte relacionado. |
+| Informações que o usuário inclui em chamado ou envia pelo canal de privacidade | Receber, analisar e responder solicitações. |
+| Dados enviados sob demanda a integrações, como placa para consulta de veículo | Executar a funcionalidade solicitada quando habilitada. |
 
-## Prazo, exportação e encerramento
+Para os tratamentos que controla, o OSDrive usa a base legal adequada a cada finalidade: por exemplo, execução do contrato quando aplicável ao titular, cumprimento de obrigação legal e, quando justificado, legítimo interesse para segurança e prevenção de abuso, respeitados os direitos do titular. A oficina determina as bases legais dos seus próprios atendimentos. Quando o consentimento for a base necessária, será solicitado separadamente; a aceitação dos Termos não constitui consentimento geral. **[A CONFIRMAR: matriz de bases, finalidades, categorias dos titulares e tratamentos opcionais.]**
 
-Durante a assinatura, os dados operacionais permanecem disponíveis conforme o serviço. Após o fim do período pago ou gratuito sem renovação, o acesso passa a somente leitura por até 90 dias para consulta e exportação. Avisos de encerramento são previstos nos dias 30, 60 e 89. No dia 90, após conferência de pagamentos e demais condições, os dados operacionais podem ser excluídos. Antes disso, uma cópia criptografada e verificada é mantida em armazenamento privado por até 15 dias adicionais para recuperação de falhas. **Essa regra depende de implementação e teste; não declarar vigente antes da ativação.**
+No fluxo de checkout hospedado documentado, os dados completos do cartão são informados na Stripe. O OSDrive recebe as referências e os resultados necessários à cobrança, não o número completo do cartão ou seu código de segurança. **[A CONFIRMAR: aderência de todos os meios de pagamento oferecidos.]**
 
-Alguns registros administrativos, de cobrança, segurança ou acesso podem exigir prazos diferentes por obrigação aplicável; **[DEFINIR CATEGORIAS E PRAZOS COM ASSESSORIA JURÍDICA]**. A exclusão de uma oficina não implica necessariamente eliminar imediatamente dados que outra obrigação imponha conservar.
+## 3. Sessões, links compartilhados e acesso
 
-## Segurança e direitos
+O serviço usa cookies necessários para autenticação e para manter a sessão. **[A CONFIRMAR: inventário efetivo de cookies e tecnologias semelhantes no site, aplicativo e etapas externas; incluir aviso e controles específicos se houver tecnologias não necessárias.]**
 
-O sistema separa dados por oficina e usa autenticação, permissões e controles de acesso no servidor. Para solicitar confirmação, acesso, correção, portabilidade ou eliminação, escreva para **[E-MAIL DE PRIVACIDADE A CONFIRMAR]**. Podemos pedir informações necessárias para confirmar a identidade e encaminhar pedidos sobre dados de clientes à oficina responsável pela relação de atendimento. As respostas observam os direitos e exceções da legislação aplicável.
+Os registros operacionais ficam disponíveis à oficina e às pessoas que ela autoriza. A equipe do OSDrive pode acessar apenas as informações necessárias para funções autorizadas, como suporte, segurança ou recuperação, conforme as permissões aplicáveis. Quando a oficina emite um link de documento, qualquer pessoa com o endereço pode consultá-lo enquanto estiver válido. A oficina pode impedir novos acessos revogando o link, mas essa ação não retira cópias feitas anteriormente.
 
-Esta política será atualizada quando houver mudança material nas finalidades, prestadores ou retenção. A versão publicada deve indicar sua data e oferecer meio de contato acessível.
+## 4. Prestadores e transferências internacionais
+
+Os prestadores devem receber apenas os dados necessários à função desempenhada. A lista abaixo é um **inventário de revisão**, não uma afirmação de que todas as integrações estão ativas ou de que todos os prestadores têm o mesmo papel jurídico.
+
+| Fluxo | Prestador identificado ou a confirmar |
+| --- | --- |
+| Hospedagem web e funções de servidor | Vercel. |
+| Banco e armazenamento de fotos | Supabase e Supabase Storage. |
+| E-mails de ativação, recuperação e outros avisos transacionais | Resend, conforme a funcionalidade efetivamente habilitada. |
+| Contratação e cobrança | Stripe, para o fluxo de assinatura documentado. |
+| Consulta veicular sob demanda | FipePlaca, se a integração estiver habilitada para a oficina. |
+| Recebimento de solicitações de privacidade | Roteamento ImprovMX para a caixa Gmail do OSDrive, conforme o teste de recebimento registrado. |
+| Guarda externa de cópia de segurança | Google Drive na rotina comercial documentada; confirmar uso recorrente e acesso atual. |
+
+**[A CONFIRMAR: nomes jurídicos, papéis, categorias compartilhadas, regiões e países de processamento e suporte, transferências posteriores, prazos, contratos e mecanismos aplicáveis.]** Se houver transferência internacional, a versão pública explicará, conforme aplicável, destino, finalidade, duração, responsabilidades, salvaguardas e direitos dos titulares, em linguagem acessível. Não se deve presumir localização exclusivamente brasileira pela região de uma única infraestrutura.
+
+## 5. Conservação, encerramento e segurança
+
+Os registros da oficina são mantidos para prestação do serviço e, quando aplicável, pelo período de consulta e exportação comunicado no encerramento. Dados de conta, cobrança, segurança, suporte e auditoria podem ter prazos distintos, conforme finalidade e obrigações aplicáveis. Os registros que precisem ser conservados após o encerramento devem se limitar ao necessário e manter acesso restrito.
+
+A cópia temporária de recuperação após o encerramento, prevista por até 15 dias após a exclusão operacional **se o fluxo estiver ativo**, é distinta do backup de continuidade da plataforma. A existência de uma cópia de segurança não garante recuperação individual a pedido. **[A CONFIRMAR: prazos por categoria, condição em produção da política de 90 dias, retenção dos backups de continuidade, exceções legais e procedimento de descarte.]**
+
+O OSDrive aplica controle de acesso e separação dos dados por oficina. As fotos da operação destinadas ao armazenamento privado não são disponibilizadas como arquivos de acesso público, e a cópia externa registrada é criptografada. **[A CONFIRMAR: controles vigentes, escopo das cópias, procedimentos de incidentes e recuperação.]** Em caso de incidente, o OSDrive adotará providências de contenção e comunicação conforme seu papel e a legislação aplicável.
+
+## 6. Direitos e solicitações
+
+Nos termos da LGPD, o titular pode pedir confirmação de tratamento, acesso, correção, anonimização, bloqueio ou eliminação de dados desnecessários ou tratados irregularmente e portabilidade, conforme a regulamentação aplicável. Também pode pedir informações sobre compartilhamento, sobre a possibilidade de negar consentimento e suas consequências, revogar consentimento e solicitar a eliminação de dados tratados com essa base, respeitadas as exceções legais. A oposição a tratamento irregular e a revisão de decisões unicamente automatizadas aplicam-se quando cabíveis. A LGPD também prevê o direito de peticionar à ANPD.
+
+Envie seu pedido a [privacidade@osdrive.com.br](mailto:privacidade@osdrive.com.br). Podemos solicitar apenas as informações necessárias para confirmar sua identidade. Não envie senhas, tokens de acesso ou dados completos de cartão. Quando a solicitação disser respeito ao atendimento realizado por uma oficina, orientaremos o contato com a oficina responsável ou encaminharemos a solicitação quando apropriado. O OSDrive responderá pelos tratamentos que controla, observados os prazos aplicáveis.
+
+## 7. Alterações e vigência
+
+O OSDrive deve manter a versão vigente acessível e comunicar alterações relevantes nas finalidades, nos compartilhamentos ou na conservação dos dados. **[A CONFIRMAR: versão, vigência, URL pública correta e forma de comunicação.]**

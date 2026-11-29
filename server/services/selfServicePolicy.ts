@@ -16,3 +16,14 @@ export function selfServiceTestEmails(env: NodeJS.ProcessEnv = process.env): str
   if (!emails.length || emails.length > 30 || emails.some(v => !/^[a-z0-9][a-z0-9._-]{0,63}@testes\.osdrive\.com\.br$/.test(v))) return [];
   return [...new Set(emails)];
 }
+
+
+// Minutas exclusivas de Testes. O comercial só poderá ser habilitado após
+// a aprovação e publicação de uma edição própria (não por esta configuração).
+export function selfServiceLegalTesting(env: NodeJS.ProcessEnv = process.env) {
+  if (isOsdriveCommercial(env) || env.APP_ENV === "horse_power" || !selfServiceTestEmails(env).length) return false;
+  if (!env.VERCEL && env.NODE_ENV !== "production") return env.LOCAL_HOMOLOGATION !== "true";
+  return env.VERCEL_PROJECT_ID === "prj_rLVsFKBpMXQFtfm1kgYHFQObr4Jc" &&
+    env.VERCEL_ENV === "production" && env.APP_ENV === "development" &&
+    env.EXPECTED_DATABASE_PROJECT === "vnclahdnirqlcbamodqy";
+}
