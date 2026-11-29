@@ -210,7 +210,7 @@ export function Payment() {
         description={r.customer_name}
       />
       <section className="panel work-order-section receipt-panel">
-        {!!r.plan_configured && parts.filter((p,i,rows)=>p.machine_name&&rows.findIndex(x=>x.machine_id===p.machine_id&&x.method===p.method)===i).map(p=><p key={p.id}>Máquina: {p.machine_name} · {p.machine_operator} · {p.method} · {p.installment_count}x · Taxa utilizada: {(Number(p.card_fee_bps)/100).toFixed(2)}%</p>)}
+        {!!r.plan_configured && parts.filter((p,i,rows)=>p.machine_name&&rows.findIndex(x=>x.machine_id===p.machine_id&&x.method===p.method)===i).map(p=><p key={p.id}>Máquina: {p.machine_name} · {p.machine_operator} · {p.method} · {p.installment_count}x · Taxa utilizada: {(Number(p.card_fee_bps)/100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</p>)}
         {error && <div className="error-box" role="alert">{error}</div>}
       {order && (
         <div className="receipt-section">

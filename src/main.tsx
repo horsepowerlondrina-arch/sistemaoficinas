@@ -1,17 +1,18 @@
-import {AcceptEmployeeInvite} from './pages/AcceptEmployeeInvite';
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { PublicOrder } from "./pages/PublicOrder";
 import { Activate } from "./pages/Activate";
-import { ActivateWorkshop } from "./pages/ActivateWorkshop";
-import { RegisterWorkshop } from "./pages/RegisterWorkshop";
-import { PasswordReset } from "./pages/PasswordReset";
-import { PlatformAdmin } from "./pages/PlatformAdmin";
 import { isPlatformAdminAvailable } from "./platformAdminAvailability";
 import { App } from "./App";
 import "./styles.css";
 import "./document.css";
+
+const AcceptEmployeeInvite = lazy(() => import("./pages/AcceptEmployeeInvite").then(m => ({ default: m.AcceptEmployeeInvite })));
+const ActivateWorkshop = lazy(() => import("./pages/ActivateWorkshop").then(m => ({ default: m.ActivateWorkshop })));
+const RegisterWorkshop = lazy(() => import("./pages/RegisterWorkshop").then(m => ({ default: m.RegisterWorkshop })));
+const PasswordReset = lazy(() => import("./pages/PasswordReset").then(m => ({ default: m.PasswordReset })));
+const PlatformAdmin = lazy(() => import("./pages/PlatformAdmin").then(m => ({ default: m.PlatformAdmin })));
 
 const platformAdminAvailable = isPlatformAdminAvailable({
   development: import.meta.env.DEV,
@@ -23,6 +24,7 @@ const platformAdminAvailable = isPlatformAdminAvailable({
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <BrowserRouter>
+      <Suspense fallback={<div className="loading-screen" role="status">Carregando página...</div>}>
       <Routes>
         <Route path="/aceitar-convite" element={<AcceptEmployeeInvite/>} />
         <Route path="/ativar" element={<Activate />} />
@@ -33,6 +35,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
         {platformAdminAvailable && <Route path="/admin/*" element={<PlatformAdmin />} />}
         <Route path="*" element={<App />} />
       </Routes>
+      </Suspense>
     </BrowserRouter>
   </React.StrictMode>,
 );

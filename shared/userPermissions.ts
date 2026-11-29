@@ -26,7 +26,7 @@ export const permissionDefinitions = {
   "personal.email": ["customers_vehicles", "E-mail"],
   "personal.address": ["customers_vehicles", "Endereço"],
   "personal.full": ["customers_vehicles", "Cadastro completo"],
-  "personal.history": ["orders", "Histórico do cliente"],
+  "personal.history": ["orders", "Histórico no cadastro do cliente (OS autorizadas)"],
   "catalog.view": ["catalog", "Consultar produtos e serviços"],
   "catalog.create": ["catalog", "Cadastrar produtos e serviços"],
   "catalog.edit": ["catalog", "Editar produtos e serviços"],

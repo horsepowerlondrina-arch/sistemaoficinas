@@ -1,7 +1,7 @@
 import {readUserAccess} from './services/userAccess.js';
 import {employeePublicRoutes,workshopUserRoutes} from './workshopUserRoutes.js';
 import {userAuthorization,redactResponse} from './auth/userAuthorization.js';
-import {projectWorkspace} from './services/workspaceAccess.js';
+import {projectWorkspace,workspaceLoadPolicy} from './services/workspaceAccess.js';
 import { stripeWorkshopRoutes } from "./stripeBillingRoutes.js";
 import type { StripeBilling } from "./services/stripeBilling.js";
 import {thirdPartySalePrice} from "../shared/pricing.js";
@@ -491,6 +491,7 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
       access: ctx.access,
       must_select_office:ctx.access?(await db.prepare('SELECT confirmed FROM session_office_choices WHERE token_hash=?').get(digest(tokenFrom(_req))))?.confirmed===0:false,
       support_available: !!db.withRequestContext && process.env.APP_ENV !== "horse_power",
+      commercial_billing_available: process.env.APP_ENV !== "horse_power",
       modules: ctx.modules || defaultWorkshopModules,
     });
   });
@@ -572,6 +573,7 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
       res.json({ ...workspaceForModules(workspace as Record<string, unknown>, modules), modules });
       return;
     }
+    const loadPolicy = workspaceLoadPolicy(context);
     const workspace = {
       catalog_mode:
         (
@@ -580,11 +582,11 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
             .get(tenant)
         )?.catalog_mode || "standard",
       parts_pricing: await getPartsPricing(db, tenant),
-      installments: await db
+      installments: loadPolicy.finance ? await db
         .prepare(
           "SELECT * FROM payment_installments WHERE tenant_id=? ORDER BY sequence",
         )
-        .all(tenant),
+        .all(tenant) : [],
       payment_settings: (await db
         .prepare("SELECT * FROM payment_settings WHERE tenant_id=?")
         .get(tenant)) || {
@@ -617,24 +619,24 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
         )
         .all(tenant),
       orders: await listOrders(db, tenant),
-      receivables: await db
+      receivables: loadPolicy.finance ? await db
         .prepare(
           `SELECT r.*,(SELECT number FROM orders o WHERE o.tenant_id=r.tenant_id AND o.id=r.order_id) order_number,c.name customer_name,CASE WHEN r.plan_configured=0 THEN r.amount ELSE COALESCE((SELECT SUM(gross) FROM payment_installments p WHERE p.tenant_id=r.tenant_id AND p.receivable_id=r.id AND p.status='open'),0) END balance FROM receivables r JOIN customers c ON c.id=r.customer_id AND c.tenant_id=r.tenant_id WHERE r.tenant_id=? ORDER BY r.due_on`,
         )
-        .all(tenant),
+        .all(tenant) : [],
       cash_accounts: await db
         .prepare("SELECT * FROM cash_accounts WHERE tenant_id=? ORDER BY name")
         .all(tenant),
-      cash: await db
+      cash: loadPolicy.cash ? await db
         .prepare(
           "SELECT * FROM cash_entries WHERE tenant_id=? ORDER BY created_at",
         )
-        .all(tenant),
-      movements: await db
+        .all(tenant) : [],
+      movements: loadPolicy.movements ? await db
         .prepare(
           "SELECT s.*,c.name product_name,u.name user_name FROM stock_movements s JOIN catalog c ON c.id=s.catalog_id AND c.tenant_id=s.tenant_id JOIN users u ON u.id=s.user_id WHERE s.tenant_id=? ORDER BY s.created_at DESC",
         )
-        .all(tenant),
+        .all(tenant) : [],
     };
     res.json(await projectWorkspace(db,context,{ ...workspaceForModules(workspace, modules), modules }));
   });
@@ -1589,6 +1591,12 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
     res.json(await createProductBatch(db,res.locals.context,req.body));
   });
 
+  app.get("/api/documents/archives",async(_req,res)=>{
+    res.set("Cache-Control","no-store").json(await listArchivedDocuments(db,res.locals.context));
+  });
+  app.get("/api/documents/archives/:id",async(req,res)=>{
+    res.set("Cache-Control","no-store").json(await readArchivedDocument(db,res.locals.context,String(req.params.id)));
+  });
   app.get("/api/documents/:kind/:id",async(req,res)=>{
     const kind=z.enum(["order","checklist"]).parse(req.params.kind),id=String(req.params.id),ctx=res.locals.context;
     const query=requestQuery(req);
@@ -1599,12 +1607,6 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
       return;
     }
     res.json(revision?await readDocument(db,ctx,kind,id,revision):await documentHistory(db,ctx,kind,id));
-  });
-  app.get("/api/documents/archives",async(_req,res)=>{
-    res.set("Cache-Control","no-store").json(await listArchivedDocuments(db,res.locals.context));
-  });
-  app.get("/api/documents/archives/:id",async(req,res)=>{
-    res.set("Cache-Control","no-store").json(await readArchivedDocument(db,res.locals.context,String(req.params.id)));
   });
   app.post("/api/documents/:kind/:id",async(req,res)=>{
     const kind=z.enum(["order","checklist"]).parse(req.params.kind);

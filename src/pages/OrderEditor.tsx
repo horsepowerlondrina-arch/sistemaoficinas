@@ -670,7 +670,7 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
                       : "Serviços do atendimento"}
                   </h3>
                   <p className="muted">
-                    {itemKind==='product'?'Cadastre produtos, importe pelo Sky Peças ou reutilize seu catálogo.':'Use o Catálogo Técnico por veículo ou pesquise Serviços Próprios pelo nome, com ou sem veículo.'}
+                    {itemKind==='product'?'Cadastre produtos, importe pelo site do fornecedor (Sky Peças ou Rolemar) ou reutilize seu catálogo.':'Use o Catálogo Técnico por veículo ou pesquise Serviços Próprios pelo nome, com ou sem veículo.'}
                   </p>
                   {!locked && itemKind === "product" && horsePowerExtensionEnabled(session.tenant.id) && (
                     <button
