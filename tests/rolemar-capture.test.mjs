@@ -66,10 +66,10 @@ test("Rolemar shows the Sky notice for success, duplicates and errors", async ()
     body: { append(node) { nodes.push(node); }, querySelectorAll(selector) { return selector === "button,a,div,span" ? [add] : []; } },
     createElement: () => makeNode(),
   };
-  const results = [{ label: "OS #42", number: 42 }, { duplicate: true, number: 42 }, Promise.reject(new Error("Conexão expirada."))];
+  const results = [{ label: "OS #42", number: 42 }, { duplicate: true, number: 42 }, new Error("Conexão expirada.")];
   const window = {
     hpMinimizePanel() {}, hpOpenQuote() {},
-    hpSendCapture: async () => results.shift(),
+    hpSendCapture: async () => { const result = results.shift(); if (result instanceof Error) throw result; return result; },
     hpCaptureStatus: async () => "Conectada",
   };
   vm.runInNewContext(script, {
