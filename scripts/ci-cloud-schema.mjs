@@ -76,6 +76,25 @@ try {
     (SELECT count(*) FROM pg_tables WHERE schemaname='horse_power' AND rowsecurity) >= 30 AS tenant_rls`);
   if (!Object.values(result.rows[0]).every(Boolean))
     throw new Error("Esquema isolado incompleto.");
+  // Model the narrow standalone reservation context under the actual cloud role.
+  await check.query("BEGIN");
+  try {
+    const own = "ci-login-reservation-synthetic-a", other = "ci-login-reservation-synthetic-b";
+    await check.query("INSERT INTO horse_power.login_attempts(key,count,until_at) VALUES($1,1,1)", [other]);
+    await check.query("SET LOCAL ROLE horse_power_app");
+    const hidden = await check.query("SELECT key FROM horse_power.login_attempts WHERE key=$1", [other]);
+    if (hidden.rowCount !== 0) throw new Error("Tentativas visíveis sem contexto.");
+    await check.query("SELECT set_config('app.login_key',$1,true)", [own]);
+    const reserved = await check.query("INSERT INTO horse_power.login_attempts(key,count,until_at) VALUES($1,1,1) RETURNING key", [own]);
+    if (reserved.rows[0]?.key !== own) throw new Error("A reserva da tentativa exige o contexto permitido.");
+    const rows = await check.query("SELECT key FROM horse_power.login_attempts WHERE key=ANY($1::text[]) ORDER BY key", [[own, other]]);
+    if (rows.rowCount !== 1 || rows.rows[0].key !== own) throw new Error("Contexto de tentativa alcança outra chave.");
+    const deleted = await check.query("DELETE FROM horse_power.login_attempts WHERE key=$1", [other]);
+    if (deleted.rowCount !== 0) throw new Error("Contexto de tentativa alterou outra chave.");
+  } finally {
+    await check.query("ROLLBACK");
+  }
+  console.log("RLS das reservas de login conferida com o papel operacional e chaves fictícias.");
   // The historical chain needs a tiny release; the definitive catalog must start empty.
   await check.query("BEGIN");
   try {
