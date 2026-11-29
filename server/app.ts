@@ -42,6 +42,8 @@ import {
 } from "./services/checklists.js";
 import express from "express";
 import { requestQuery } from "./requestQuery.js";
+import { isWorkspaceView, workspaceViewPlan } from "../shared/workspaceViews.js";
+import { checklistPage,stockMovementPage } from "./services/workspacePaging.js";
 import { randomBytes } from "node:crypto";
 import { cancelPasswordReset, completePasswordReset, issuePasswordReset, newPasswordResetToken, passwordResetRequestId, sendPasswordResetEmail, type PasswordResetMailConfig } from "./services/passwordReset.js";
 import { z } from "zod";
@@ -527,7 +529,7 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
     next();
   });
   // Complete workshop transfers are available only through the separately authenticated central-admin API.
-  app.get("/api/workspace", async (_req, res) => {
+  app.get("/api/workspace", async (req, res) => {
     const context: Context = res.locals.context;
     const tenant = context.tenantId;
     const modules = context.modules || defaultWorkshopModules;
@@ -536,7 +538,21 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
       res.json({ ...workspaceForModules(workspace as Record<string, unknown>, modules), modules });
       return;
     }
+    const query = requestQuery(req);
+    const view = query.view === undefined ? "full" : query.view;
+    if (!isWorkspaceView(view)) throw Object.assign(new Error("Tipo de consulta inválido."), {status:400});
+    const plan = workspaceViewPlan(view);
+    const orderId = view==="order" && typeof query.order==="string" && query.order.length<=200 ? query.order : "";
     const loadPolicy = workspaceLoadPolicy(context);
+    const fullReceivablesSql = `SELECT r.*,(SELECT number FROM orders o WHERE o.tenant_id=r.tenant_id AND o.id=r.order_id) order_number,c.name customer_name,CASE WHEN r.plan_configured=0 THEN r.amount ELSE COALESCE((SELECT SUM(gross) FROM payment_installments p WHERE p.tenant_id=r.tenant_id AND p.receivable_id=r.id AND p.status='open'),0) END balance FROM receivables r JOIN customers c ON c.id=r.customer_id AND c.tenant_id=r.tenant_id WHERE r.tenant_id=?`;
+    const receivables = !loadPolicy.finance ? [] : plan.payments==="full"
+      ? await db.prepare(fullReceivablesSql+" ORDER BY r.due_on").all(tenant)
+      : await db.prepare("SELECT id,order_id,status,due_on FROM receivables WHERE tenant_id=? ORDER BY due_on").all(tenant);
+    if (loadPolicy.finance && plan.payments==="selected" && orderId) {
+      const details = await db.prepare(fullReceivablesSql+" AND r.order_id=?").all(tenant,orderId);
+      const byId = new Map(details.map(r=>[r.id,r]));
+      for(let i=0;i<receivables.length;i++) if(byId.has(receivables[i].id)) receivables[i]=byId.get(receivables[i].id)!;
+    }
     const workspace = {
       catalog_mode:
         (
@@ -545,11 +561,10 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
             .get(tenant)
         )?.catalog_mode || "standard",
       parts_pricing: await getPartsPricing(db, tenant),
-      installments: loadPolicy.finance ? await db
-        .prepare(
-          "SELECT * FROM payment_installments WHERE tenant_id=? ORDER BY sequence",
-        )
-        .all(tenant) : [],
+      installments: !loadPolicy.finance ? [] : plan.payments==="full"
+        ? await db.prepare("SELECT * FROM payment_installments WHERE tenant_id=? ORDER BY sequence").all(tenant)
+        : plan.payments==="dates" ? await db.prepare("SELECT id,receivable_id,paid_at FROM payment_installments WHERE tenant_id=?").all(tenant)
+        : plan.payments==="selected" && orderId ? await db.prepare("SELECT p.* FROM payment_installments p JOIN receivables r ON r.tenant_id=p.tenant_id AND r.id=p.receivable_id WHERE p.tenant_id=? AND r.order_id=? ORDER BY p.sequence").all(tenant,orderId) : [],
       payment_settings: (await db
         .prepare("SELECT * FROM payment_settings WHERE tenant_id=?")
         .get(tenant)) || {
@@ -559,52 +574,51 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
       },
       plate_lookup_enabled: (await vehicleLookupAccess(db, tenant)).enabled,
       customers: await db
-        .prepare("SELECT * FROM customers WHERE tenant_id=? ORDER BY name")
+        .prepare(plan.people ? "SELECT * FROM customers WHERE tenant_id=? ORDER BY name" : "SELECT id,name,active,birthday FROM customers WHERE tenant_id=? ORDER BY name")
         .all(tenant),
-      vehicles: await db
+      vehicles: plan.people ? await db
         .prepare(
           "SELECT v.*,c.name customer_name FROM vehicles v JOIN customers c ON c.id=v.customer_id AND c.tenant_id=v.tenant_id WHERE v.tenant_id=? ORDER BY v.plate",
         )
-        .all(tenant),
-      suppliers: !context.access||context.access.permissions["catalog.view"]?await listSuppliers(db, {...context,action:"catalog.view"}):[],
-      product_categories: !context.access||context.access.permissions["catalog.view"]?await listProductCategories(db, {...context,action:"catalog.view"}):[],
+        .all(tenant) : [],
+      suppliers: plan.catalog && (!context.access||context.access.permissions["catalog.view"])?await listSuppliers(db, {...context,action:"catalog.view"}):[],
+      product_categories: plan.catalog && (!context.access||context.access.permissions["catalog.view"])?await listProductCategories(db, {...context,action:"catalog.view"}):[],
       catalog: await db
         .prepare(
-          "SELECT c.*,(SELECT group_concat(a.alias,' ') FROM service_aliases a WHERE a.tenant_id=c.tenant_id AND a.catalog_id=c.id) search_aliases FROM catalog c WHERE c.tenant_id=? AND c.merged_into IS NULL AND c.archived_at IS NULL ORDER BY c.name",
+          plan.catalog ? "SELECT c.*,(SELECT group_concat(a.alias,' ') FROM service_aliases a WHERE a.tenant_id=c.tenant_id AND a.catalog_id=c.id) search_aliases FROM catalog c WHERE c.tenant_id=? AND c.merged_into IS NULL AND c.archived_at IS NULL ORDER BY c.name" : "SELECT id,name,kind,active,stock,minimum_stock,stock_verified FROM catalog WHERE tenant_id=? AND merged_into IS NULL AND archived_at IS NULL ORDER BY name",
         )
         .all(tenant),
-      professionals: await db
+      professionals: plan.staff ? await db
         .prepare(context.access?"SELECT p.*,COALESCE(s.productive,1) productive FROM professionals p LEFT JOIN staff_accounts s ON s.tenant_id=p.tenant_id AND s.professional_id=p.id WHERE p.tenant_id=? ORDER BY p.name":"SELECT * FROM professionals WHERE tenant_id=? ORDER BY name")
-        .all(tenant),
+        .all(tenant) : [],
       card_rates: await db
         .prepare(
           "SELECT * FROM card_rates WHERE tenant_id=? ORDER BY installments",
         )
         .all(tenant),
-      orders: await listOrders(db, tenant),
-      receivables: loadPolicy.finance ? await db
-        .prepare(
-          `SELECT r.*,(SELECT number FROM orders o WHERE o.tenant_id=r.tenant_id AND o.id=r.order_id) order_number,c.name customer_name,CASE WHEN r.plan_configured=0 THEN r.amount ELSE COALESCE((SELECT SUM(gross) FROM payment_installments p WHERE p.tenant_id=r.tenant_id AND p.receivable_id=r.id AND p.status='open'),0) END balance FROM receivables r JOIN customers c ON c.id=r.customer_id AND c.tenant_id=r.tenant_id WHERE r.tenant_id=? ORDER BY r.due_on`,
-        )
-        .all(tenant) : [],
+      orders: await listOrders(db, tenant, plan.full ? {} : {summary:true,services:plan.orderServices,detailId:plan.orderDetails?orderId:undefined}),
+      receivables,
       cash_accounts: await db
         .prepare("SELECT * FROM cash_accounts WHERE tenant_id=? ORDER BY name")
         .all(tenant),
-      cash: loadPolicy.cash ? await db
-        .prepare(
-          "SELECT * FROM cash_entries WHERE tenant_id=? ORDER BY created_at",
-        )
-        .all(tenant) : [],
-      movements: loadPolicy.movements ? await db
+      cash: !loadPolicy.cash ? [] : plan.payments==="full"
+        ? await db.prepare("SELECT * FROM cash_entries WHERE tenant_id=? ORDER BY created_at").all(tenant)
+        : plan.payments==="dates" ? await db.prepare("SELECT id,receivable_id,installment_id,created_at FROM cash_entries WHERE tenant_id=? ORDER BY created_at").all(tenant) : [],
+      movements: loadPolicy.movements && plan.movements ? await db
         .prepare(
           "SELECT s.*,c.name product_name,u.name user_name FROM stock_movements s JOIN catalog c ON c.id=s.catalog_id AND c.tenant_id=s.tenant_id JOIN users u ON u.id=s.user_id WHERE s.tenant_id=? ORDER BY s.created_at DESC",
         )
         .all(tenant) : [],
     };
-    res.json(await projectWorkspace(db,context,{ ...workspaceForModules(workspace, modules), modules }));
+    res.json(await projectWorkspace(db,context,{ ...workspaceForModules(workspace, modules), modules, ...(query.view===undefined?{}:{workspace_view:view,...(view==="order"?{workspace_order:orderId}:{})}) }));
   });
-  app.get("/api/checklists", async (_req, res) => {
-    res.json(await listChecklists(db, res.locals.context));
+  app.get("/api/checklists", async (req, res) => {
+    const q=requestQuery(req);
+    res.json(q.page!==undefined?await checklistPage(db,res.locals.context,q.page,q.q,q.order):await listChecklists(db, res.locals.context));
+  });
+  app.get("/api/stock/movements", async (req,res) => {
+    const q=requestQuery(req);
+    res.json(await stockMovementPage(db,res.locals.context,q.page,q.q));
   });
   app.get("/api/agenda", async (req, res) => {
     res.json(await listAppointments(db, res.locals.context, String(req.query.date || "")));

@@ -1,4 +1,5 @@
 import type { Order } from "./types";
+const workshopDateFormatter=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"});
 export const workshopDate = (timestamp: string) => {
   if (!timestamp) return "";
   const normalized = timestamp.includes("T")
@@ -6,12 +7,7 @@ export const workshopDate = (timestamp: string) => {
     : timestamp.replace(" ", "T") + "Z";
   const date = new Date(normalized);
   if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Sao_Paulo",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(date);
+  return workshopDateFormatter.format(date);
 };
 export const displayStatus = (order: Order) =>
   order.display_status || order.status;

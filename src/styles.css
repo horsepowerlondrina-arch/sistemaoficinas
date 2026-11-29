@@ -5619,3 +5619,5 @@ body {
 
 /* AUD-07: connectivity notice does not unmount the active form. */
 .session-connection-notice { padding: 10px 14px; color: #694b13; background: #fff4d7; border: 1px solid #e8ca85; border-radius: 8px; margin: 0 0 14px; }
+
+.list-pagination{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:12px;color:#596474;font-size:13px;}
