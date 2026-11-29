@@ -34,8 +34,10 @@ export function summarizeCspReports(payload: unknown) {
   return reports.flatMap(value => {
     const body = object(value);
     const directive = body.effectiveDirective ?? body["effective-directive"];
-    if (typeof directive !== "string" || !directives.has(directive) || body.disposition !== "report") return [];
-    return [{ directive, resource: sourceType(body.blockedURL ?? body["blocked-uri"]) }];
+    const disposition = body.disposition;
+    if (typeof directive !== "string" || !directives.has(directive) ||
+        (disposition !== "report" && disposition !== "enforce")) return [];
+    return [{ directive, resource: sourceType(body.blockedURL ?? body["blocked-uri"]), disposition }];
   });
 }
 

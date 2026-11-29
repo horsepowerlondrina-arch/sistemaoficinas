@@ -1,7 +1,9 @@
-import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { once } from "node:events";
 import { resolve } from "node:path";
-import { setTimeout as delay } from "node:timers/promises";
+import express from "express";
+import { build } from "vite";
 import { chromium, expect } from "@playwright/test";
 
 if (process.env.VERCEL || process.env.NODE_ENV === "production") throw Error("ISOLATED_ONLY");
@@ -11,18 +13,27 @@ const output = resolve(process.env.RUNNER_TEMP || "/tmp", "checklist-photo-ui");
 mkdirSync(output, { recursive: true });
 writeFileSync(files[0], '<div id="root"></div><script type="module" src="/checklist-photo-fixture.tsx"></script>');
 writeFileSync(files[1], `import React from 'react';import{createRoot}from'react-dom/client';import{MemoryRouter,Route,Routes}from'react-router-dom';import{AppContext}from'./src/lib/context';import{ChecklistEditor}from'./src/pages/ChecklistEditor';import'./src/styles.css';const ctx={data:{orders:[],vehicles:[],customers:[]},session:{user:{name:'Responsável Fictício'},role:'owner',tenant:{id:'fictional',name:'Oficina Fictícia'}},notify:()=>{},refresh:async()=>{}};createRoot(document.getElementById('root')!).render(<MemoryRouter initialEntries={['/checklists/fictional']}><AppContext.Provider value={ctx as any}><main style={{padding:16}}><Routes><Route path="/checklists/:id" element={<ChecklistEditor/>}/></Routes></main></AppContext.Provider></MemoryRouter>);`);
-const server = spawn(process.execPath, ["node_modules/vite/bin/vite.js", "--host", "127.0.0.1", "--port", "5189", "--strictPort"], { stdio: "ignore" });
-let browser;
+const bundle = mkdtempSync(resolve(tmpdir(), "checklist-photo-bundle-"));
+const config = JSON.parse(readFileSync("vercel.json", "utf8"));
+const csp = config.headers.find(rule =>
+  rule.has?.some(({ type, value }) => type === "host" && value === "sistema-oficinas-homologacao.vercel.app"),
+)?.headers.find(({ key }) => key === "Content-Security-Policy")?.value;
+let browser, server;
 try {
-  let ready = false;
-  for (let i = 0; i < 60; i++) {
-    try { if ((await fetch("http://127.0.0.1:5189")).ok) { ready = true; break; } } catch {}
-    await delay(250);
-  }
-  if (!ready) throw Error("TEST_SERVER_UNAVAILABLE");
+  if (!csp) throw Error("EXPECTED_TEST_CSP_ENFORCEMENT");
+  await build({ build: { outDir: bundle, emptyOutDir: true, rollupOptions: { input: resolve(files[0]) } } });
+  const app = express();
+  app.use((_request, response, next) => { response.set("Content-Security-Policy", csp); next(); });
+  app.use(express.static(bundle));
+  server = app.listen(0, "127.0.0.1");
+  await once(server, "listening");
   browser = await chromium.launch({ headless: true, ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } : {}) });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const errors = []; page.on("pageerror", error => errors.push(error.message));
+  await page.addInitScript(() => {
+    window.photoCspViolations = [];
+    document.addEventListener("securitypolicyviolation", event => window.photoCspViolations.push(event.effectiveDirective));
+  });
   let photos = [{ id: "fictional-photo-1", kind: "front" }];
   let uploads = 0, uploadAttempts = 0, failUploadAt = -1, failDelete = false, gets = 0;
   const writes = [];
@@ -57,7 +68,8 @@ try {
     }
     throw Error(`UNEXPECTED_API_REQUEST ${route.request().method()} ${pathname}`);
   });
-  await page.goto("http://127.0.0.1:5189/checklist-photo-fixture.html");
+  const document = await page.goto(`http://127.0.0.1:${server.address().port}/checklist-photo-fixture.html`);
+  expect(document.headers()["content-security-policy"]).toBe(csp);
   await expect(page.locator(".checklist-photo-grid img")).toHaveCount(1);
   await expect(page.getByText("Foto 1", { exact: true })).toBeVisible();
   await expect(page.locator(".photo-capture-bar select")).toHaveCount(0);
@@ -174,10 +186,16 @@ try {
   await expect(page.getByLabel("Reclamação do cliente")).toHaveValue("Reclamação fictícia ainda não salva");
   await expect(page.getByPlaceholder("Descrição da avaria")).toHaveValue("Marca fictícia");
   await expect.poll(() => canvas.evaluate(element => element.toDataURL())).toBe(signature);
+  await expect.poll(() => page.locator(".checklist-photo-grid img").evaluateAll(images =>
+    images.every(image => image.complete && image.naturalWidth > 0),
+  )).toBe(true);
+  expect(await page.evaluate(() => window.photoCspViolations)).toEqual([]);
   expect(errors).toEqual([]);
   if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) throw Error("MOBILE_OVERFLOW");
-  console.log("AUD-01: rascunho preservado após inclusão, falha parcial, exclusão, falha de exclusão e salvamento explícito em viewport móvel.");
+  console.log("AUD-01/21: câmera simulada, galeria e rascunho preservados sob CSP em modo de bloqueio.");
 } finally {
-  await browser?.close(); server.kill("SIGTERM");
+  await browser?.close();
+  if (server?.listening) await new Promise((done, fail) => server.close(error => error ? fail(error) : done()));
+  rmSync(bundle, { recursive: true, force: true });
   for (const file of files) rmSync(file, { force: true });
 }
