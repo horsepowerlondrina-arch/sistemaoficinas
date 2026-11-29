@@ -1,16 +1,17 @@
-const AcceptEmployeeInvite = lazy(() => import("./pages/AcceptEmployeeInvite").then(m => ({ default: m.AcceptEmployeeInvite })));
 import React, { lazy, Suspense } from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { PublicOrder } from "./pages/PublicOrder";
 import { Activate } from "./pages/Activate";
-const ActivateWorkshop = lazy(() => import("./pages/ActivateWorkshop").then(m => ({ default: m.ActivateWorkshop })));
-const PasswordReset = lazy(() => import("./pages/PasswordReset").then(m => ({ default: m.PasswordReset })));
-const PlatformAdmin = lazy(() => import("./pages/PlatformAdmin").then(m => ({ default: m.PlatformAdmin })));
 import { isPlatformAdminAvailable } from "./platformAdminAvailability";
 import { App } from "./App";
 import "./styles.css";
 import "./document.css";
+
+const AcceptEmployeeInvite = lazy(() => import("./pages/AcceptEmployeeInvite").then(m => ({ default: m.AcceptEmployeeInvite })));
+const ActivateWorkshop = lazy(() => import("./pages/ActivateWorkshop").then(m => ({ default: m.ActivateWorkshop })));
+const PasswordReset = lazy(() => import("./pages/PasswordReset").then(m => ({ default: m.PasswordReset })));
+const PlatformAdmin = lazy(() => import("./pages/PlatformAdmin").then(m => ({ default: m.PlatformAdmin })));
 
 const systemPath = /^\/sistema(?:\/|$)/.test(window.location.pathname);
 const platformAdminAvailable = isPlatformAdminAvailable({

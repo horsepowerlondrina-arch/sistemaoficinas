@@ -270,6 +270,22 @@ Formulário real com dados fictícios; identificação FIPE independente da asso
 
 Estado: capturada · mobile · captura 2026-10-30 · commit de origem: f6e2a4cb13517dc8f57dc1703586ce27268d004c · [arquivo completo](./capturas/05-checklist/cad005-checklist-mobile.png)
 
+### Conexão temporariamente indisponível
+
+Aviso durante edição de checklist; rascunho preservado até a recuperação.
+
+[![Conexão temporariamente indisponível](./capturas/05-checklist/aud07-session-temporary-mobile.png)](./capturas/05-checklist/aud07-session-temporary-mobile.png)
+
+Estado: capturada · mobile · captura 2026-11-28 · commit de origem: c579b1fb799b192270e25810187e635485e7a92f · [arquivo completo](./capturas/05-checklist/aud07-session-temporary-mobile.png)
+
+### Checklist em modo somente leitura
+
+Perfil de consulta visualiza o rascunho sem ações de escrita.
+
+[![Checklist em modo somente leitura](./capturas/05-checklist/aud11-checklist-readonly-mobile.png)](./capturas/05-checklist/aud11-checklist-readonly-mobile.png)
+
+Estado: capturada · mobile · captura 2026-11-28 · commit de origem: c579b1fb799b192270e25810187e635485e7a92f · [arquivo completo](./capturas/05-checklist/aud11-checklist-readonly-mobile.png)
+
 ## 06 — Orçamentos
 
 Orçamento dentro do fluxo de atendimento.
@@ -569,6 +585,14 @@ Componente real da Horse Power com dados fictícios e API simulada; pagamento bl
 [![Cadastro de gasto recorrente](./capturas/08-financeiro/monthly-config-mobile.png)](./capturas/08-financeiro/monthly-config-mobile.png)
 
 Estado: capturada · mobile · captura 2026-11-15 · commit de origem: 9bfc575c784b77cf424ec8f5f4c5188989ff841e · [arquivo completo](./capturas/08-financeiro/monthly-config-mobile.png)
+
+### Abas financeiras por permissão
+
+Perfil de consulta com escopo atribuído; caixa e lucratividade não aparecem.
+
+[![Abas financeiras por permissão](./capturas/08-financeiro/aud10-finance-permissions-desktop.png)](./capturas/08-financeiro/aud10-finance-permissions-desktop.png)
+
+Estado: capturada · desktop · captura 2026-11-28 · commit de origem: c579b1fb799b192270e25810187e635485e7a92f · [arquivo completo](./capturas/08-financeiro/aud10-finance-permissions-desktop.png)
 
 ## 09 — Cadastros e serviços
 
@@ -917,6 +941,14 @@ Gestão de acessos e autorizações com dados fictícios em PostgreSQL descartá
 [![Central interna de aprovações](./capturas/14-configuracoes/ops004-approvals-mobile.png)](./capturas/14-configuracoes/ops004-approvals-mobile.png)
 
 Estado: capturada · mobile · captura 2026-11-15 · commit de origem: 794eeb0f56b2cd13a634812e74945cab86d83690 · [arquivo completo](./capturas/14-configuracoes/ops004-approvals-mobile.png)
+
+### Conta sem cobrança comercial
+
+Aba de assinatura oculta quando o ambiente não oferece cobrança comercial.
+
+[![Conta sem cobrança comercial](./capturas/14-configuracoes/aud19-billing-disabled-desktop.png)](./capturas/14-configuracoes/aud19-billing-disabled-desktop.png)
+
+Estado: capturada · desktop · captura 2026-11-28 · commit de origem: c579b1fb799b192270e25810187e635485e7a92f · [arquivo completo](./capturas/14-configuracoes/aud19-billing-disabled-desktop.png)
 
 ## 15 — Integrações e extensão Chrome
 
