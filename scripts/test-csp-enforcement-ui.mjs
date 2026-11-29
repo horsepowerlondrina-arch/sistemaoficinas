@@ -72,7 +72,9 @@ app.get("/csp-fixture", (_req, res) => res.type("html").send(
 ));
 app.get("/p/:token", (_req, res) => res.sendFile(resolve(dist, "client.html")));
 app.get(["/inicio", "/criar-oficina"], (_req, res) => res.sendFile(resolve(dist, "app.html")));
-app.get("/api/session", (_req,res) => res.status(401).json({ error: "Sessão ausente" }));
+app.get(["/api/session", "/api/workspace"], (_req, res) =>
+  res.status(401).json({ error: "Entre na sua conta para continuar." }),
+);
 app.use(express.static(dist, { index: false, redirect: false }));
 
 const server = createServer(app);
