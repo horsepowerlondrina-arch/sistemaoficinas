@@ -18,25 +18,24 @@ const number = (value: unknown) => Number(value || 0);
 const date = (value: string) =>
   /^\d{4}-\d{2}-\d{2}$/.test(value || "") ? value : workshopDate(value || "");
 
-/** The cash ledger is authoritative for realized fees; installments supply the actual payment date. */
-export function orderPayments(
-  order: Order,
-  data: Pick<Workspace, "receivables" | "cash" | "installments">,
-) {
-  const receipts = new Set(
-    data.receivables.filter((r) => r.order_id === order.id).map((r) => r.id),
-  );
-  const installments = new Map(data.installments.map((i) => [i.id, i]));
-  return data.cash
-    .filter((c) => receipts.has(c.receivable_id) && date(installments.get(c.installment_id)?.paid_at || c.created_at) <= today())
-    .map((c) => ({
-      ...c,
-      method: String(c.method || "—"),
-      day: date(installments.get(c.installment_id)?.paid_at || c.created_at),
-      gross: number(c.gross_amount ?? c.amount),
-      fee: number(c.fee_amount),
-      net: number(c.amount),
-    }));
+/** The cash ledger is authoritative for realized fees. Index once for a whole report. */
+export function orderPaymentIndex(data: Pick<Workspace, "receivables" | "cash" | "installments">) {
+  const orderByReceipt=new Map(data.receivables.map(r=>[r.id,r.order_id]));
+  const installments=new Map(data.installments.map(i=>[i.id,i]));
+  const currentDay=today();
+  const indexed=new Map<string,Array<Entity & {method:string;day:string;gross:number;fee:number;net:number}>>();
+  for(const c of data.cash){
+    const orderId=orderByReceipt.get(c.receivable_id);
+    if(!orderId)continue;
+    const day=date(installments.get(c.installment_id)?.paid_at||c.created_at);
+    if(day>currentDay)continue;
+    const payment={...c,method:String(c.method||"—"),day,gross:number(c.gross_amount??c.amount),fee:number(c.fee_amount),net:number(c.amount)};
+    const rows=indexed.get(orderId)||[];rows.push(payment);indexed.set(orderId,rows);
+  }
+  return indexed;
+}
+export function orderPayments(order:Order,data:Pick<Workspace,"receivables"|"cash"|"installments">,index=orderPaymentIndex(data)){
+  return index.get(order.id)||[];
 }
 
 export function selectReportOrders(
@@ -50,6 +49,7 @@ export function selectReportOrders(
     Boolean(day) &&
     (!filters.from || day >= filters.from) &&
     (!filters.to || day <= filters.to);
+  const paymentIndex = filters.basis === "payment" ? orderPaymentIndex(data) : undefined;
   return orders.filter((o) => {
     if (
       (!includeQuotes && o.status === "quote") ||
@@ -63,7 +63,7 @@ export function selectReportOrders(
     )
       return false;
     return filters.basis === "payment"
-      ? orderPayments(o, data).some((p) => inRange(p.day))
+      ? orderPayments(o, data,paymentIndex).some((p) => inRange(p.day))
       : inRange(
           date(filters.basis === "opening" ? o.entered_on : o.completed_on),
         );
@@ -92,6 +92,7 @@ export function resultItem(item: Entity) {
 export function orderResult(
   order: Order,
   data: Pick<Workspace, "receivables" | "cash" | "installments">,
+  paymentIndex?:ReturnType<typeof orderPaymentIndex>,
 ) {
   const products = order.items
     .filter((i) => i.kind === "product")
@@ -103,7 +104,7 @@ export function orderResult(
     items: ReturnType<typeof resultItem>[],
     key: "sale" | "totalCost",
   ) => items.reduce((s, i) => s + i[key], 0);
-  const payments = orderPayments(order, data);
+  const payments = orderPayments(order, data,paymentIndex);
   const productSale = sum(products, "sale"),
     serviceSale = sum(services, "sale");
   const productCost = number(order.product_cost_total) > 0 ? number(order.product_cost_total) : sum(products, "totalCost"),

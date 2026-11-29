@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Plus, Download, Filter, ChevronDown } from "lucide-react";
 import { useApp } from "../lib/context";
+import { api } from "../lib/api";
+import type { Workspace } from "../lib/types";
 import { money, statusLabel } from "../lib/types";
 import { PageHeading, SearchBox } from "../components/ui";
 import { orderFilterStorageKey, readOrderFilterSearch, saveOrderFilterSearch } from "../lib/orderFilterSession";
@@ -11,6 +13,7 @@ import { OrderResultReport } from "../components/OrderResultReport";
 import {
   dateBasisLabel,
   orderResult,
+  orderPaymentIndex,
   selectReportOrders,
   type OrderFilters,
 } from "../lib/orderReports";
@@ -58,6 +61,8 @@ export function Orders() {
     setDraft(JSON.parse(filterKey) as OrderFilters);
   }, [filterKey]);
   const [showReport, setShowReport] = useState(false);
+  const [reportData,setReportData] = useState<Workspace|null>(null);
+  const [reportBusy,setReportBusy] = useState(false);
   const [exporting, setExporting] = useState(false);
   const rows = selectReportOrders(data.orders, filters, data, search, session.role === "owner");
   const financialRows = rows.filter((o) => o.status !== "quote");
@@ -65,13 +70,27 @@ export function Orders() {
     Number(filters.statuses.length > 0) +
     Number(!!filters.from || !!filters.to) +
     Number(filters.basis !== "opening");
-  const results = showReport ? financialRows.map((o) => orderResult(o, data)) : [];
+  const completeData = reportData || data;
+  const completeRows = showReport ? selectReportOrders(completeData.orders, filters, completeData, search, session.role === "owner").filter(o=>o.status!=="quote") : [];
+  const paymentIndex=showReport?orderPaymentIndex(completeData):undefined;
+  const results = showReport ? completeRows.map((o) => orderResult(o, completeData,paymentIndex)) : [];
+  const openReport = async () => {
+    if (reportBusy) return;
+    setReportBusy(true);
+    try {
+      const complete=data.workspace_view && data.workspace_view!=="full" ? await api<Workspace>("/workspace?view=full") : data;
+      if(complete.workspace_view && complete.workspace_view!=="full")throw new Error("Relatório incompleto");
+      setReportData(complete);
+      setShowReport(true);
+    } catch { notify("Não foi possível carregar o relatório completo. Tente novamente."); }
+    finally {setReportBusy(false);}
+  };
   const exportExcel = async (mode: "detailed" | "compact") => {
     setExporting(true);
     try {
       const { downloadResults } = await import("../lib/reportWorkbook");
       downloadResults(
-        financialRows.map((o) => orderResult(o, data)),
+        results,
         filters,
         search,
         session.tenant.name,
@@ -91,8 +110,8 @@ export function Orders() {
         title="Ordens de Serviço"
         description="Uma única OS, do status Orçamento até a entrega."
         actions={can(session,"orders.edit") ? <>
-          <button className="button" onClick={() => setShowReport(true)} disabled={!financialRows.length}>
-            <Download size={17} />Relatório PDF / Excel
+          <button className="button" onClick={() => void openReport()} disabled={!financialRows.length || reportBusy}>
+            <Download size={17} />{reportBusy ? "Carregando relatório..." : "Relatório PDF / Excel"}
           </button>
           <button className="button primary" onClick={() => navigate("/ordens/nova?status=quote")}>
             <Plus size={18} />Nova Ordem de Serviço
@@ -244,7 +263,7 @@ export function Orders() {
             )}
           </form>
         </details>
-        <OrderTable orders={rows} />
+        <OrderTable orders={rows} pageKey={filterKey+"|"+search} />
         <div className="panel-foot">
           <span>
             {rows.length} ordens de serviço
@@ -263,7 +282,7 @@ export function Orders() {
           filters={filters}
           search={search}
           company={session.tenant.name}
-          onClose={() => setShowReport(false)}
+          onClose={() => {setShowReport(false);setReportData(null);}}
           onExcel={(mode) => {
             if (!exporting) void exportExcel(mode);
           }}
