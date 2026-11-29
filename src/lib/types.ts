@@ -21,6 +21,8 @@ export type Order = Entity & {
   items: Entity[];
 };
 export interface Workspace {
+  workspace_view?: import("../../shared/workspaceViews").WorkspaceView;
+  workspace_order?: string;
   modules?: Record<string, boolean>;
   parts_pricing?: import("../../shared/pricing").PricingPolicy;
   catalog_mode?: "standard" | "extension";

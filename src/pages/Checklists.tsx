@@ -1,5 +1,7 @@
 import { VehiclePlate } from "../components/VehiclePlate";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import { ListPagination } from "../components/ListPagination";
+import { pageRows,type WorkspacePage } from "../../shared/workspacePaging";
 import { Camera, ClipboardCheck, Plus } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../lib/api";
@@ -15,30 +17,30 @@ export function Checklists() {
   const [params] = useSearchParams();
   const orderId = params.get("order") || "";
   const initialSearch = params.get("q") || "";
-  const [rows, setRows] = useState<Entity[]>([]);
   const [search, setSearch] = useState(initialSearch);
+  const [requested,setRequested]=useState(1);
+  const [retry,setRetry]=useState(0);
+  const [result,setResult]=useState<WorkspacePage<Entity>>({rows:[],count:0,page:1,pageSize:50});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
+  useEffect(()=>{
+    setSearch(initialSearch);setRequested(1);
+  },[initialSearch,orderId]);
   useEffect(() => {
-    setLoading(true);
-    api<Entity[]>("/checklists")
-      .then(setRows)
-      .catch((e) => setError((e as Error).message))
-      .finally(() => setLoading(false));
-  }, []);
-
-  const filtered = useMemo(
-    () =>
-      rows.filter((row) => {
-        if (orderId && row.order_id !== orderId) return false;
-        const haystack =
-          `${row.plate} ${row.customer_name} ${row.vehicle_label} ${row.order_number || ""} ${row.inspector}`.toLowerCase();
-        return haystack.includes(search.toLowerCase());
-      }),
-    [rows, search, orderId],
-  );
-
+    let active=true;
+    const controller=new AbortController();
+    setLoading(true);setError("");
+    const q=new URLSearchParams({page:String(requested),q:search,order:orderId});
+    const timer=window.setTimeout(()=>{
+      api<WorkspacePage<Entity>|Entity[]>("/checklists?"+q,{signal:controller.signal}).then(value=>{
+        if(!active)return;
+        setResult(Array.isArray(value)?pageRows(value.filter(row=>(!orderId||row.order_id===orderId)&&
+          `${row.plate} ${row.customer_name} ${row.vehicle_label} ${row.order_number||""} ${row.inspector}`.toLowerCase().includes(search.toLowerCase())),requested):value);
+      }).catch(e=>{if(active)setError((e as Error).message);}).finally(()=>{if(active)setLoading(false);});
+    },search?250:0);
+    return()=>{active=false;clearTimeout(timer);controller.abort();};
+  },[requested,search,orderId,retry]);
+  const filtered=result.rows;
   return (
     <>
       <PageHeading
@@ -64,13 +66,13 @@ export function Checklists() {
         <div className="table-toolbar">
           <SearchBox
             value={search}
-            onChange={setSearch}
+            onChange={value=>{setSearch(value);setRequested(1);}}
             placeholder="Buscar placa, cliente, veículo ou OS..."
           />
         </div>
         {loading ? (
           <div className="checklist-loading">Carregando checklists...</div>
-        ) : filtered.length ? (
+        ) : error ? <Empty title="Não foi possível carregar os checklists" description="Tente novamente ou altere a pesquisa." action={<button className="button" onClick={()=>setRetry(value=>value+1)}>Tentar novamente</button>}/> : filtered.length ? (
           <div className="checklist-cards">
             {filtered.map((row) => (
               <button
@@ -127,6 +129,7 @@ export function Checklists() {
             )}
           />
         )}
+        {!loading && !error && <ListPagination count={result.count} page={result.page} pageSize={result.pageSize} onPage={setRequested}/>}
       </section>
     </>
   );

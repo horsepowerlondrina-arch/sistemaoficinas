@@ -28,7 +28,9 @@ import {
   Download,
 } from "lucide-react";
 import { useApp } from "../lib/context";
-import { send } from "../lib/api";
+import { api,send } from "../lib/api";
+import { useListPage,ListPagination } from "../components/ListPagination";
+import { type WorkspacePage } from "../../shared/workspacePaging";
 import { money, dateLabel, today, type Entity } from "../lib/types";
 import {
   PageHeading,
@@ -59,6 +61,25 @@ export function Stock() {
       (!low || needsReplenishment(c)) &&
       `${c.name} ${c.sku}`.toLowerCase().includes(search.toLowerCase()),
   );
+  const balancePage=useListPage(rows,search+"|"+low);
+  const legacyHistory=useListPage(data.movements.filter(m=>m.product_name.toLowerCase().includes(search.toLowerCase())),search);
+  const [historyRequest,setHistoryRequest]=useState({search,page:1});
+  const [historyResult,setHistoryResult]=useState<WorkspacePage<Entity>>({rows:[],count:0,page:1,pageSize:50});
+  const [historyLoading,setHistoryLoading]=useState(false),[historyError,setHistoryError]=useState("");
+  const historyPage=historyRequest.search===search?historyRequest.page:1;
+  const remoteHistory=data.workspace_view==="inventory";
+  useEffect(()=>{
+    if(tab!=="history"||!remoteHistory)return;
+    let active=true;const controller=new AbortController();
+    setHistoryLoading(true);setHistoryError("");
+    const q=new URLSearchParams({page:String(historyPage),q:search});
+    const timer=window.setTimeout(()=>{
+      api<WorkspacePage<Entity>>("/stock/movements?"+q,{signal:controller.signal}).then(value=>{if(active)setHistoryResult(value);})
+      .catch(e=>{if(active)setHistoryError((e as Error).message);}).finally(()=>{if(active)setHistoryLoading(false);});
+    },search?250:0);
+    return()=>{active=false;clearTimeout(timer);controller.abort();};
+  },[tab,remoteHistory,historyPage,search,data]);
+  const history=remoteHistory?{...historyResult,onPage:(page:number)=>setHistoryRequest({search,page})}:legacyHistory;
   const adjust = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
@@ -160,7 +181,7 @@ export function Stock() {
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((p) => (
+                  {balancePage.rows.map((p) => (
                     <tr key={p.id}>
                       <td>
                         <strong>{p.name}</strong>
@@ -209,7 +230,7 @@ export function Stock() {
           ) : (
             <Empty title={low ? "Nenhum produto precisa de reposição" : "Nenhum produto encontrado"} description={low ? "Produtos com estoque mínimo igual a zero não geram alerta." : "Tente outro termo de pesquisa ou cadastre produtos na área Produtos."} />
           )
-        ) : (
+        ) : historyLoading ? <p className="muted" role="status">Carregando movimentações...</p> : historyError ? <p className="error-box" role="alert">{historyError}</p> : (
           <div className="table-scroll stock-table-scroll" role="region" aria-label="Movimentações de estoque" tabIndex={0}>
             <table className="stock-history-table">
               <thead>
@@ -223,11 +244,7 @@ export function Stock() {
                 </tr>
               </thead>
               <tbody>
-                {data.movements
-                  .filter((m) =>
-                    m.product_name.toLowerCase().includes(search.toLowerCase()),
-                  )
-                  .map((m) => (
+                {history.rows.map((m) => (
                     <tr key={m.id}>
                       <td>
                         <span
@@ -252,6 +269,7 @@ export function Stock() {
             </table>
           </div>
         )}
+        {tab==="balance"?<ListPagination {...balancePage}/>:!historyLoading&&!historyError&&<ListPagination {...history}/>}
         <div className="panel-foot">
           {tab === "balance"
             ? rows.length + " produtos"
@@ -332,6 +350,13 @@ export function Finance() {
         .toLowerCase()
         .includes(search.toLowerCase()),
   );
+  const receiptPage=useListPage(rows,tab+"|"+search);
+  const receiptsById=new Map(data.receivables.map(r=>[r.id,r]));
+  const cashFiltered=data.cash.filter(c=>{
+    const r=receiptsById.get(c.receivable_id);
+    return `${r?.description} ${r?.customer_name}`.toLowerCase().includes(search.toLowerCase());
+  });
+  const cashPage=useListPage(cashFiltered,search);
   return (
     <>
       <PageHeading
@@ -407,22 +432,12 @@ export function Finance() {
                 </tr>
               </thead>
               <tbody>
-                {data.cash
-                  .filter((c) => {
-                    const r = data.receivables.find(
-                      (r) => r.id === c.receivable_id,
-                    );
-                    return `${r?.description} ${r?.customer_name}`
-                      .toLowerCase()
-                      .includes(search.toLowerCase());
-                  })
-                  .map((c) => (
+                {cashPage.rows.map((c) => (
                     <tr key={c.id}>
                       <td>{dateLabel(c.created_at)}{workshopDate(c.created_at)>today() && <small>Crédito agendado</small>}</td>
                       <td>
                         {
-                          data.receivables.find((r) => r.id === c.receivable_id)
-                            ?.description
+                          receiptsById.get(c.receivable_id)?.description
                         }
                       </td>
                       <td>{c.method}</td>
@@ -448,7 +463,7 @@ export function Finance() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((r) => (
+                {receiptPage.rows.map((r) => (
                   <tr key={r.id}>
                     <td>
                       <button
@@ -511,6 +526,7 @@ export function Finance() {
             description="Finalize uma OS para gerar seu recebível."
           />
         )}
+        {tab==="cash"?<ListPagination {...cashPage}/>:<ListPagination {...receiptPage}/>}
         <div className="panel-foot">
           {tab === "cash"
             ? "Cada recebimento gera uma única entrada no caixa."
