@@ -1,6 +1,16 @@
 import type { DB } from "../db/transactions.js";
 import type { Context } from "../auth/session.js";
 import { redactResponse } from "../auth/userAuthorization.js";
+// Optimization only: the final module/permission projection remains authoritative.
+export function workspaceLoadPolicy(ctx: Context) {
+  const p = ctx.access?.permissions;
+  const finance = ctx.modules?.finance !== false && (!p || p["finance.view"]);
+  return {
+    finance: Boolean(finance),
+    cash: Boolean(finance && ctx.access?.orderScope !== "assigned"),
+    movements: ctx.modules?.inventory !== false && (!p || p["stock.view"]),
+  };
+}
 export async function projectWorkspace(
   db: DB,
   ctx: Context,

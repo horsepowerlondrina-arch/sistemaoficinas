@@ -11,7 +11,7 @@ if(files.some(existsSync))throw Error('FIXTURE_ALREADY_EXISTS');
 writeFileSync(files[0],'<div id="root"></div><script type="module" src="/operational-report-fixture.tsx"></script>');
 writeFileSync(files[1],`import React from 'react';import {createRoot} from 'react-dom/client';import {BrowserRouter} from 'react-router-dom';import {AppContext} from './src/lib/context';import {ServicesProfit} from './src/pages/ServicesProfit';import {GainsReport} from './src/pages/GainsReport';import {today} from './src/lib/types';import './src/styles.css';
 const day=today();const order={id:'fictional-order',number:1003,status:'completed',customer_name:'Cliente Fictício',completed_on:day+'T15:00:00Z',discount:1000,total:19000,items:[{id:'product',kind:'product',name:'Peça Fictícia',quantity:2,price:5000,cost:2000},{id:'service',kind:'service',name:'Serviço Próprio Fictício',quantity:1,price:10000,cost:3000}]};
-const ctx={data:{orders:[order]},session:{tenant:{name:'Oficina Fictícia de Teste'}},notify:()=>{},refresh:async()=>{},refreshSession:async()=>{}};
+const ctx={data:{orders:[order]},session:{role:'owner',tenant:{name:'Oficina Fictícia de Teste'}},notify:()=>{},refresh:async()=>{},refreshSession:async()=>{}};
 createRoot(document.getElementById('root')!).render(<BrowserRouter><AppContext.Provider value={ctx as any}><main style={{padding:24,maxWidth:1200,margin:'auto'}}>{location.search.includes('gains')?<GainsReport/>:<ServicesProfit/>}</main></AppContext.Provider></BrowserRouter>);`);
 const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','5185','--strictPort'],{stdio:'ignore'});
 let browser;

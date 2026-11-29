@@ -54,7 +54,7 @@ const config = {
     title: "Produtos",
     singular: "item",
     description:
-      "Cadastre produtos manualmente ou importe pelo Sky Peças.",
+      "Cadastre produtos manualmente ou importe pelo site do fornecedor.",
     icon: Package,
   },
   professionals: {
@@ -141,7 +141,7 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
         <div className="capture-actions">
           <button className="button" onClick={() => setCategoriesOpen(true)}>Editar categorias</button>
           <button className="button" onClick={() => setCapture("sky")}>
-            Importar produto do Sky
+            Importar produto do fornecedor
           </button>
           <Link className="button" to="/configuracoes?aba=pecas">
             Configurar lucro das peças
@@ -641,7 +641,8 @@ export function RegisterModal({
       setBusy(false);
     }
   };
-  const history = record && can(session,"personal.history")
+  const maySeeHistory = can(session,"personal.history") && can(session,"orders.view");
+  const history = record && maySeeHistory
     ? data.orders.filter((o) =>
         kind === "customers"
           ? o.customer_id === record.id
@@ -878,7 +879,7 @@ export function RegisterModal({
             )}
           </div>
           {additionalFields}
-          {record && ["customers", "vehicles"].includes(kind) && (
+          {record && maySeeHistory && ["customers", "vehicles"].includes(kind) && (
             <section className="record-history">
               <h3>Histórico de atendimentos</h3>
               {history.length ? (
@@ -894,7 +895,7 @@ export function RegisterModal({
                   >
                     #{o.number} · {o.brand} {o.model}
                     <span>
-                      {money(o.total)}
+                      {can(session,"orders.prices") && money(o.total)}
                       <ArrowUpRight size={15} />
                     </span>
                   </button>

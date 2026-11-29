@@ -65,7 +65,7 @@ export async function issueDocument(
  currentOrderRefresh=false,
 ){
  if(currentOrderRefresh && kind!=="order")
-  throw Object.assign(new Error("A visualização atual só se aplica a OS."),{status:400});
+  throw Object.assign(new Error("A visualização atual só se aplica à OS."),{status:400});
  if(newRevision && !currentOrderRefresh)requireAdmin(ctx);
  return transaction(db,async()=>{
   const entity=await source(db,ctx,kind,id);
