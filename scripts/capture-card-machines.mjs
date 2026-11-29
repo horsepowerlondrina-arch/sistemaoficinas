@@ -184,15 +184,15 @@ export async function captureCardMachines(page, entry) {
   await page
     .getByRole("spinbutton", { name: "Parcelas", exact: true })
     .fill("3");
-  await expect(page.getByText("Taxa total da operação: 3.50%")).toBeVisible();
+  await expect(page.getByText("Taxa total da operação: 3,50%")).toBeVisible();
   await page
     .getByRole("combobox", { name: "Máquina de cartão", exact: true })
     .selectOption(secondary.id);
-  await expect(page.getByText("Taxa total da operação: 5.00%")).toBeVisible();
+  await expect(page.getByText("Taxa total da operação: 5,00%")).toBeVisible();
   await page
     .getByRole("combobox", { name: "Máquina de cartão", exact: true })
     .selectOption(machine.id);
-  await expect(page.getByText("Taxa total da operação: 3.50%")).toBeVisible();
+  await expect(page.getByText("Taxa total da operação: 3,50%")).toBeVisible();
   await page
     .getByRole("checkbox", { name: "Repassar taxa ao cliente", exact: true })
     .check();

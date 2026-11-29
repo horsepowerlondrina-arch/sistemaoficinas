@@ -523,9 +523,9 @@ export function Finance() {
 export function Settings() {
   const [params, setParams] = useSearchParams();
   const { session, data, refresh, notify } = useApp();
-  const tabs = [["oficina","Dados da oficina"],["geral","Taxas e parcelamento"],["servicos","Mão de obra por porte"],["pecas","Lucro de peças e terceiros"],["assinatura","Assinatura e pagamentos"],["conta","Conta"],["usuarios","Usuários e funcionários"]].filter(([id])=>id==="usuarios"?!!session.access&&can(session,"users.manage"):id==="assinatura"?session.role==="owner":["geral","servicos","pecas"].includes(id)?can(session,id==="geral"?"settings.finance":"settings.manage"):can(session,"settings.view"));
+  const tabs = [["oficina","Dados da oficina"],["geral","Taxas e parcelamento"],["servicos","Mão de obra por porte"],["pecas","Lucro de peças e terceiros"],["assinatura","Assinatura e pagamentos"],["conta","Conta"],["usuarios","Usuários e funcionários"]].filter(([id])=>id==="usuarios"?!!session.access&&can(session,"users.manage"):id==="assinatura"?session.role==="owner" && session.commercial_billing_available !== false:["geral","servicos","pecas"].includes(id)?can(session,id==="geral"?"settings.finance":"settings.manage"):can(session,"settings.view"));
   const requestedTab = params.get("aba");
-  const activeTab = tabs.some(([id]) => id === requestedTab) ? requestedTab! : "oficina";
+  const activeTab = tabs.some(([id]) => id === requestedTab) ? requestedTab! : tabs[0]?.[0] || "conta";
   useEffect(() => {
     if (requestedTab && requestedTab !== activeTab) setParams({aba: activeTab}, {replace: true});
   }, [requestedTab, activeTab, setParams]);
@@ -545,8 +545,8 @@ export function Settings() {
         {horsePowerExtensionEnabled(session.tenant.id) && (
           <section className="panel settings-card">
             <Download size={23} />
-            <h2>Extensão Horse Power · Sky Peças</h2>
-            <p>Conecte a extensão da Horse Power para capturar peças do Sky Peças e revisar os itens antes de concluir a captura.</p>
+            <h2>Extensão Horse Power · Sites de fornecedores</h2>
+            <p>Conecte a extensão da Horse Power para capturar peças do Sky Peças ou Rolemar e revisar os itens antes de concluir a captura.</p>
             <a className="button primary" href="https://chromewebstore.google.com/detail/ddmnjpmldgnjefjkachlpicngaphlobf" target="_blank" rel="noopener noreferrer">
               <Download size={16} />
               Abrir Chrome Web Store

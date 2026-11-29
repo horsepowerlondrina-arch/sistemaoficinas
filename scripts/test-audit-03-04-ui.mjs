@@ -20,7 +20,9 @@ import './src/styles.css';
 const hours=Array.from({length:7},(_,day)=>({day,closed:[0,2,6].includes(day),open:'09:00',close:'17:00',break_start:'12:00',break_end:'13:00'}));
 const name='Cliente Fictício com Nome Extenso '.repeat(3).trim();
 const data={orders:[],catalog:[],professionals:[{id:'m1',name:'Mecânico Fictício',active:1,productive:1}],customers:[{id:'c1',name,phone:'(00) 00000-0000',email:'contato-ficticio-com-endereco-extenso@example.invalid',active:1,document:'',address:''}],vehicles:[{id:'v1',customer_id:'c1',customer_name:name,plate:'ABC1D23',brand:'Marca Fictícia',model:'Modelo Fictício de descrição extensa '.repeat(3),year:2025,km:12345,color:'Branco',active:1}],movements:[],receivables:[],cash:[],installments:[],suppliers:[],product_categories:[]};
-const ctx={data,session:{user:{name:'Responsável Fictício'},role:'owner',tenant:{id:'fictional',name:'Oficina Fictícia',business_hours:hours},modules:{agenda:true}},notify:()=>{},refresh:async()=>{}};
+const mode=new URLSearchParams(window.location.search).get('mode');
+if(mode==='nostaff')data.professionals=[];
+const ctx={data,session:{user:{name:'Responsável Fictício'},role:'owner',tenant:{id:'fictional',name:'Oficina Fictícia',business_hours:hours},modules:{agenda:true},...(mode==='readonly'?{access:{profile:'mechanic',orderScope:'all',permissions:{'checklists.view':true}}}: {})},notify:()=>{},refresh:async()=>{}};
 const screen=new URLSearchParams(window.location.search).get('screen');
 createRoot(document.getElementById('root')!).render(<MemoryRouter initialEntries={[screen==='agenda'?'/agenda':'/cadastros?aba=clientes']}><AppContext.Provider value={ctx as any}><div className="app-shell"><div className="app-main" style={{marginLeft:0}}><main className="page-content"><Routes><Route path="/agenda" element={<Agenda/>}/><Route path="/cadastros" element={<PeopleRegisters/>}/></Routes></main></div></div></AppContext.Provider></MemoryRouter>);
 `);
@@ -41,9 +43,13 @@ try {
     entry("normal","2026-11-23","14:00","15:00","ABC1D25","Reserva dentro do expediente"),
     entry("closed","2026-11-24","10:00","11:00","ABC1D26","Reserva de dia fechado"),
   ];
+  let slowMonday=false, releaseMonday;
   await page.route("**/api/**",async route=>{
     const url=new URL(route.request().url());
-    if(url.pathname==="/api/agenda"&&route.request().method()==="GET")return route.fulfill({json:appointments.filter(a=>a.starts_at.startsWith(url.searchParams.get("date")))});
+    if(url.pathname==="/api/agenda"&&route.request().method()==="GET"){
+      if(slowMonday&&url.searchParams.get("date")==="2026-11-23")await new Promise(resolve=>{releaseMonday=resolve;});
+      return route.fulfill({json:appointments.filter(a=>a.starts_at.startsWith(url.searchParams.get("date")))});
+    }
     if(url.pathname==="/api/agenda/closed/cancel"&&route.request().method()==="POST"){appointments=appointments.filter(a=>a.id!=="closed");return route.fulfill({json:{ok:true}})}
     if(url.pathname==="/api/vehicles/model-options")return route.fulfill({json:{options:[]}});
     return route.fulfill({json:[]});
@@ -75,6 +81,29 @@ try {
   await expect(page.getByText("Nenhum agendamento neste dia")).toBeVisible();
   await expect(page.getByRole("button",{name:"Novo agendamento"})).toBeDisabled();
 
+  // Past week and no active staff must not open an unusable booking form.
+  await page.getByRole("button",{name:"Semana anterior"}).click();
+  await expect(page.getByRole("button",{name:"Novo agendamento"})).toBeDisabled();
+  await page.getByRole("button",{name:"Próxima semana"}).click();
+  await page.getByRole("button",{name:/terça-feira.*fechado/i}).click();
+  slowMonday=true;
+  await page.getByRole("button",{name:/segunda-feira/i}).click();
+  await expect.poll(()=>Boolean(releaseMonday)).toBe(true);
+  await page.getByRole("button",{name:/terça-feira.*fechado/i}).click();
+  await expect(page.getByText("Nenhum agendamento neste dia")).toBeVisible();
+  const lateResponse = page.waitForResponse(r=>r.url().includes("/api/agenda?date=2026-11-23"));
+  releaseMonday();slowMonday=false;
+  await lateResponse;
+  await page.waitForTimeout(100);
+  await expect(page.getByText("Reserva dentro do expediente")).toHaveCount(0);
+  await expect(page.getByText("Nenhum agendamento neste dia")).toBeVisible();
+  await page.goto("http://127.0.0.1:5191/audit-ui-fixture.html?screen=agenda&mode=nostaff");
+  await expect(page.getByRole("button",{name:"Novo agendamento"})).toBeDisabled();
+  await page.goto("http://127.0.0.1:5191/audit-ui-fixture.html?screen=agenda&mode=readonly");
+  await expect(page.getByText("Reserva dentro do expediente")).toBeVisible();
+  await expect(page.getByRole("button",{name:"Novo agendamento"})).toBeDisabled();
+  await expect(page.getByRole("button",{name:"Cancelar"})).toHaveCount(0);
+  await expect(page.locator(".agenda-slot")).toHaveCount(0);
   await page.goto("http://127.0.0.1:5191/audit-ui-fixture.html?screen=people");
   for(const [label,tab] of [["clientes","Clientes"],["veículos","Veículos"]]){
     await page.getByRole("tab",{name:tab,exact:true}).click();
