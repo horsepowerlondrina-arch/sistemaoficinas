@@ -6,7 +6,7 @@ import { ProductCategories } from "../components/ProductCategories";
 import { ProductBatch } from "../components/ProductBatch";
 import { NumericInput } from "../components/NumericInput";
 import { CapturePanel } from "../components/CapturePanel";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { catalogSalePrice } from "../../shared/pricing";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -20,7 +20,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { useApp } from "../lib/context";
-import { send } from "../lib/api";
+import { api, send } from "../lib/api";
 import { money, initials, type Entity } from "../lib/types";
 import {
   PageHeading,
@@ -433,7 +433,6 @@ export function RegisterModal({
   additionalFields?: ReactNode;
 }) {
   const { data, session,refresh, notify } = useApp();
-  const navigate = useNavigate();
   const defaults: Record<Kind, Record<string, any>> = {
     customers: {
       name: "",
@@ -642,15 +641,6 @@ export function RegisterModal({
     }
   };
   const maySeeHistory = can(session,"personal.history") && can(session,"orders.view");
-  const history = record && maySeeHistory
-    ? data.orders.filter((o) =>
-        kind === "customers"
-          ? o.customer_id === record.id
-          : kind === "vehicles"
-            ? o.vehicle_id === record.id
-            : false,
-      )
-    : [];
   return (
     <Modal
       title={`${record ? "Editar" : "Novo"} ${kind === "catalog" ? (form.kind === "product" ? "produto" : "serviço") : config[kind].singular}`}
@@ -880,30 +870,7 @@ export function RegisterModal({
           </div>
           {additionalFields}
           {record && maySeeHistory && ["customers", "vehicles"].includes(kind) && (
-            <section className="record-history">
-              <h3>Histórico de atendimentos</h3>
-              {history.length ? (
-                history.map((o) => (
-                  <button
-                    type="button"
-                    className="history-link"
-                    key={o.id}
-                    onClick={() => {
-                      onClose();
-                      navigate(`/ordens/${o.id}`);
-                    }}
-                  >
-                    #{o.number} · {o.brand} {o.model}
-                    <span>
-                      {can(session,"orders.prices") && money(o.total)}
-                      <ArrowUpRight size={15} />
-                    </span>
-                  </button>
-                ))
-              ) : (
-                <p>Nenhum atendimento registrado.</p>
-              )}
-            </section>
+            <RegisterHistory key={kind + ":" + record.id} path={`/${kind}/${encodeURIComponent(record.id)}/history`} onClose={onClose} showPrice={can(session,"orders.prices")} />
           )}
           {error && (
             <div role="alert" className="error-box">
@@ -919,5 +886,62 @@ export function RegisterModal({
         </div>
       </form>
     </Modal>
+  );
+}
+
+type RegisterHistoryPage = {
+  entries: { id: string; number: number; brand: string; model: string; total: number }[];
+  next: number | null;
+};
+
+function RegisterHistory({ path, onClose, showPrice }: {
+  path: string; onClose: () => void; showPrice: boolean;
+}) {
+  const navigate = useNavigate();
+  const [entries, setEntries] = useState<RegisterHistoryPage["entries"]>([]);
+  const [page, setPage] = useState({ before: null as number | null });
+  const [next, setNext] = useState<number | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    const query = page.before === null ? "" : `?before=${page.before}`;
+    api<RegisterHistoryPage>(path + query, { signal: controller.signal })
+      .then(result => {
+        if (controller.signal.aborted) return;
+        setEntries(previous => page.before === null ? result.entries : [...previous, ...result.entries]);
+        setNext(result.next);
+      })
+      .catch(() => { if (!controller.signal.aborted) setFailed(true); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [path, page]);
+  function load(before: number | null) {
+    setLoading(true);
+    setFailed(false);
+    setPage({ before });
+  }
+  return (
+    <section className="record-history">
+      <h3>Histórico de atendimentos</h3>
+      {entries.map(o => (
+        <button type="button" className="history-link" key={o.id} onClick={() => {
+          onClose();
+          navigate(`/ordens/${o.id}`);
+        }}>
+          #{o.number} · {o.brand} {o.model}
+          <span>{showPrice && money(o.total)}<ArrowUpRight size={15} /></span>
+        </button>
+      ))}
+      {loading && <p role="status">Carregando atendimentos…</p>}
+      {failed && <>
+        <p role="alert">Não foi possível carregar o histórico.</p>
+        <button type="button" className="button" onClick={() => load(page.before)}>Tentar novamente</button>
+      </>}
+      {!loading && !failed && entries.length === 0 && <p>Nenhum atendimento registrado.</p>}
+      {!loading && !failed && next !== null && (
+        <button type="button" className="button" onClick={() => load(next)}>Carregar mais atendimentos</button>
+      )}
+    </section>
   );
 }
