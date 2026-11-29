@@ -75,6 +75,7 @@ app.get(["/inicio", "/criar-oficina"], (_req, res) => res.sendFile(resolve(dist,
 app.get(["/api/session", "/api/workspace"], (_req, res) =>
   res.status(401).json({ error: "Entre na sua conta para continuar." }),
 );
+app.get("/admin-api/workshop-registration", (_req,res) => res.json({ enabled: true }));
 app.use(express.static(dist, { index: false, redirect: false }));
 
 const server = createServer(app);
