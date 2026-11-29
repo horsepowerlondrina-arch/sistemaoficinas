@@ -16,7 +16,7 @@ export async function captureProducts(page, entry) {
     application: "", usage_vehicles: "", search_aliases: "",
   };
   const route = async route => route.fulfill({ json: { ...workspace, catalog: [fixture] } });
-  await page.route(workspaceUrl, route);
+  await page.route("**/api/workspace*", route);
   try {
     await page.reload({ waitUntil: "domcontentloaded" });
     const table = page.locator(".products-register-table");
@@ -48,5 +48,5 @@ export async function captureProducts(page, entry) {
     await page.getByPlaceholder("Buscar produtos...").fill("");
     await expect(table).toBeVisible();
     console.log("Products table: long identity, viewport bounds, internal scroll, edit and search verified (" + entry.viewport + ").");
-  } finally { await page.unroute(workspaceUrl, route); }
+  } finally { await page.unroute("**/api/workspace*", route); }
 }
