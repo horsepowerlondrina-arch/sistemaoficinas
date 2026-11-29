@@ -1,3 +1,4 @@
+import { mountCspReports } from "./cspReports.js";
 import {readUserAccess,requirePermission} from './services/userAccess.js';
 import {employeePublicRoutes,workshopUserRoutes} from './workshopUserRoutes.js';
 import {userAuthorization,redactResponse} from './auth/userAuthorization.js';
@@ -242,6 +243,7 @@ import type { IntegrationFailure } from "./services/integrationMonitoring.js";
 export function createApp(db: DB, platformAdminApp?: express.RequestHandler, passwordResetMailConfig: PasswordResetMailConfig = {}, billing?: StripeBilling, billingPublic?: express.RequestHandler, recordIntegrationFailure?: IntegrationFailure, retentionPublic?: express.RequestHandler) {
   const app = express();
   app.disable("x-powered-by");
+  mountCspReports(app);
   if (billingPublic) app.use(billingPublic);
   if (retentionPublic) app.use(retentionPublic);
   app.use("/api/stock-invoices", express.json({ limit: "3mb" }));
