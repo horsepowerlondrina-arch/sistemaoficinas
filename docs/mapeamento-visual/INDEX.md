@@ -48,27 +48,43 @@ Estado: capturada · mobile · captura 2026-11-14 · commit de origem: 10ab46c5d
 
 ### Cadastro de oficina
 
-Interface real com dados e API fictícios; cadastro e ativação PostgreSQL testados separadamente.
+Autocadastro de Testes com aceite e ciência separados, sem dados reais. API fictícia; persistência testada separadamente.
 
 [![Cadastro de oficina](./capturas/01-login-acesso/signup-desktop.png)](./capturas/01-login-acesso/signup-desktop.png)
 
-Estado: capturada · desktop · captura 2026-11-14 · commit de origem: a6f12de829555dc77419a6e59037a1a3667e6c50 · [arquivo completo](./capturas/01-login-acesso/signup-desktop.png)
+Estado: capturada · desktop · captura 2026-11-29 · commit de origem: 750c9fc6120a302c1815cd96a69f94d5cdd01ade · [arquivo completo](./capturas/01-login-acesso/signup-desktop.png)
 
 ### Cadastro de oficina
 
-Interface real com dados e API fictícios; cadastro e ativação PostgreSQL testados separadamente.
+Autocadastro de Testes com aceite e ciência separados, sem dados reais. API fictícia; persistência testada separadamente.
 
 [![Cadastro de oficina](./capturas/01-login-acesso/signup-mobile.png)](./capturas/01-login-acesso/signup-mobile.png)
 
-Estado: capturada · mobile · captura 2026-11-14 · commit de origem: a6f12de829555dc77419a6e59037a1a3667e6c50 · [arquivo completo](./capturas/01-login-acesso/signup-mobile.png)
+Estado: capturada · mobile · captura 2026-11-29 · commit de origem: 750c9fc6120a302c1815cd96a69f94d5cdd01ade · [arquivo completo](./capturas/01-login-acesso/signup-mobile.png)
 
 ### Confirmação do envio da ativação
 
-Interface real com dados e API fictícios; cadastro e ativação PostgreSQL testados separadamente.
+Confirmação do cadastro fictício após aceite dos Termos e ciência da Política. Envio simulado.
 
 [![Confirmação do envio da ativação](./capturas/01-login-acesso/signup-confirmation-mobile.png)](./capturas/01-login-acesso/signup-confirmation-mobile.png)
 
-Estado: capturada · mobile · captura 2026-11-14 · commit de origem: a6f12de829555dc77419a6e59037a1a3667e6c50 · [arquivo completo](./capturas/01-login-acesso/signup-confirmation-mobile.png)
+Estado: capturada · mobile · captura 2026-11-29 · commit de origem: 750c9fc6120a302c1815cd96a69f94d5cdd01ade · [arquivo completo](./capturas/01-login-acesso/signup-confirmation-mobile.png)
+
+### Termos de Uso do OSDrive
+
+Minuta versionada acessível pelo cadastro do OSDrive Testes. Captura de interface real com API fictícia.
+
+[![Termos de Uso do OSDrive](./capturas/01-login-acesso/signup-terms-desktop.png)](./capturas/01-login-acesso/signup-terms-desktop.png)
+
+Estado: capturada · desktop · captura 2026-11-29 · commit de origem: 750c9fc6120a302c1815cd96a69f94d5cdd01ade · [arquivo completo](./capturas/01-login-acesso/signup-terms-desktop.png)
+
+### Política de Privacidade do OSDrive
+
+Minuta versionada acessível pelo cadastro do OSDrive Testes. Captura de interface real com API fictícia.
+
+[![Política de Privacidade do OSDrive](./capturas/01-login-acesso/signup-privacy-desktop.png)](./capturas/01-login-acesso/signup-privacy-desktop.png)
+
+Estado: capturada · desktop · captura 2026-11-29 · commit de origem: 750c9fc6120a302c1815cd96a69f94d5cdd01ade · [arquivo completo](./capturas/01-login-acesso/signup-privacy-desktop.png)
 
 ## 02 — Dashboard
 

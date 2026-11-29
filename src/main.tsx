@@ -11,6 +11,7 @@ import "./document.css";
 const AcceptEmployeeInvite = lazy(() => import("./pages/AcceptEmployeeInvite").then(m => ({ default: m.AcceptEmployeeInvite })));
 const ActivateWorkshop = lazy(() => import("./pages/ActivateWorkshop").then(m => ({ default: m.ActivateWorkshop })));
 const RegisterWorkshop = lazy(() => import("./pages/RegisterWorkshop").then(m => ({ default: m.RegisterWorkshop })));
+const RegistrationLegalDocument = lazy(() => import("./pages/RegisterWorkshop").then(m => ({ default: m.RegistrationLegalDocument })));
 const PasswordReset = lazy(() => import("./pages/PasswordReset").then(m => ({ default: m.PasswordReset })));
 const PlatformAdmin = lazy(() => import("./pages/PlatformAdmin").then(m => ({ default: m.PlatformAdmin })));
 
@@ -30,6 +31,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
         <Route path="/ativar" element={<Activate />} />
         <Route path="/ativar-oficina" element={<ActivateWorkshop />} />
         <Route path="/criar-oficina" element={<RegisterWorkshop />} />
+        <Route path="/criar-oficina/documentos/:kind/:version" element={<RegistrationLegalDocument />} />
         <Route path="/recuperar-senha" element={<PasswordReset />} />
         <Route path="/p/:token" element={<PublicOrder />} />
         {platformAdminAvailable && <Route path="/admin/*" element={<PlatformAdmin />} />}
