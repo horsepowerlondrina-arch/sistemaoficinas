@@ -13,9 +13,9 @@
   gap: .6rem;
   margin: 0;
 }
-.activation-card .registration-legal input { width: 1rem; height: 1rem; flex: none; margin: .2rem 0 0; }
+.activation-card .registration-legal input { width: 1rem; height: 1rem; min-height: 0; padding: 0; flex: none; margin: .2rem 0 0; }
 .activation-card .registration-legal p { margin: 0; font-size: .85rem; }
 .activation-card .registration-legal a { text-decoration: underline; text-underline-offset: .14em; }
-.activation-page .registration-legal-document { width: min(100%, 720px); }
+.activation-page .registration-legal-document { max-width: 720px; }
 .registration-legal-document h2 { margin: 1.4rem 0 .35rem; font-size: 1.12rem; }
 .registration-legal-document p { margin-bottom: .6rem; }
