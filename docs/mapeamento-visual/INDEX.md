@@ -414,6 +414,22 @@ Identificação do Mecânico e anos de fabricação/modelo distintos; sem cadast
 
 Estado: capturada · mobile · captura 2026-11-14 · commit de origem: 10ab46c5db3eca34b8947849ab96439d55f650b5 · [arquivo completo](./capturas/07-ordens-servico/ops004-mechanic-order-mobile.png)
 
+### Ordens de Serviço paginadas (desktop)
+
+50 registros por página, ordenação e filtro sobre a consulta completa. Trecho final da captura real integral do CI, com os controles de paginação.
+
+[![Ordens de Serviço paginadas (desktop)](./capturas/07-ordens-servico/aud14-orders-paged-desktop.png)](./capturas/07-ordens-servico/aud14-orders-paged-desktop.png)
+
+Estado: capturada · desktop · captura 2026-11-28 · commit de origem: 23693a03b148f948e672a3c61b7716f9236ee87c · [arquivo completo](./capturas/07-ordens-servico/aud14-orders-paged-desktop.png)
+
+### Ordens de Serviço paginadas (mobile)
+
+Última página da lista com 125 atendimentos fictícios. Trecho final da captura real integral do CI, com os controles de paginação.
+
+[![Ordens de Serviço paginadas (mobile)](./capturas/07-ordens-servico/aud14-orders-paged-mobile.png)](./capturas/07-ordens-servico/aud14-orders-paged-mobile.png)
+
+Estado: capturada · mobile · captura 2026-11-28 · commit de origem: 23693a03b148f948e672a3c61b7716f9236ee87c · [arquivo completo](./capturas/07-ordens-servico/aud14-orders-paged-mobile.png)
+
 ## 08 — Financeiro
 
 Contas, caixa, recebíveis e relatórios.
@@ -721,6 +737,14 @@ Histórico de movimentações em tabela enquadrada com dados fictícios.
 [![Movimentações de estoque](./capturas/10-estoque/movimentacoes-desktop.png)](./capturas/10-estoque/movimentacoes-desktop.png)
 
 Estado: capturada · desktop · captura 2026-11-03 · commit de origem: 0b8378ee0f8407a4a0310217798d951edc218dc2 · [arquivo completo](./capturas/10-estoque/movimentacoes-desktop.png)
+
+### Movimentações paginadas
+
+Consulta do servidor por página, somente após selecionar a aba. Trecho final da captura real integral do CI, com os controles de paginação.
+
+[![Movimentações paginadas](./capturas/10-estoque/aud14-stock-movements-paged-desktop.png)](./capturas/10-estoque/aud14-stock-movements-paged-desktop.png)
+
+Estado: capturada · desktop · captura 2026-11-28 · commit de origem: 23693a03b148f948e672a3c61b7716f9236ee87c · [arquivo completo](./capturas/10-estoque/aud14-stock-movements-paged-desktop.png)
 
 ## 11 — Fornecedores
 
