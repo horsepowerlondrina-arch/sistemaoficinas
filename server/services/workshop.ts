@@ -145,10 +145,14 @@ export function hydrateOrderItem(item: Row): Row {
     service_details: snapshot,
   };
 }
-export async function listOrders(db: DB, tenant: string): Promise<Row[]> {
+export async function listOrders(db: DB, tenant: string, options: {summary?:boolean; services?:boolean; onlyId?:string; detailId?:string} = {}): Promise<Row[]> {
+  const fields = options.summary
+    ? "o.id,o.number,o.customer_id,o.vehicle_id,o.status,o.entered_on,o.due_on,o.completed_on,o.km,o.total"
+    : "o.*";
+  const args = options.onlyId ? [tenant,options.onlyId] : [tenant];
   const rows = await db
     .prepare(
-      `SELECT o.*,COALESCE(c.name,NULLIF(o.guest_name,''),'Cliente não informado') customer_name,
+      `SELECT ${fields},COALESCE(c.name,NULLIF(o.guest_name,''),'Cliente não informado') customer_name,
  COALESCE(v.plate,o.guest_plate) plate,COALESCE(v.brand,'') brand,COALESCE(NULLIF(v.fipe_model,''),v.model,o.guest_vehicle) model,
  v.year vehicle_year,v.model_year vehicle_model_year,
  r.id receivable_id,r.status payment_status,r.method payment_method,r.paid_at payment_paid_at,
@@ -156,14 +160,16 @@ export async function listOrders(db: DB, tenant: string): Promise<Row[]> {
  FROM orders o LEFT JOIN customers c ON c.id=o.customer_id AND c.tenant_id=o.tenant_id
  LEFT JOIN vehicles v ON v.id=o.vehicle_id AND v.tenant_id=o.tenant_id
  LEFT JOIN receivables r ON r.order_id=o.id AND r.tenant_id=o.tenant_id
- WHERE o.tenant_id=? ORDER BY o.number DESC`,
+ WHERE o.tenant_id=? ${options.onlyId ? "AND o.id=?" : ""} ORDER BY o.number DESC`,
     )
-    .all(tenant);
-  const items = await db
+    .all(...args);
+  const items = options.summary
+    ? options.services ? await db.prepare("SELECT id,order_id,kind,name FROM order_items WHERE tenant_id=? AND kind='service'").all(tenant) : []
+    : await db
     .prepare(
-      "SELECT i.*,p.name professional_name,e.duration_seconds,e.source capture_source,e.vehicle_label FROM order_items i LEFT JOIN professionals p ON p.id=i.professional_id AND p.tenant_id=i.tenant_id LEFT JOIN external_captures e ON e.item_id=i.id AND e.tenant_id=i.tenant_id WHERE i.tenant_id=?",
+      "SELECT i.*,p.name professional_name,e.duration_seconds,e.source capture_source,e.vehicle_label FROM order_items i LEFT JOIN professionals p ON p.id=i.professional_id AND p.tenant_id=i.tenant_id LEFT JOIN external_captures e ON e.item_id=i.id AND e.tenant_id=i.tenant_id WHERE i.tenant_id=?" + (options.onlyId ? " AND i.order_id=?" : ""),
     )
-    .all(tenant);
+    .all(...args);
   const byOrder = new Map<string, Row[]>();
   for (const rawItem of items) {
     const item = hydrateOrderItem(rawItem);
@@ -171,7 +177,12 @@ export async function listOrders(db: DB, tenant: string): Promise<Row[]> {
     group.push(item);
     byOrder.set(item.order_id, group);
   }
-  return rows.map((o) => ({ ...o, due_on: o.status === "quote" ? "" : o.due_on, kind: "order", items: byOrder.get(o.id) || [] }));
+  const result: Row[] = rows.map((o) => ({ ...o, due_on: o.status === "quote" ? "" : o.due_on, kind: "order", items: byOrder.get(o.id) || [] }));
+  if (options.summary && options.detailId) {
+    const [detail] = await listOrders(db, tenant, {onlyId:options.detailId});
+    return result.map(o => o.id === detail?.id ? detail : o);
+  }
+  return result;
 }
 async function resolveOrderIdentity(db: DB, ctx: Context, input: Row) {
   let customerId = input.customer_id || null;

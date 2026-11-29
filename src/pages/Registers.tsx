@@ -6,7 +6,8 @@ import { ProductCategories } from "../components/ProductCategories";
 import { ProductBatch } from "../components/ProductBatch";
 import { NumericInput } from "../components/NumericInput";
 import { CapturePanel } from "../components/CapturePanel";
-import { useRef, useState, type ReactNode } from "react";
+import { useMemo,useRef, useState, type ReactNode } from "react";
+import { useListPage,ListPagination } from "../components/ListPagination";
 import { catalogSalePrice } from "../../shared/pricing";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -98,6 +99,12 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
         r.category,
       ].join(" "), search),
   );
+  const pagination=useListPage(rows,kind+"|"+search+"|"+filter);
+  const vehicleCounts=useMemo(()=>{
+    const counts=new Map<string,number>();
+    for(const v of data.vehicles)counts.set(v.customer_id,(counts.get(v.customer_id)||0)+1);
+    return counts;
+  },[data.vehicles]);
   return (
     <>
       <PageHeading
@@ -225,7 +232,7 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((r) => (
+                {pagination.rows.map((r) => (
                   <tr key={r.id}>
                     {kind === "customers" ? (
                       <>
@@ -247,8 +254,7 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
                         <td>{r.email || "—"}</td>
                         <td>
                           {
-                            data.vehicles.filter((v) => v.customer_id === r.id)
-                              .length
+                            vehicleCounts.get(r.id)||0
                           }{" "}
                           veículos
                         </td>
@@ -389,6 +395,7 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
             }
           />
         )}
+        <ListPagination {...pagination}/>
         <div className="panel-foot">
           {rows.length} {rows.length === 1 ? "registro" : "registros"}
           <span>Dados de {session.tenant.name}</span>
@@ -651,6 +658,7 @@ export function RegisterModal({
             : false,
       )
     : [];
+  const historyPage=useListPage(history,record?.id||"");
   return (
     <Modal
       title={`${record ? "Editar" : "Novo"} ${kind === "catalog" ? (form.kind === "product" ? "produto" : "serviço") : config[kind].singular}`}
@@ -883,7 +891,7 @@ export function RegisterModal({
             <section className="record-history">
               <h3>Histórico de atendimentos</h3>
               {history.length ? (
-                history.map((o) => (
+                historyPage.rows.map((o) => (
                   <button
                     type="button"
                     className="history-link"
@@ -903,6 +911,7 @@ export function RegisterModal({
               ) : (
                 <p>Nenhum atendimento registrado.</p>
               )}
+              <ListPagination {...historyPage}/>
             </section>
           )}
           {error && (

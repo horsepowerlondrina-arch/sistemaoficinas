@@ -43,6 +43,9 @@ jobs:
         run: npm run db:local:migrate
       - name: Seed fictitious local workshops
         run: npm run db:local:seed
+      - name: AUD-14 PostgreSQL 17 large fictional workspace and pagination
+        run: npx tsx --test tests/workspacePerformance.postgres.integration.ts
+        timeout-minutes: 5
       - name: AUD-15 and AUD-21 read-only PostgreSQL metadata and query plan review
         run: node scripts/audit-db-readonly.mjs
       - name: Store disposable database review
@@ -83,6 +86,16 @@ jobs:
       - name: AUD-07, AUD-10, AUD-11 and AUD-19 session and capability regressions
         run: node scripts/test-audit-followup-ui.mjs
         timeout-minutes: 3
+      - name: AUD-14 progressive pages and complete reports on demand
+        run: node scripts/test-aud14-performance-ui.mjs
+        timeout-minutes: 3
+      - name: Store AUD-14 UI evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-14-interface
+          path: ${{ runner.temp }}/aud14-ui
+          retention-days: 14
       - name: Store defensive follow-up interface evidence
         if: always()
         uses: actions/upload-artifact@v4

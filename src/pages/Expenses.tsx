@@ -13,6 +13,7 @@ import { api, send } from "../lib/api";
 import { money, today, type Entity } from "../lib/types";
 import { useApp } from "../lib/context";
 import { canOpenPath } from "../lib/userAccess";
+import { useListPage,ListPagination } from "../components/ListPagination";
 import {
   PageHeading,
   Field,
@@ -110,6 +111,9 @@ export function Expenses({ cash = false }: { cash?: boolean }) {
   ]
     .filter((c) => !month || c.date.startsWith(month))
     .sort((a, b) => b.date.localeCompare(a.date));
+  const payablePage=useListPage(filtered,tab+"|"+month+"|"+search);
+  const cashPage=useListPage(cashRows,month);
+  const planningPage=useListPage(records.templates,"templates");
   return (
     <>
       <FinanceNav />
@@ -241,7 +245,7 @@ export function Expenses({ cash = false }: { cash?: boolean }) {
                 </tr>
               </thead>
               <tbody>
-                {cashRows.map((c) => (
+                {cashPage.rows.map((c) => (
                   <tr key={c.id}>
                     <td>
                       {new Date(c.date + "T12:00:00").toLocaleDateString(
@@ -298,7 +302,7 @@ export function Expenses({ cash = false }: { cash?: boolean }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {records.templates.map((t) => (
+                  {planningPage.rows.map((t) => (
                     <tr key={t.id}>
                       <td>
                         <strong>{t.description}</strong>
@@ -359,7 +363,7 @@ export function Expenses({ cash = false }: { cash?: boolean }) {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((p) => (
+                {payablePage.rows.map((p) => (
                   <tr key={p.id}>
                     <td>
                       <strong>{p.description}</strong>
@@ -436,6 +440,7 @@ export function Expenses({ cash = false }: { cash?: boolean }) {
             )}
           </div>
         )}
+        {cash?<ListPagination {...cashPage}/>:tab==="templates"?<ListPagination {...planningPage}/>:<ListPagination {...payablePage}/>}
       </section>
       {editing && (
         <Modal

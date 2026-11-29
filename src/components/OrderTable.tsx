@@ -1,5 +1,5 @@
 import { VehiclePlate } from "./VehiclePlate";
-import { useState, type KeyboardEvent } from "react";
+import { useMemo,useState, type KeyboardEvent } from "react";
 import { ArrowUpDown, CarFront, ChevronDown, ChevronUp } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { money, initials, type Order } from "../lib/types";
@@ -13,6 +13,7 @@ import {
   type SortDirection,
 } from "../lib/orderList";
 import { Badge, Empty } from "./ui";
+import { useListPage,ListPagination } from "./ListPagination";
 
 const sortableColumns: { key: OrderListSortKey; label: string }[] = [
   { key: "number", label: "OS / Cliente" },
@@ -23,13 +24,14 @@ const sortableColumns: { key: OrderListSortKey; label: string }[] = [
   { key: "total", label: "Valor" },
 ];
 
-export function OrderTable({ orders }: { orders: Order[] }) {
+export function OrderTable({ orders,pageKey="" }: { orders: Order[];pageKey?:string }) {
   const navigate = useNavigate();
   const { session } = useApp();
   const isAdmin = session.role === "owner";
   const [sortKey, setSortKey] = useState<OrderListSortKey>("opening");
   const [direction, setDirection] = useState<SortDirection>("desc");
-  const sortedOrders = sortOrderList(orders, sortKey, direction);
+  const sortedOrders = useMemo(()=>sortOrderList(orders,sortKey,direction),[orders,sortKey,direction]);
+  const pagination=useListPage(sortedOrders,pageKey+"|"+sortKey+"|"+direction);
   const openOrder = (order: Order) => navigate(`/ordens/${order.id}`);
   const toggleSort = (key: OrderListSortKey) => {
     if (!isAdmin && key === "total") return;
@@ -123,7 +125,7 @@ export function OrderTable({ orders }: { orders: Order[] }) {
             </tr>
           </thead>
           <tbody>
-            {sortedOrders.map((order) => {
+            {pagination.rows.map((order) => {
               const overdue = isOrderOverdue(order);
               return (
                 <tr
@@ -175,7 +177,7 @@ export function OrderTable({ orders }: { orders: Order[] }) {
         </table>
       </div>
       <div className="orders-mobile-list" aria-label="Atendimentos">
-        {sortedOrders.map((order) => {
+        {pagination.rows.map((order) => {
           const overdue = isOrderOverdue(order);
           return (
             <article
@@ -210,6 +212,7 @@ export function OrderTable({ orders }: { orders: Order[] }) {
           );
         })}
       </div>
+      <ListPagination {...pagination}/>
     </div>
   );
 }
