@@ -1,4 +1,4 @@
-import {readUserAccess} from './services/userAccess.js';
+import {readUserAccess,requirePermission} from './services/userAccess.js';
 import {employeePublicRoutes,workshopUserRoutes} from './workshopUserRoutes.js';
 import {userAuthorization,redactResponse} from './auth/userAuthorization.js';
 import {projectWorkspace,workspaceLoadPolicy} from './services/workspaceAccess.js';
@@ -1203,6 +1203,35 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
         );
     });
     res.json({ ok: true });
+  });
+  app.get(/^\/api\/(?<kind>customers|vehicles)\/(?<id>[^/]+)\/history$/, async (req, res) => {
+    const ctx: Context = res.locals.context;
+    requirePermission(ctx, "orders.view");
+    requirePermission(ctx, "personal.history");
+    const kind = req.params.kind === "customers" ? "customer_id" : "vehicle_id";
+    const { before } = z.object({
+      before: z.coerce.number().int().safe().optional(),
+    }).parse(requestQuery(req));
+    const assignedOnly = ctx.access?.orderScope === "assigned";
+    const mechanic = ctx.access?.profile === "mechanic";
+    const assignment = assignedOnly || mechanic
+      ? `AND (${assignedOnly ? "" : "o.status <> 'quote' OR "}EXISTS (
+          SELECT 1 FROM order_assignments a
+          JOIN staff_accounts s ON s.tenant_id=a.tenant_id AND s.professional_id=a.professional_id
+          WHERE a.tenant_id=o.tenant_id AND a.order_id=o.id AND a.removed_at IS NULL AND s.user_id=?
+        ))`
+      : "";
+    const pageSize = 20;
+    const rows = await db.prepare(
+      `SELECT o.id, o.number, o.total, COALESCE(v.brand,'') brand,
+        COALESCE(NULLIF(v.fipe_model,''),v.model,o.guest_vehicle) model
+       FROM orders o LEFT JOIN vehicles v ON v.tenant_id=o.tenant_id AND v.id=o.vehicle_id
+       WHERE o.tenant_id=? AND o.${kind}=? ${before === undefined ? "" : "AND o.number < ?"} ${assignment}
+       ORDER BY o.number DESC LIMIT ?`,
+    ).all(ctx.tenantId, req.params.id, ...(before === undefined ? [] : [before]),
+      ...(assignment ? [ctx.userId] : []), pageSize + 1);
+    const entries = rows.slice(0, pageSize);
+    res.json({ entries, next: rows.length > pageSize ? entries[pageSize - 1].number : null });
   });
   app.get("/api/vehicles/catalog-review", async (req, res) => {
     const query = z.object({
