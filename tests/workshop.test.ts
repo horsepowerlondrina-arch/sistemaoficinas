@@ -1122,3 +1122,37 @@ test("edição explícita do cadastro atualiza descrição custo e venda só no 
   }
 });
 
+
+test("histórico de cadastro pagina por número e respeita a oficina da sessão", async () => {
+  const db = fixture();
+  for (let i = 0; i < 23; i++) await saveOrder(db, ctx, input());
+  await saveOrder(db, { ...ctx, tenantId: "b" }, input({ customer_id: "b-customer", vehicle_id: "b-vehicle", discount: 0, items: [] }));
+  const server = createApp(db).listen(0, "127.0.0.1");
+  try {
+    await new Promise<void>(resolve => server.once("listening", resolve));
+    const base = "http://127.0.0.1:" + (server.address() as { port: number }).port + "/api";
+    const login = await fetch(base + "/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "test@example.com", password: "password-test" }),
+    });
+    assert.equal(login.status, 200);
+    const cookie = login.headers.get("set-cookie")!.split(";")[0];
+    const get = (path: string) => fetch(base + path, { headers: { Cookie: cookie } });
+    const first = await get("/customers/a-customer/history");
+    assert.equal(first.status, 200);
+    const page = await first.json();
+    assert.deepEqual(page.entries.map((row: { number: number }) => row.number), Array.from({ length: 20 }, (_, i) => 1023 - i));
+    assert.equal(page.next, 1004);
+    const second = await get("/vehicles/a-vehicle/history?before=" + page.next);
+    assert.equal(second.status, 200);
+    const remainder = await second.json();
+    assert.deepEqual(remainder.entries.map((row: { number: number }) => row.number), [1003, 1002, 1001]);
+    assert.equal(remainder.next, null);
+    assert.deepEqual(await (await get("/customers/b-customer/history")).json(), { entries: [], next: null });
+    assert.notEqual((await get("/customers/a-customer/history?before=inválido")).status, 200);
+  } finally {
+    await new Promise<void>(resolve => server.close(() => resolve()));
+    db.close();
+  }
+});
