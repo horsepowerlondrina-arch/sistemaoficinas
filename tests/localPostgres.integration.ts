@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { once } from "node:events";
 import { createLocalDatabase } from "../server/db/local";
 import { createApp } from "../server/app";
+import { digest } from "../server/auth/session";
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 const expectedCatalogModels = process.env.CATALOG_EXPECT_FULL === "1" ? 7534 : 1;
 test("PostgreSQL local: autenticação, oficinas, transações e RLS do catálogo", async t => {
@@ -401,6 +402,62 @@ test("PostgreSQL local: autenticação, oficinas, transações e RLS do catálog
   const address=server.address(); assert.ok(address&&typeof address!=="string");
   const base="http://127.0.0.1:"+address.port;
   const request=(path:string,cookie="",body?:unknown)=>fetch(base+path,{method:body===undefined?"GET":"POST",headers:{"Content-Type":"application/json",Origin:"http://127.0.0.1:5173",...(cookie?{Cookie:cookie}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});
+  await t.test("login operacional no PG17: reserva persistente, limite concorrente e janela", async () => {
+    const { adminClient } = await import("../scripts/local-admin");
+    const [first, other] = credentials;
+    const key = digest("127.0.0.1:" + first.email.toLowerCase());
+    const otherKey = digest("127.0.0.1:" + other.email.toLowerCase());
+    const admin = adminClient(); await admin.connect();
+    const attempt = async () => (await admin.query(
+      "SELECT count,until_at FROM horse_power.login_attempts WHERE key=$1", [key],
+    )).rows[0];
+    const login = (email: string, password: string) => request("/api/login", "", { email, password });
+    const fixtureWrongPassword = "Senha-Ficticia-Invalida-PG17";
+    try {
+      await admin.query("DELETE FROM horse_power.login_attempts WHERE key=ANY($1::text[])", [[key, otherKey]]);
+      const denied = await login(first.email.toUpperCase(), fixtureWrongPassword);
+      assert.equal(denied.status, 401);
+      assert.equal(denied.headers.get("set-cookie"), null);
+      const initial = await attempt();
+      assert.equal(initial.count, 1, "a resposta de recusa não reverte a reserva");
+      assert.ok(Number(initial.until_at) > Date.now(), "a janela começa ao reservar a primeira tentativa");
+
+      // Seed the boundary in the disposable database; ordinary fixture requests
+      // test admission under concurrency without any repeated password search.
+      await admin.query("UPDATE horse_power.login_attempts SET count=9 WHERE key=$1", [key]);
+      const concurrent = await Promise.all([
+        login(first.email, fixtureWrongPassword), login(first.email.toUpperCase(), fixtureWrongPassword),
+      ]);
+      assert.deepEqual(concurrent.map(response => response.status).sort(), [401,429]);
+      assert.ok(concurrent.every(response => response.headers.get("set-cookie") === null));
+      assert.deepEqual(await attempt(), { count: 11, until_at: initial.until_at }, "não estender a janela");
+
+      const locked = await login(first.email, first.password);
+      assert.equal(locked.status, 429);
+      assert.equal(locked.headers.get("set-cookie"), null);
+      assert.deepEqual(await attempt(), { count: 11, until_at: initial.until_at });
+      const independent = await login(other.email, other.password);
+      assert.equal(independent.status, 200, "a janela não bloqueia outra identidade");
+      assert.ok(independent.headers.has("set-cookie"));
+
+      await admin.query("UPDATE horse_power.login_attempts SET until_at=0 WHERE key=$1", [key]);
+      assert.equal((await login(first.email, fixtureWrongPassword)).status, 401);
+      const restarted = await attempt();
+      assert.equal(restarted.count, 1);
+      assert.ok(Number(restarted.until_at) > Number(initial.until_at), "reinicia só após expirar");
+      const success = await login(first.email, first.password);
+      assert.equal(success.status, 200);
+      const cookie = success.headers.get("set-cookie")?.split(";")[0];
+      assert.ok(cookie);
+      const session = await request("/api/session", cookie);
+      assert.equal(session.status, 200);
+      assert.equal((await session.json()).tenant.id, first.tenant);
+      assert.equal(await attempt(), undefined, "a autenticação bem-sucedida limpa sua reserva");
+    } finally {
+      await admin.query("DELETE FROM horse_power.login_attempts WHERE key=ANY($1::text[])", [[key, otherKey]]).catch(() => {});
+      await admin.end();
+    }
+  });
   await t.test("login, sessão e dados operacionais não cruzam oficinas",async(t)=>{
     const anonymousWorkspace = await request("/api/workspace");
     assert.equal(anonymousWorkspace.status,401,await anonymousWorkspace.text());
