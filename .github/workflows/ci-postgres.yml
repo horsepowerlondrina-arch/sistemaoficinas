@@ -60,6 +60,9 @@ jobs:
         run: npx tsx --test tests/stripeBilling.postgres.integration.ts
       - name: Install isolated Playwright browser
         run: npx playwright install --with-deps chromium
+      - name: AUD-21 Horse Power self-hosted fonts under report-only CSP
+        run: node scripts/test-horse-power-local-fonts.mjs
+        timeout-minutes: 3
       - name: Checklist photo capture and gallery on mobile layout
         run: node scripts/test-checklist-photo-ui.mjs
         timeout-minutes: 3
