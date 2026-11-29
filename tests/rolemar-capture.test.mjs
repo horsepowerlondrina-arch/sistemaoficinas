@@ -55,7 +55,7 @@ test("Rolemar shows the Sky notice for success, duplicates and errors", async ()
     setAttribute() {}, append(...items) { this.children.push(...items); },
   });
   const cardNode = makeNode();
-  cardNode.innerText = "TDI1003 | PERFECT\\nSIMILARES\\nTERMINAL DE DIRECAO LD\\nR$ 30,70\\nST\\nR$ 5,21\\nR$ 35,91\\nAdicionar";
+  cardNode.innerText = "TDI1003 | PERFECT\nSIMILARES\nTERMINAL DE DIRECAO LD\nR$ 30,70\nST\nR$ 5,21\nR$ 35,91\nAdicionar";
   cardNode.querySelectorAll = selector => selector === "input" ? [{ value: "2" }] : [];
   cardNode.querySelector = () => null;
   const add = makeNode();
