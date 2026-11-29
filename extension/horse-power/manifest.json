@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Horse Power \u00b7 Conector",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "description": "Envie pe\u00e7as do Sky Pe\u00e7as e Rolemar aos or\u00e7amentos da Horse Power.",
   "permissions": [
     "storage"
