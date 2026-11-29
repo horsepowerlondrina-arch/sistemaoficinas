@@ -52,7 +52,7 @@ Autocadastro de Testes com aceite e ciência separados, sem dados reais. API fic
 
 [![Cadastro de oficina](./capturas/01-login-acesso/signup-desktop.png)](./capturas/01-login-acesso/signup-desktop.png)
 
-Estado: capturada · desktop · captura 2026-11-29 · commit de origem: 2167f12526b7323647a030e025a33fc0be4e5867 · [arquivo completo](./capturas/01-login-acesso/signup-desktop.png)
+Estado: capturada · desktop · captura 2026-11-29 · commit de origem: 750c9fc6120a302c1815cd96a69f94d5cdd01ade · [arquivo completo](./capturas/01-login-acesso/signup-desktop.png)
 
 ### Cadastro de oficina
 
@@ -60,7 +60,7 @@ Autocadastro de Testes com aceite e ciência separados, sem dados reais. API fic
 
 [![Cadastro de oficina](./capturas/01-login-acesso/signup-mobile.png)](./capturas/01-login-acesso/signup-mobile.png)
 
-Estado: capturada · mobile · captura 2026-11-29 · commit de origem: 2167f12526b7323647a030e025a33fc0be4e5867 · [arquivo completo](./capturas/01-login-acesso/signup-mobile.png)
+Estado: capturada · mobile · captura 2026-11-29 · commit de origem: 750c9fc6120a302c1815cd96a69f94d5cdd01ade · [arquivo completo](./capturas/01-login-acesso/signup-mobile.png)
 
 ### Confirmação do envio da ativação
 
@@ -68,7 +68,7 @@ Confirmação do cadastro fictício após aceite dos Termos e ciência da Polít
 
 [![Confirmação do envio da ativação](./capturas/01-login-acesso/signup-confirmation-mobile.png)](./capturas/01-login-acesso/signup-confirmation-mobile.png)
 
-Estado: capturada · mobile · captura 2026-11-29 · commit de origem: 2167f12526b7323647a030e025a33fc0be4e5867 · [arquivo completo](./capturas/01-login-acesso/signup-confirmation-mobile.png)
+Estado: capturada · mobile · captura 2026-11-29 · commit de origem: 750c9fc6120a302c1815cd96a69f94d5cdd01ade · [arquivo completo](./capturas/01-login-acesso/signup-confirmation-mobile.png)
 
 ### Termos de Uso do OSDrive
 
@@ -76,7 +76,7 @@ Minuta versionada acessível pelo cadastro do OSDrive Testes. Captura de interfa
 
 [![Termos de Uso do OSDrive](./capturas/01-login-acesso/signup-terms-desktop.png)](./capturas/01-login-acesso/signup-terms-desktop.png)
 
-Estado: capturada · desktop · captura 2026-11-29 · commit de origem: 2167f12526b7323647a030e025a33fc0be4e5867 · [arquivo completo](./capturas/01-login-acesso/signup-terms-desktop.png)
+Estado: capturada · desktop · captura 2026-11-29 · commit de origem: 750c9fc6120a302c1815cd96a69f94d5cdd01ade · [arquivo completo](./capturas/01-login-acesso/signup-terms-desktop.png)
 
 ### Política de Privacidade do OSDrive
 
@@ -84,7 +84,7 @@ Minuta versionada acessível pelo cadastro do OSDrive Testes. Captura de interfa
 
 [![Política de Privacidade do OSDrive](./capturas/01-login-acesso/signup-privacy-desktop.png)](./capturas/01-login-acesso/signup-privacy-desktop.png)
 
-Estado: capturada · desktop · captura 2026-11-29 · commit de origem: 2167f12526b7323647a030e025a33fc0be4e5867 · [arquivo completo](./capturas/01-login-acesso/signup-privacy-desktop.png)
+Estado: capturada · desktop · captura 2026-11-29 · commit de origem: 750c9fc6120a302c1815cd96a69f94d5cdd01ade · [arquivo completo](./capturas/01-login-acesso/signup-privacy-desktop.png)
 
 ## 02 — Dashboard
 
