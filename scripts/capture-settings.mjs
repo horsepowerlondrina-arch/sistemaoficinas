@@ -56,7 +56,7 @@ export async function captureSettings(page, entry) {
           },
         },
       });
-    await page.route("**/api/workspace", route);
+    await page.route("**/api/workspace*", route);
     await page.reload();
     await expect(
       page.getByRole("combobox", { name: "Método de cálculo" }),
@@ -73,7 +73,7 @@ export async function captureSettings(page, entry) {
     await expect.poll(() => submitted?.mode).toBe("margin");
     expect(submitted.rate_bps).toBe(2500);
     await page.unroute("**/api/parts-pricing", saveRoute);
-    await page.unroute("**/api/workspace", route);
+    await page.unroute("**/api/workspace*", route);
     await page.reload();
     await validateProfitTables(page);
   }

@@ -201,7 +201,7 @@ try {
         cost_known: 1, stock_verified: 1,
       };
       stockRoute = async route => route.fulfill({ json: { ...workspace, catalog: [...workspace.catalog, stockFixture] } });
-      await page.route("**/api/workspace", stockRoute);
+      await page.route("**/api/workspace*", stockRoute);
       await page.reload({ waitUntil: "domcontentloaded" });
       await expect(page.getByRole("heading", { name: "Estoque", exact: true })).toBeVisible();
       await expect(page.getByRole("button", { name: "Importar nota fiscal" })).toBeVisible();
@@ -225,7 +225,7 @@ try {
     mkdirSync(dirname(path), { recursive: true });
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path, fullPage: !(entry.id.startsWith("cad005-") && /register|review/.test(entry.id)), animations: "disabled" });
-    if (stockRoute) await page.unroute("**/api/workspace", stockRoute);
+    if (stockRoute) await page.unroute("**/api/workspace*", stockRoute);
     page.off("pageerror", collectError);
     return path;
   };

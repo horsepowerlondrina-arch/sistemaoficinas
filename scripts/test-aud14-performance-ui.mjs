@@ -1,0 +1,85 @@
+import {spawn} from "node:child_process";
+import {existsSync,mkdirSync,rmSync,writeFileSync} from "node:fs";
+import {resolve} from "node:path";
+import {setTimeout as delay} from "node:timers/promises";
+import {chromium,expect} from "@playwright/test";
+if(process.env.VERCEL||process.env.NODE_ENV==="production"||process.env.LOCAL_HOMOLOGATION==="true")throw Error("ISOLATED_ONLY");
+const files=["aud14-fixture.html","aud14-fixture.tsx"];
+if(files.some(existsSync))throw Error("FIXTURE_ALREADY_EXISTS");
+const output=resolve(process.env.RUNNER_TEMP||"/tmp","aud14-ui");mkdirSync(output,{recursive:true});
+writeFileSync(files[0],'<div id="root"></div><script type="module" src="/aud14-fixture.tsx"></script>');
+writeFileSync(files[1],`import React from 'react';import{createRoot}from'react-dom/client';import{MemoryRouter}from'react-router-dom';import{App}from'./src/App';import'./src/styles.css';createRoot(document.getElementById('root')!).render(<MemoryRouter initialEntries={['/inicio']}><App/></MemoryRouter>);`);
+const server=spawn(process.execPath,["node_modules/vite/bin/vite.js","--host","127.0.0.1","--port","5198","--strictPort"],{stdio:"ignore"});let browser;
+try{
+ let ready=false;for(let i=0;i<60;i++){try{if((await fetch("http://127.0.0.1:5198/aud14-fixture.html")).ok){ready=true;break}}catch{}await delay(250)}if(!ready)throw Error("UNAVAILABLE");
+ browser=await chromium.launch();const page=await browser.newPage({viewport:{width:1440,height:1000},locale:"pt-BR"});
+ const errors=[];page.on("pageerror",error=>errors.push(error.message));
+ const requests=[];const tenant={id:"fictional",name:"Oficina Fictícia"};
+ const all=Array.from({length:125},(_,i)=>{const n=125-i;return {id:"ord-"+n,number:n,kind:"order",status:"open",display_status:"open",customer_id:"client",vehicle_id:"vehicle",customer_name:"Cliente Fictício "+String(n).padStart(3,"0"),plate:"ABC1D23",brand:"Marca Fictícia",model:"Modelo Fictício",entered_on:"2026-11-20",due_on:"2026-12-01",km:100,problem:"Relato fictício",notes:"",discount:0,total:10000,items:[{id:"p-"+n,kind:"product",name:"Peça completa fictícia",quantity:1,price:8000,cost:4000},{id:"s-"+n,kind:"service",name:"Serviço fictício",quantity:1,price:2000,cost:1000}]};});
+ const checks=Array.from({length:126},(_,i)=>({id:"check-"+i,customer_name:"Cliente Registro "+String(i+1).padStart(3,"0"),plate:"ABC1D23",vehicle_label:"Veículo Fictício",inspector:"Fictício",status:"draft",created_at:"2026-11-20",photo_count:0}));
+ const moves=Array.from({length:126},(_,i)=>({id:"movement-"+i,product_name:"Peça movimentação "+String(i+1).padStart(3,"0"),quantity:1,reason:"Ajuste fictício",created_at:"2026-11-20",user_name:"Responsável Fictício"}));
+ function pageOf(rows,url){const q=(url.searchParams.get("q")||"").toLowerCase();const filtered=rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q));const requested=Number(url.searchParams.get("page")||1);const p=Math.min(requested,Math.max(1,Math.ceil(filtered.length/50)));return{rows:filtered.slice((p-1)*50,p*50),count:filtered.length,page:p,pageSize:50}}
+ await page.route("**/api/**",async route=>{
+  const url=new URL(route.request().url()),path=url.pathname;
+  if(path==="/api/session")return route.fulfill({json:{user:{id:"user",name:"Responsável Fictício",email:"fixture@example.invalid"},tenant,tenants:[tenant],role:"owner",modules:{agenda:true,finance:true,inventory:true},commercial_billing_available:false}});
+  if(path==="/api/workspace"){
+   const view=url.searchParams.get("view"),id=url.searchParams.get("order");requests.push([view,id]);
+   const orders=all.map(o=>view==="full"||view==="order"&&id===o.id?o:{...o,items:view==="orders"?o.items.filter(i=>i.kind==="service").map(({id,kind,name})=>({id,kind,name})):[]});
+   return route.fulfill({json:{workspace_view:view,...(view==="order"?{workspace_order:id||""}:{}),orders,customers:[{id:"client",name:"Cliente Fictício",active:1,phone:"000000000"}],vehicles:[{id:"vehicle",customer_id:"client",plate:"ABC1D23",brand:"Marca Fictícia",model:"Modelo Fictício",year:2025,active:1}],catalog:[{id:"p",kind:"product",name:"Peça Fictícia",active:1,stock:20,minimum_stock:1,cost:4000,price:8000,stock_verified:1}],professionals:[],receivables:[],cash:[],movements:[],installments:[],payment_settings:null,receipt_accounts:[],cash_accounts:[],product_categories:[],suppliers:[]}});
+  }
+  if(path==="/api/checklists")return route.fulfill({json:pageOf(checks,url)});
+  if(path==="/api/stock/movements"){requests.push(["movements",url.searchParams.get("page")]);return route.fulfill({json:pageOf(moves,url)});}
+  if(path.startsWith("/api/documents/"))return route.fulfill({json:{legacy:false,revisions:[]}});
+  return route.fulfill({json:[]});
+ });
+ await page.goto("http://127.0.0.1:5198/aud14-fixture.html");
+ await expect(page.getByRole("heading",{name:"Por onde vamos começar?"})).toBeVisible();
+ expect(requests.some(r=>r[0]==="home")).toBeTruthy();
+ expect(requests.some(r=>r[0]==="full")).toBeFalsy();
+ const nav=page.locator("aside nav");
+ await nav.getByRole("link",{name:"Ordens de Serviço"}).click();
+ await expect(page.getByRole("heading",{name:"Ordens de Serviço",exact:true})).toBeVisible();
+ await expect(page.locator(".order-desktop-list tbody tr")).toHaveCount(50);
+ await expect(page.getByText("Página 1 de 3 · 1–50 de 125")).toBeVisible();
+ await page.screenshot({path:resolve(output,"orders-paged-desktop.png"),fullPage:true});
+ await page.getByRole("button",{name:"Próxima",exact:true}).click();
+ await expect(page.getByText("Página 2 de 3 · 51–100 de 125")).toBeVisible();
+ await page.getByRole("button",{name:"Próxima",exact:true}).click();
+ await expect(page.locator(".order-desktop-list tbody tr")).toHaveCount(25);
+ await page.setViewportSize({width:390,height:844});
+ await expect(page.locator(".orders-mobile-list article")).toHaveCount(25);
+ await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ await page.screenshot({path:resolve(output,"orders-paged-mobile.png"),fullPage:true});
+ await page.setViewportSize({width:1440,height:1000});
+ await page.getByPlaceholder("Buscar cliente, placa ou número...").fill("Cliente Fictício 001");
+ await expect(page.locator(".order-desktop-list tbody tr")).toHaveCount(1);
+ await page.locator(".order-desktop-list button.cell-link").click();
+ await expect(page.getByRole("heading",{name:"Detalhes da OS"})).toBeVisible();
+ await expect(page.getByText("Peça completa fictícia",{exact:true})).toBeVisible();
+ expect(requests.some(r=>r[0]==="order"&&r[1]==="ord-1")).toBeTruthy();
+ expect(requests.some(r=>r[0]==="full")).toBeFalsy();
+ await page.getByRole("button",{name:"Voltar à lista",exact:false}).click();
+ await expect(page.getByRole("heading",{name:"Ordens de Serviço",exact:true})).toBeVisible();
+ await page.getByRole("button",{name:"Relatório PDF / Excel"}).click();
+ const report=page.getByRole("dialog",{name:"Relatório das OS selecionadas"});
+ await expect(report.locator(".report-summary").getByText("125 OS",{exact:true})).toBeVisible();
+ expect(requests.some(r=>r[0]==="full")).toBeTruthy();
+ await report.getByRole("button",{name:"Fechar",exact:false}).first().click();
+ await nav.getByRole("link",{name:"Checklists de entrada"}).click();
+ await expect(page.locator(".checklist-card")).toHaveCount(50);
+ await page.getByRole("button",{name:"Próxima",exact:true}).click();
+ await expect(page.getByText("Página 2 de 3 · 51–100 de 126")).toBeVisible();
+ await page.getByPlaceholder("Buscar placa, cliente, veículo ou OS...").fill("Registro 126");
+ await expect(page.locator(".checklist-card")).toHaveCount(1);
+ await expect(page.getByText("Cliente Registro 126")).toBeVisible();
+ await nav.getByRole("link",{name:"Estoque",exact:true}).click();
+ await expect(page.getByRole("heading",{name:"Estoque",exact:true})).toBeVisible();
+ expect(requests.some(r=>r[0]==="movements")).toBeFalsy();
+ await page.getByRole("button",{name:"Movimentações",exact:true}).click();
+ await expect(page.getByRole("region",{name:"Movimentações de estoque"}).locator("tbody tr")).toHaveCount(50);
+ await page.getByRole("button",{name:"Próxima",exact:true}).click();
+ await expect(page.getByText("Página 2 de 3 · 51–100 de 126")).toBeVisible();
+ await page.screenshot({path:resolve(output,"stock-movements-paged-desktop.png"),fullPage:true});
+ expect(errors).toEqual([]);
+ console.log("AUD-14 UI: scoped navigation, full order and report on demand, bounded desktop/mobile tables and server-paged histories.");
+}finally{await browser?.close();server.kill("SIGTERM");for(const f of files)rmSync(f,{force:true})}

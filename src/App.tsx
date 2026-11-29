@@ -1,3 +1,4 @@
+import { workspaceRequest } from "../shared/workspaceViews";
 import {can,canOpenPath} from './lib/userAccess';
 import { profileLabels } from "../shared/userPermissions";
 import {ApprovalCenter} from './components/OrderAccessControls';
@@ -9,18 +10,11 @@ import { visibleWorkshopNavigation, workshopNavGroups } from "./lib/workshopNavi
 import { PlatformBrand } from "./components/PlatformBrand";
 import { WorkshopBrand } from "./components/WorkshopBrand";
 import { advanceOnEnter } from "./lib/enterNavigation";
-import { CashControl } from "./pages/CashControl";
-import { PeopleRegisters } from "./pages/PeopleRegisters";
-import { Suppliers } from "./pages/Suppliers";
-import { ServicesProfit } from "./pages/ServicesProfit";
-import { GainsReport } from "./pages/GainsReport";
-import { Services } from './pages/Services';
 import { timesRedirectTarget } from '../shared/serviceTabs';
-import { PartsProfit } from "./pages/PartsProfit";
 import { Home } from "./pages/Home";
 import { Login } from "./pages/Login";
 import { Expenses, FinanceNav } from "./pages/Expenses";
-import { useEffect, useState, type CSSProperties } from "react";
+import { lazy,Suspense,useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   NavLink,
   Route,
@@ -54,17 +48,27 @@ import { api, send, isSessionEndingError } from "./lib/api";
 import { AppContext } from "./lib/context";
 import { today, initials, type Workspace, type Session } from "./lib/types";
 import { Modal, SearchBox, Empty } from "./components/ui";
-import { Dashboard } from "./pages/Dashboard";
-import { Registers } from "./pages/Registers";
-import { Orders } from "./pages/Orders";
-import { OrderEditor } from "./pages/OrderEditor";
-import { Stock, Finance, Settings as SettingsPage } from "./pages/Management";
-import { OrderView } from "./pages/OrderView";
-import { Payment } from "./pages/Payment";
-import { Checklists } from "./pages/Checklists";
-import { ChecklistEditor } from "./pages/ChecklistEditor";
-import { Agenda } from "./pages/Agenda";
-import { WorkshopSupport } from "./pages/WorkshopSupport";
+
+const CashControl = lazy(() => import("./pages/CashControl").then(m=>({default:m.CashControl})));
+const PeopleRegisters = lazy(() => import("./pages/PeopleRegisters").then(m=>({default:m.PeopleRegisters})));
+const Suppliers = lazy(() => import("./pages/Suppliers").then(m=>({default:m.Suppliers})));
+const ServicesProfit = lazy(() => import("./pages/ServicesProfit").then(m=>({default:m.ServicesProfit})));
+const GainsReport = lazy(() => import("./pages/GainsReport").then(m=>({default:m.GainsReport})));
+const Services = lazy(() => import("./pages/Services").then(m=>({default:m.Services})));
+const PartsProfit = lazy(() => import("./pages/PartsProfit").then(m=>({default:m.PartsProfit})));
+const Dashboard = lazy(() => import("./pages/Dashboard").then(m=>({default:m.Dashboard})));
+const Registers = lazy(() => import("./pages/Registers").then(m=>({default:m.Registers})));
+const Orders = lazy(() => import("./pages/Orders").then(m=>({default:m.Orders})));
+const OrderEditor = lazy(() => import("./pages/OrderEditor").then(m=>({default:m.OrderEditor})));
+const OrderView = lazy(() => import("./pages/OrderView").then(m=>({default:m.OrderView})));
+const Payment = lazy(() => import("./pages/Payment").then(m=>({default:m.Payment})));
+const Checklists = lazy(() => import("./pages/Checklists").then(m=>({default:m.Checklists})));
+const ChecklistEditor = lazy(() => import("./pages/ChecklistEditor").then(m=>({default:m.ChecklistEditor})));
+const Agenda = lazy(() => import("./pages/Agenda").then(m=>({default:m.Agenda})));
+const WorkshopSupport = lazy(() => import("./pages/WorkshopSupport").then(m=>({default:m.WorkshopSupport})));
+const Stock=lazy(()=>import("./pages/Management").then(m=>({default:m.Stock})));
+const Finance=lazy(()=>import("./pages/Management").then(m=>({default:m.Finance})));
+const SettingsPage=lazy(()=>import("./pages/Management").then(m=>({default:m.Settings})));
 export function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [data, setData] = useState<Workspace | null>(null);
@@ -79,23 +83,41 @@ export function App() {
   const [switching, setSwitching] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-  const refresh = async () => {
-    const result = await api<Workspace>("/workspace");
+  const workspacePath = workspaceRequest(location.pathname);
+  const pathRef = useRef(workspacePath);
+  pathRef.current = workspacePath;
+  const requestVersion = useRef(0);
+  const [loadedPath, setLoadedPath] = useState("");
+  const acceptWorkspace = (result: Workspace, path: string) => {
+    const requested=new URLSearchParams(path.split("?")[1]||"");
+    if(result.workspace_view && (result.workspace_view!==requested.get("view") ||
+      (result.workspace_view==="order" && result.workspace_order!==undefined && result.workspace_order!==(requested.get("order")||""))))
+      throw new Error("O servidor retornou dados de outra tela. Tente novamente.");
     setData(result);
+    setLoadedPath(result.workspace_view ? path : "*");
+  };
+  const refresh = async () => {
+    const path = pathRef.current, version = ++requestVersion.current;
+    const result = await api<Workspace>(path);
+    if (version !== requestVersion.current || path !== pathRef.current) return;
+    acceptWorkspace(result,path);
     if (result.modules) setSession(current => current ? { ...current, modules: result.modules } : current);
   };
   const load = async () => {
     setLoading(true);
     setLoadError("");
+    const path = pathRef.current, version = ++requestVersion.current;
     try {
       const [nextSession, nextData] = await Promise.all([
         api<Session>("/session"),
-        api<Workspace>("/workspace"),
+        api<Workspace>(path),
       ]);
+      if (version !== requestVersion.current) return;
       setSession(nextSession);
-      setData(nextData);
+      acceptWorkspace(nextData,path);
       setSessionWarning(false);
     } catch (e) {
+      if(version!==requestVersion.current)return;
       if (isSessionEndingError(e)) {
         clearOrderFilterSession(sessionStorage);
         setSession(null);
@@ -104,12 +126,28 @@ export function App() {
       }
       else setLoadError((e as Error).message);
     } finally {
-      setLoading(false);
+      if(version===requestVersion.current)setLoading(false);
     }
   };
   useEffect(() => {
     void load();
   }, []);
+  useEffect(() => {
+    if (!session || !data || loading || switching || loadedPath==="*" || loadedPath===workspacePath || loadError) return;
+    let active = true;
+    const path = workspacePath, version = ++requestVersion.current;
+    api<Workspace>(path).then(result => {
+      if (!active || version!==requestVersion.current || path!==pathRef.current) return;
+      acceptWorkspace(result,path);
+      if (result.modules) setSession(current=>current?{...current,modules:result.modules}:current);
+    }).catch(error => {
+      if (active && version===requestVersion.current && path===pathRef.current) {
+        if (isSessionEndingError(error)) { clearOrderFilterSession(sessionStorage); setSession(null); setData(null); }
+        else setLoadError((error as Error).message);
+      }
+    });
+    return () => { active=false; };
+  }, [workspacePath,loadedPath,session?.tenant.id,session?.user.id,loading,switching,loadError]);
   useEffect(() => {
     if (toast) {
       const timeout = setTimeout(() => setToast(""), 4500);
@@ -150,10 +188,11 @@ export function App() {
           JSON.stringify(next.modules) !== JSON.stringify(session.modules) ||
           next.tenant.id !== session.tenant.id || next.user.id !== session.user.id || next.role !== session.role;
         if (confirmedAccessChange || next.access?.orderScope === "assigned") {
-          const nextData = await api<Workspace>("/workspace");
-          if (!active) return;
+          const path = pathRef.current, version = ++requestVersion.current;
+          const nextData = await api<Workspace>(path);
+          if (!active || version!==requestVersion.current || path!==pathRef.current) return;
           setSession(next);
-          setData(nextData);
+          acceptWorkspace(nextData,path);
         }
         setSessionWarning(false);
       } catch (error) {
@@ -171,7 +210,7 @@ export function App() {
       } finally { busy = false; }
     }, 15000);
     return () => { active = false; window.clearInterval(timer); };
-  }, [session?.tenant.id, session?.user.id, session?.role, JSON.stringify(session?.access), JSON.stringify(session?.modules)]);
+  }, [session?.tenant.id, session?.user.id, session?.role, JSON.stringify(session?.access), JSON.stringify(session?.modules),workspacePath]);
 
   useEffect(()=>{const changed=(event:Event)=>{const target=event.target as HTMLElement;const form=target.closest('main form');if(form)form.setAttribute('data-dirty','true');};document.addEventListener('input',changed);document.addEventListener('change',changed);return()=>{document.removeEventListener('input',changed);document.removeEventListener('change',changed);};},[]);
 
@@ -204,6 +243,8 @@ export function App() {
       />
     );
   if (!data) return null;
+  if (loadedPath!=="*" && loadedPath!==workspacePath) return <div className="loading-screen" role="status" aria-live="polite"><PlatformBrand/><LoaderCircle className="spin loading-spinner" aria-hidden="true"/><p>Carregando os dados desta tela...</p></div>;
+
   const admin = session.role === "owner" || !!session.access;
   const { groups: visibleGroups, footer: visibleFooter } = visibleWorkshopNavigation(session);
   const blockedModule = ["/servicos","/tempos"].includes(location.pathname) && !can(session,"catalog.view") && can(session,"technical.view") ? "technical_catalog" : uiModuleForPath(location.pathname);
@@ -248,14 +289,15 @@ export function App() {
   const switchTenant = async (tenant: string) => {
     if((document.querySelector("form[data-dirty=true]")||Number(document.documentElement.dataset.unsavedSettings)>0)&&!window.confirm("Há alterações não salvas. Deseja descartá-las para trocar de oficina?"))return;
     setSwitching(true);
+    ++requestVersion.current;
     try {
       await send("/tenant", { tenant_id: tenant });
       const [s, d] = await Promise.all([
         api<Session>("/session"),
-        api<Workspace>("/workspace"),
+        api<Workspace>(workspaceRequest("/dashboard")),
       ]);
       setSession(s);
-      setData(d);
+      acceptWorkspace(d,workspaceRequest("/dashboard"));
       navigate("/dashboard");
       setToast("Oficina alterada.");
     } catch (e) {
@@ -368,6 +410,7 @@ export function App() {
                   try {
                     await send("/logout", {});
                     clearOrderFilterSession(sessionStorage);
+                    ++requestVersion.current;
                     setSession(null);
                     setData(null);
                   } catch (e) {
@@ -423,6 +466,7 @@ export function App() {
           </header>
           <main className="page-content">
             {sessionWarning && <p className="session-connection-notice" role="status">Conexão temporariamente indisponível. Seus dados nesta tela foram preservados; o sistema tentará reconectar automaticamente.</p>}
+            <Suspense fallback={<p role="status" className="muted">Carregando página...</p>}>
             {!admin &&
             location.pathname !== "/inicio" &&
             !/^\/ordens(?:\/[^/]+)?$/.test(location.pathname) ? (
@@ -527,6 +571,7 @@ export function App() {
                 />
               </Routes>
             )}
+            </Suspense>
           </main>
         </div>
       </div>
