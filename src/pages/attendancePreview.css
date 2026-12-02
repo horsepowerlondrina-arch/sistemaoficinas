@@ -32,3 +32,8 @@
 .attendance-reply { display: grid; justify-items: start; gap: 12px; }
 .attendance-reply label { width: 100%; }
 .attendance-reply textarea { min-height: 90px; resize: vertical; }
+
+.attendance-conversation ol { display: grid; gap: 8px; padding: 0; list-style: none; }
+.attendance-conversation li.attendance-message { justify-self: end; max-width: min(85%, 38rem); white-space: pre-wrap; overflow-wrap: anywhere; }
+.attendance-conversation > p.attendance-message { width: fit-content; max-width: 85%; }
+.attendance-conversation aside { margin-block: 16px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; }
