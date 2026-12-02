@@ -33,6 +33,7 @@ export const workshopNavGroups: WorkshopNavGroup[] = [
     items: [
       { path: "/dashboard", label: "Visão geral", description: "Indicadores e resultados da oficina.", Icon: LayoutDashboard },
       { path: "/checklists", label: "Checklists de entrada", description: "Registre fotos, avarias, acessórios e assinatura.", Icon: ClipboardCheck },
+      { path: "/atendimento", label: "Atendimento", description: "Organize conversas e acompanhe o atendimento.", Icon: MessageCircle },
       { path: "/ordens", label: "Ordens de Serviço", description: "Acompanhe orçamentos e atendimentos até a entrega.", Icon: ClipboardList },
     ],
   },
@@ -70,9 +71,15 @@ const settingsItem: WorkshopNavItem = {
   Icon: Settings,
 };
 
+export function canOpenAttendancePreview(session: Session) {
+  return session.role === "owner" && (import.meta.env?.DEV === true ||
+    (typeof window !== "undefined" && window.location.hostname === "sistema-oficinas-homologacao.vercel.app"));
+}
+
 export function visibleWorkshopNavigation(session: Session) {
   const admin = session.role === "owner" || !!session.access;
   const available = (path: string) => {
+    if (path === "/atendimento") return canOpenAttendancePreview(session);
     if (!canOpenPath(session, path)) return false;
     const module = path === "/servicos" && !can(session, "catalog.view") && can(session, "technical.view")
       ? "technical_catalog"
