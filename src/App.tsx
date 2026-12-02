@@ -5,7 +5,7 @@ import { platformTitle } from "../shared/platformIdentity";
 import { clearOrderFilterSession } from "./lib/orderFilterSession";
 import { workshopTheme } from "../shared/workshopTheme";
 import { uiModuleForPath } from "../shared/workshopModules";
-import { visibleWorkshopNavigation, workshopNavGroups } from "./lib/workshopNavigation";
+import { canOpenAttendancePreview, visibleWorkshopNavigation, workshopNavGroups } from "./lib/workshopNavigation";
 import { PlatformBrand } from "./components/PlatformBrand";
 import { WorkshopBrand } from "./components/WorkshopBrand";
 import { advanceOnEnter } from "./lib/enterNavigation";
@@ -454,7 +454,7 @@ export function App() {
                 <Route path="/checklists/novo" element={<ChecklistEditor />} />
                 <Route path="/checklists/:id" element={<ChecklistEditor />} />
                 <Route path="/agenda" element={<Agenda />} />
-                <Route path="/atendimento" element={session.role === "owner" && (import.meta.env.DEV || window.location.hostname === "sistema-oficinas-homologacao.vercel.app") ? <AttendancePreview /> : <Navigate to="/inicio" replace />} />
+                <Route path="/atendimento" element={canOpenAttendancePreview(session) ? <AttendancePreview /> : <Navigate to="/inicio" replace />} />
                 <Route
                   path="/clientes"
                   element={
