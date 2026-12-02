@@ -24,6 +24,16 @@ export function AttendancePreview() {
 
   return <section className="attendance-preview" aria-label="Atendimento">
     <PageHeading title="Atendimento" description="Organize conversas fictícias e simule respostas." />
+    <details className="panel attendance-filters">
+      <summary>Configurar WhatsApp</summary>
+      <p>O Atendimento está em demonstração. Prepare um número de teste para validar o envio e recebimento quando a integração estiver disponível.</p>
+      <ol>
+        <li>Abra o aplicativo do OSDrive no painel da Meta e acesse a configuração da API do WhatsApp.</li>
+        <li>Selecione o número de teste da Meta e adicione um celular que você controla como destinatário.</li>
+        <li>Envie a mensagem de teste pelo painel da Meta para confirmar que o celular recebe mensagens.</li>
+      </ol>
+      <a className="button" href="https://developers.facebook.com/apps/" target="_blank" rel="noopener noreferrer">Abrir painel da Meta</a>
+    </details>
     <div className="panel attendance-fields attendance-filters">
     <label>Pesquisar conversas <input value={query} onChange={event => setQuery(event.target.value)} /></label>
     <label>Responsável <select value={responsible} onChange={event => setResponsible(event.target.value)}>
