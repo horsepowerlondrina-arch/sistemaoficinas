@@ -37,3 +37,10 @@
 .attendance-conversation li.attendance-message { justify-self: end; max-width: min(85%, 38rem); white-space: pre-wrap; overflow-wrap: anywhere; }
 .attendance-conversation > p.attendance-message { width: fit-content; max-width: 85%; }
 .attendance-conversation aside { margin-block: 16px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; }
+
+.attendance-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.attendance-detail { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
+.attendance-preview .attendance-history .incoming { justify-self: start; }
+.attendance-history .outgoing { background: color-mix(in srgb, currentColor 7%, transparent); }
+.attendance-history small { display: block; color: var(--muted); }
+@media (max-width: 700px) { .attendance-detail { grid-template-columns: 1fr; } }
