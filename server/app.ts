@@ -1,3 +1,4 @@
+import { configuredWhatsAppWebhook } from "./whatsappWebhookConfig.js";
 import {readUserAccess,requirePermission} from './services/userAccess.js';
 import {employeePublicRoutes,workshopUserRoutes} from './workshopUserRoutes.js';
 import {userAuthorization,redactResponse} from './auth/userAuthorization.js';
@@ -246,6 +247,7 @@ function requestSecuritySettings(req: express.Request, login?: AdmittedWorkshopL
 export function createApp(db: DB, platformAdminApp?: express.RequestHandler, passwordResetMailConfig: PasswordResetMailConfig = {}, billing?: StripeBilling, billingPublic?: express.RequestHandler) {
   const app = express();
   app.disable("x-powered-by");
+  app.use(configuredWhatsAppWebhook(db, process.env));
   if (billingPublic) app.use(billingPublic);
   app.use("/api/stock-invoices", express.json({ limit: "3mb" }));
   app.use("/api/workshop-profile", express.json({ limit: "512kb" }));
