@@ -5,7 +5,7 @@ import { platformTitle } from "../shared/platformIdentity";
 import { clearOrderFilterSession } from "./lib/orderFilterSession";
 import { workshopTheme } from "../shared/workshopTheme";
 import { uiModuleForPath } from "../shared/workshopModules";
-import { visibleWorkshopNavigation, workshopNavGroups } from "./lib/workshopNavigation";
+import { canOpenAttendancePreview, visibleWorkshopNavigation, workshopNavGroups } from "./lib/workshopNavigation";
 import { PlatformBrand } from "./components/PlatformBrand";
 import { WorkshopBrand } from "./components/WorkshopBrand";
 import { advanceOnEnter } from "./lib/enterNavigation";
@@ -65,6 +65,7 @@ import { Payment } from "./pages/Payment";
 import { Checklists } from "./pages/Checklists";
 import { ChecklistEditor } from "./pages/ChecklistEditor";
 import { Agenda } from "./pages/Agenda";
+import { AttendancePreview } from "./pages/AttendancePreview";
 export function App({ homePath = "/inicio" }: { homePath?: "/" | "/inicio" } = {}) {
   const [session, setSession] = useState<Session | null>(null);
   const [data, setData] = useState<Workspace | null>(null);
@@ -446,6 +447,7 @@ export function App({ homePath = "/inicio" }: { homePath?: "/" | "/inicio" } = {
                 <Route path="/checklists" element={<Checklists />} />
                 <Route path="/checklists/novo" element={<ChecklistEditor />} />
                 <Route path="/agenda" element={<Agenda />} />
+                <Route path="/atendimento" element={canOpenAttendancePreview(session) ? <AttendancePreview /> : <Navigate to="/inicio" replace />} />
                 <Route path="/checklists/:id" element={<ChecklistEditor />} />
                 <Route
                   path="/clientes"
