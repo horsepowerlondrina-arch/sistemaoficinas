@@ -35,7 +35,8 @@ não anunciar suporte a áudios, imagens, confirmação de entrega ou histórico
 A tela demonstrativa de atendimento continua com dados fictícios: ainda necessita integração com leitura e envio reais.
 Sem configuração completa a rota retorna 503, sem bloquear o restante da aplicação.
 Nenhum token de envio é necessário para receber webhooks. O serviço de envio permanece não conectado a rotas operacionais.
-As novas tabelas devem entrar na política de exportação/retenção antes de habilitar o recurso em oficinas comerciais multiempresa.
+A migração local inclui as novas tabelas no suplemento de recuperação e na ordem de retenção.
+A ativação remota nesta entrega limita-se à Horse Power; outros ambientes exigem migração própria validada.
 
 ## Validações
 

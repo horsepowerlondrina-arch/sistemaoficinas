@@ -48,3 +48,21 @@ REVOKE ALL ON horse_power.whatsapp_channels, horse_power.whatsapp_conversations,
 GRANT SELECT ON horse_power.whatsapp_channels, horse_power.whatsapp_conversations,
   horse_power.whatsapp_inbound_texts TO hp_local_app;
 GRANT INSERT ON horse_power.whatsapp_conversations, horse_power.whatsapp_inbound_texts TO hp_local_app;
+
+-- Keep existing recovery and retention aware of these tenant-owned relations.
+DO $retention$
+DECLARE definition text;
+BEGIN
+  SELECT pg_get_functiondef('platform_admin.retention_recovery_supplement(text)'::regprocedure) INTO definition;
+  IF position('''support_messages'']' IN definition)=0 THEN
+    RAISE EXCEPTION 'Revise o suplemento de recuperação antes de instalar o WhatsApp.';
+  END IF;
+  EXECUTE replace(definition,'''support_messages'']',
+    '''support_messages'',''whatsapp_channels'',''whatsapp_conversations'',''whatsapp_inbound_texts'']');
+  SELECT pg_get_functiondef('platform_admin.retention_delete_workshop(text,date)'::regprocedure) INTO definition;
+  IF position('''horse_power.audit_events'',''horse_power.capture_sessions''' IN definition)=0 THEN
+    RAISE EXCEPTION 'Revise a retenção antes de instalar o WhatsApp.';
+  END IF;
+  EXECUTE replace(definition,'''horse_power.audit_events'',''horse_power.capture_sessions''',
+    '''horse_power.whatsapp_inbound_texts'',''horse_power.whatsapp_conversations'',''horse_power.whatsapp_channels'',''horse_power.audit_events'',''horse_power.capture_sessions''');
+END $retention$;
