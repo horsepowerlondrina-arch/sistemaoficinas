@@ -754,7 +754,21 @@ Estado: capturada · desktop · captura 2026-11-02 · commit de origem: b2ca47dd
 
 Documentos de OS e visualização compartilhada.
 
-Sem imagens reais disponíveis nesta área.
+### Dados completos do veículo no link da OS
+
+Componente real com dados fictícios: modelo FIPE, placa, anos, cor, km da OS, combustível e chassi; impressão PDF validada no mesmo teste.
+
+[![Dados completos do veículo no link da OS](./capturas/12-documentos/public-vehicle-desktop.png)](./capturas/12-documentos/public-vehicle-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-03 · commit de origem: 27d70a2431758008c6a745574b0ee95cf1513805 · [arquivo completo](./capturas/12-documentos/public-vehicle-desktop.png)
+
+### Dados completos do veículo no link da OS
+
+Componente real com dados fictícios: modelo FIPE, placa, anos, cor, km da OS, combustível e chassi; impressão PDF validada no mesmo teste.
+
+[![Dados completos do veículo no link da OS](./capturas/12-documentos/public-vehicle-mobile.png)](./capturas/12-documentos/public-vehicle-mobile.png)
+
+Estado: capturada · mobile · captura 2026-12-03 · commit de origem: 27d70a2431758008c6a745574b0ee95cf1513805 · [arquivo completo](./capturas/12-documentos/public-vehicle-mobile.png)
 
 ## 13 — Transferência de dados
 

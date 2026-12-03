@@ -19,6 +19,8 @@ export interface PublicOrderDocument {
  customer:string;
  vehicle?:string;
  plate?:string;
+ km?:number|null;
+ vehicle_details?:Record<string,unknown>|null;
  entered_on:string;
  total:number;
  discount:number;
@@ -125,5 +127,5 @@ export async function issueDocument(
 }
 export function publicDocument(payload:Record<string,any>):PublicOrderDocument{
  const o=payload.order,c=payload.customer,v=payload.vehicle;
- return {shop:payload.shop,number:o.number,kind:o.kind,status:o.status,customer:c?.name||o.guest_name||"Cliente",vehicle:v?[v.brand,v.model].filter(Boolean).join(" "):o.guest_vehicle,plate:v?.plate||o.guest_plate,entered_on:o.entered_on,total:o.total,discount:o.discount,items:o.items.map((i:Record<string,any>)=>({kind:i.kind,name:i.name,quantity:i.quantity,price:i.price})),payment_summary:o.payment_summary,revision:payload.revision,issued_at:payload.issued_at,quote_valid_until:payload.quote_valid_until};
+ return {shop:payload.shop,number:o.number,kind:o.kind,status:o.status,customer:c?.name||o.guest_name||"Cliente",vehicle:v?[v.brand,v.model].filter(Boolean).join(" "):o.guest_vehicle,plate:v?.plate||o.guest_plate,km:o.km,vehicle_details:v?Object.fromEntries(["plate","brand","model","fipe_model","color","year","model_year","fuel","chassis"].map(k=>[k,v[k]])):null,entered_on:o.entered_on,total:o.total,discount:o.discount,items:o.items.map((i:Record<string,any>)=>({kind:i.kind,name:i.name,quantity:i.quantity,price:i.price})),payment_summary:o.payment_summary,revision:payload.revision,issued_at:payload.issued_at,quote_valid_until:payload.quote_valid_until};
 }
