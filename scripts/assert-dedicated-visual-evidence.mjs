@@ -3,6 +3,8 @@ import {resolve} from "node:path";
 import assert from "node:assert/strict";
 const output=process.env.RUNNER_TEMP || "/tmp";
 const required=[
+  ["order-vehicle-document/public-vehicle-desktop.png",1280],
+  ["order-vehicle-document/public-vehicle-mobile.png",390],
   ["checklist-photo-ui/checklist-photo-mobile.png",390],
   ["checklist-photo-ui/checklist-photo-draft-preserved.png",390],
   ...["pass","pass-interest"].flatMap(mode=>["desktop","mobile"].map(view=>["financial-ui/"+mode+"-"+view+".png",view==="mobile"?390:1440])),
