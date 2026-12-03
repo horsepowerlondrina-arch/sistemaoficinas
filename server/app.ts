@@ -31,7 +31,7 @@ import { listAppointments, getAppointment, createAppointment, cancelAppointment 
 import { assertUniqueService } from "./services/serviceCatalog.js";
 import { createProductBatch } from "./services/productBatch.js";
 import { generateExpenses, payExpense, currentExpenseMonth } from "./services/expenses.js";
-import { createShare, readShare } from "./services/sharing.js";
+import { createShare, openOrderShare, readShare } from "./services/sharing.js";
 import {
   addChecklistPhoto,
   createChecklist,
@@ -1107,7 +1107,7 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
     const ctx: Context = res.locals.context;
     const record = String(req.params.id);
     res.json({
-      ...(await createShare(db, ctx, record)),
+      ...(await (req.body?.reuse_active === true ? openOrderShare : createShare)(db, ctx, record)),
       public_origin: process.env.PUBLIC_ORIGIN || "",
     });
   });
