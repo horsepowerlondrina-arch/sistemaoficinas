@@ -22,15 +22,15 @@ test("PostgreSQL: WhatsApp matches existing customer, isolates tenants, deduplic
     await accept(event("wamid.other-number","999"));
     await accept(event("wamid.other-account",phoneNumberId,"999"));
     await db.withRequestContext!({"app.tenant_id":tenant},async()=>{
-      const rows = await db.prepare("SELECT * FROM whatsapp_inbound_texts").all();
+      const rows = await db.prepare("SELECT * FROM horse_power.whatsapp_inbound_texts").all();
       assert.equal(rows.length,1); assert.equal(rows[0].tenant_id,tenant);
-      const conv = await db.prepare("SELECT * FROM whatsapp_conversations").get();
+      const conv = await db.prepare("SELECT * FROM horse_power.whatsapp_conversations").get();
       assert.equal(conv?.customer_id,customer);
     });
     await db.withRequestContext!({"app.tenant_id":other},async()=>{
-      assert.equal((await db.prepare("SELECT * FROM whatsapp_inbound_texts").all()).length,0);
-      assert.equal((await db.prepare("SELECT * FROM whatsapp_conversations").all()).length,0);
-      await assert.rejects(db.prepare("INSERT INTO whatsapp_conversations(tenant_id,phone_number_id,contact_phone) VALUES(?,?,?)").run(tenant,phoneNumberId,"5511888888888"),/row-level security/);
+      assert.equal((await db.prepare("SELECT * FROM horse_power.whatsapp_inbound_texts").all()).length,0);
+      assert.equal((await db.prepare("SELECT * FROM horse_power.whatsapp_conversations").all()).length,0);
+      await assert.rejects(db.prepare("INSERT INTO horse_power.whatsapp_conversations(tenant_id,phone_number_id,contact_phone) VALUES(?,?,?)").run(tenant,phoneNumberId,"5511888888888"),/row-level security/);
     });
     const bad = event("wamid.rollback");
     bad.entry[0].changes[0].value.messages.push({...bad.entry[0].changes[0].value.messages[0],id:"wamid.invalid",text:{body:"invalid\u0000postgres-text"}});
