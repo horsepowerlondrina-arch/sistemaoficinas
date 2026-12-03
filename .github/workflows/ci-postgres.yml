@@ -67,6 +67,13 @@ jobs:
       - name: AUD-21 commercial-host CSP, local fonts, public link and PDF
         run: node scripts/test-csp-enforcement-ui.mjs
         timeout-minutes: 3
+      - name: Store vehicle document desktop, mobile and PDF evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: order-vehicle-document
+          path: ${{ runner.temp }}/order-vehicle-document
+          retention-days: 14
       - name: Self-service registration responsive UI
         run: node scripts/test-self-service-ui.mjs
         timeout-minutes: 3
