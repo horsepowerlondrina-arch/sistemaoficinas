@@ -1,3 +1,4 @@
+import { vehicleDisplayModel } from "../../shared/vehicleIdentity";
 import { VehiclePlate } from "./VehiclePlate";
 import { DocumentTerms } from "./DocumentTerms";
 import { money, statusLabel, type Entity } from "../lib/types";
@@ -45,13 +46,18 @@ export function OrderPrint({
   const customerAddress = customer?.address || "—";
   const plate = vehicle?.plate || order.plate || order.guest_plate || "—";
   const vehicleLabel = vehicle
-    ? [vehicle.brand, vehicle.model, vehicle.color, vehicle.year]
+    ? [vehicle.brand, vehicleDisplayModel(vehicle)]
         .filter(Boolean)
         .join(" ")
     : order.guest_vehicle ||
       [order.brand, order.model].filter(Boolean).join(" ") ||
       "—";
-  const chassis = vehicle?.chassis || "—";
+  const chassis = vehicle?.chassis || "Não informado";
+  const year = [vehicle?.year, vehicle?.model_year].filter(Boolean).join(" / ") || "Não informado";
+  // The mileage belongs to this service, never to the vehicle's current odometer.
+  const hasKm = order.km !== null && order.km !== undefined && String(order.km).trim() !== "";
+  const km = Number(order.km);
+  const mileage = hasKm && Number.isFinite(km) && km >= 0 ? km.toLocaleString("pt-BR") + " km" : "Não informado";
   const status =
     statusLabel[order.display_status || order.status] ||
     order.display_status ||
@@ -82,10 +88,15 @@ export function OrderPrint({
           <span><b>Veículo:</b> {vehicleLabel}</span>
           <span className="document-plate"><b>Placa:</b> <VehiclePlate value={plate === "—" ? "" : plate} compact /></span>
         </div>
-        {!publicView && <div className="hp-print-two">
-          <span><b>KM:</b> {Number(order.km || 0).toLocaleString("pt-BR")}</span>
-          <span><b>Chassi:</b> {chassis}</span>
-        </div>}
+        <div className="hp-print-two">
+          <span><b>Ano fabricação / modelo:</b> {year}</span>
+          <span><b>Cor:</b> {vehicle?.color || "Não informado"}</span>
+        </div>
+        <div className="hp-print-two">
+          <span><b>KM:</b> {mileage}</span>
+          <span><b>Combustível:</b> {vehicle?.fuel || "Não informado"}</span>
+        </div>
+        <div><b>Chassi:</b> {chassis}</div>
       </section>
 
       <section className="hp-print-section">
