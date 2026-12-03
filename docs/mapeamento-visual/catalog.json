@@ -2943,6 +2943,38 @@
       "freshness": "revisar",
       "reason": "Evidência gerada pelo CI audit-followup-interface com dados fictícios; aguarda inclusão do PNG revisado.",
       "driver": "audit-followup-interface"
+    },
+    {
+      "id": "public-vehicle-desktop",
+      "module": "12-documentos",
+      "title": "Dados completos do veículo no link da OS",
+      "description": "Componente real com dados fictícios: modelo FIPE, placa, anos, cor, km da OS, combustível e chassi; impressão PDF validada no mesmo teste.",
+      "route": "/p/aud21-fixture-token",
+      "kind": "Documento",
+      "viewport": "desktop",
+      "status": "capturada",
+      "image": "docs/mapeamento-visual/capturas/12-documentos/public-vehicle-desktop.png",
+      "updatedAt": "2026-12-03",
+      "commit": "27d70a2431758008c6a745574b0ee95cf1513805",
+      "freshness": "atual",
+      "reason": "Captura do GitHub Actions 47113885541, artifact order-vehicle-document, revisada visualmente.",
+      "driver": "csp-enforcement-interface"
+    },
+    {
+      "id": "public-vehicle-mobile",
+      "module": "12-documentos",
+      "title": "Dados completos do veículo no link da OS",
+      "description": "Componente real com dados fictícios: modelo FIPE, placa, anos, cor, km da OS, combustível e chassi; impressão PDF validada no mesmo teste.",
+      "route": "/p/aud21-fixture-token",
+      "kind": "Documento",
+      "viewport": "mobile",
+      "status": "capturada",
+      "image": "docs/mapeamento-visual/capturas/12-documentos/public-vehicle-mobile.png",
+      "updatedAt": "2026-12-03",
+      "commit": "27d70a2431758008c6a745574b0ee95cf1513805",
+      "freshness": "atual",
+      "reason": "Captura do GitHub Actions 47113885541, artifact order-vehicle-document, revisada visualmente.",
+      "driver": "csp-enforcement-interface"
     }
   ],
   "flows": [
