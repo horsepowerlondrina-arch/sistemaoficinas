@@ -130,7 +130,7 @@ try {
     if (!status?.ok()) throw new Error(`A tela ${entry.id} respondeu HTTP ${status?.status() || "sem resposta"}.`);
     await assertCapturePage(page, entry, expect);
     if (entry.id === "os008-awaiting-approval-desktop")
-      await expect(page.locator(".order-table .badge.awaiting_approval").first()).toHaveText(/Aguardando aprovação/);
+      await expect(page.locator(".order-list-table .badge.awaiting_approval").first()).toHaveText(/Aguardando aprovação/);
     if (entry.id.startsWith("est009-os-private-")) {
       await page.getByRole("button", { name: "Adicionar produtos e serviços" }).click();
       await page.getByRole("button", { name: "Serviços", exact: true }).click();
