@@ -23,6 +23,17 @@ export async function createShare(db:DB,ctx:Context,record:string){
   };
  });
 }
+export async function openOrderShare(db:DB,ctx:Context,record:string){
+ requireAdmin(ctx);
+ return transaction(db,async()=>{
+  await scoped(db,"orders",ctx.tenantId,record);
+  const active=await db.prepare("SELECT token_value,expires_at FROM public_shares WHERE tenant_id=? AND order_id=? AND revoked=0 AND expires_at>? AND document_revision IS NOT NULL AND token_value IS NOT NULL ORDER BY expires_at DESC, token_hash DESC LIMIT 1").get(ctx.tenantId,record,Date.now());
+  if(active && /^[a-f0-9]{64}$/.test(String(active.token_value))){
+   return {path:"/p/"+active.token_value,expires_days:30,expires_at:new Date(Number(active.expires_at)).toISOString(),reused:true};
+  }
+  return createShare(db,ctx,record);
+ });
+}
 export async function readShare(db:DB,token:string):Promise<(PublicOrderDocument|HistoricalShareUnavailable)|null>{
  if(!/^[a-f0-9]{64}$/.test(token))return null;
  const link=await db.prepare("SELECT tenant_id,order_id,document_revision FROM public_shares WHERE token_hash=? AND revoked=0 AND expires_at>?").get(digest(token),Date.now());
