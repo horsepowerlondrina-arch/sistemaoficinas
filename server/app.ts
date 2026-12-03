@@ -1,3 +1,4 @@
+import { configuredWhatsAppWebhook } from "./whatsappWebhookConfig.js";
 import { mountCspReports } from "./cspReports.js";
 import {readUserAccess,requirePermission} from './services/userAccess.js';
 import {employeePublicRoutes,workshopUserRoutes} from './workshopUserRoutes.js';
@@ -251,6 +252,7 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
   const app = express();
   app.disable("x-powered-by");
   mountCspReports(app);
+  app.use(configuredWhatsAppWebhook(db, process.env));
   if (billingPublic) app.use(billingPublic);
   if (retentionPublic) app.use(retentionPublic);
   app.use("/api/stock-invoices", express.json({ limit: "3mb" }));
