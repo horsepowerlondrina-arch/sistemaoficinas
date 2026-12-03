@@ -18,7 +18,7 @@ const paths = (value: ReturnType<typeof visibleWorkshopNavigation>) => [
 
 test("Início e menu compartilham todos os destinos disponíveis ao proprietário", () => {
   assert.deepEqual(paths(visibleWorkshopNavigation(session())), [
-    "/dashboard", "/checklists", "/ordens",
+    "/dashboard", "/checklists", "/atendimento", "/ordens",
     "/cadastros", "/catalogo", "/servicos", "/profissionais", "/fornecedores",
     "/agenda", "/estoque", "/financeiro", "/configuracoes",
   ]);
