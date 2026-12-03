@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
-import { readFile } from "node:fs/promises";
+import { readFile, mkdir } from "node:fs/promises";
 import { createServer } from "node:http";
 import { resolve } from "node:path";
 import express from "express";
@@ -64,6 +64,8 @@ app.get("/api/public/:token", (req, res) => {
     customer: "Cliente fictício",
     vehicle: "Veículo fictício",
     plate: "ABC1D23",
+    km: 45200,
+    vehicle_details: { plate: "ABC1D23", brand: "Fiat", model: "Uno 1.0 Fire Flex 8V 4p", year: 2020, model_year: 2021, color: "Prata", fuel: "Flex", chassis: "9BD00000000000001" },
     entered_on: "2026-01-02",
     number: 9921,
     status: "completed",
@@ -124,6 +126,16 @@ try {
   const documentTitle = page.getByRole("heading", { name: shop, exact: true });
   await expect(documentTitle).toBeVisible();
   await expect(page.getByText(service, { exact: true })).toBeVisible();
+  await expect(page.getByText("45.200 km", { exact: false })).toBeVisible();
+  await expect(page.getByText("2020 / 2021", { exact: false })).toBeVisible();
+  await expect(page.getByText("Fiat Uno 1.0 Fire Flex 8V 4p", { exact: false })).toBeVisible();
+  const evidenceDir = resolve(process.env.RUNNER_TEMP || "/tmp", "order-vehicle-document");
+  await mkdir(evidenceDir, { recursive: true });
+  await page.screenshot({ path: resolve(evidenceDir, "public-vehicle-desktop.png"), fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByText("45.200 km", { exact: false })).toBeVisible();
+  await page.screenshot({ path: resolve(evidenceDir, "public-vehicle-mobile.png"), fullPage: true });
+  await page.setViewportSize({ width: 1280, height: 900 });
   const image = page.getByRole("img", { name: `Logotipo de ${shop}` });
   await expect(image).toBeVisible();
   await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
@@ -156,7 +168,8 @@ try {
   await expect(documentTitle).toBeVisible();
   await expect(page.getByText(service, { exact: true })).toBeVisible();
   await expect(image).toBeVisible();
-  const pdf = (await page.pdf({ format: "A4", printBackground: true })).toString("latin1");
+  await expect(page.getByText("45.200 km", { exact: false })).toBeVisible();
+  const pdf = (await page.pdf({ path: resolve(evidenceDir, "public-vehicle.pdf"), format: "A4", printBackground: true })).toString("latin1");
   assert.match(pdf, /^%PDF-/);
   assert.match(pdf, /\/Type\s*\/Page\b/, "The PDF must contain a rendered page");
   assert.ok(pdf.length > 5_000, "Generated PDF is unexpectedly small");
