@@ -5,16 +5,9 @@ import { requireAdmin } from "./payments.js";
 import { scoped, audit } from "./workshop.js";
 import { issueDocument,readDocument,publicDocument, type HistoricalShareUnavailable, type PublicOrderDocument } from "./documents.js";
 import { workshopIdentity } from "../../shared/workshopIdentity.js";
-export async function createShare(db:DB,ctx:Context,record:string,reuseActive=false){
+export async function createShare(db:DB,ctx:Context,record:string){
  requireAdmin(ctx);
  return transaction(db,async()=>{
-  if(reuseActive){
-   await scoped(db,"orders",ctx.tenantId,record);
-   const active=await db.prepare("SELECT token_value,expires_at FROM public_shares WHERE tenant_id=? AND order_id=? AND revoked=0 AND expires_at>? AND document_revision IS NOT NULL AND token_value IS NOT NULL ORDER BY expires_at DESC, token_hash DESC LIMIT 1").get(ctx.tenantId,record,Date.now());
-   if(active && /^[a-f0-9]{64}$/.test(String(active.token_value))){
-    return {path:"/p/"+active.token_value,expires_days:30,expires_at:new Date(Number(active.expires_at)).toISOString(),reused:true};
-   }
-  }
   const document=await issueDocument(db,ctx,"order",record,true);
   const token=randomBytes(32).toString("hex");
   const expiresAt=Date.now()+30*24*60*60*1000;
@@ -28,6 +21,17 @@ export async function createShare(db:DB,ctx:Context,record:string,reuseActive=fa
    document:publicDocument(document),
    shop_name:document.shop.name,
   };
+ });
+}
+export async function openOrderShare(db:DB,ctx:Context,record:string){
+ requireAdmin(ctx);
+ return transaction(db,async()=>{
+  await scoped(db,"orders",ctx.tenantId,record);
+  const active=await db.prepare("SELECT token_value,expires_at FROM public_shares WHERE tenant_id=? AND order_id=? AND revoked=0 AND expires_at>? AND document_revision IS NOT NULL AND token_value IS NOT NULL ORDER BY expires_at DESC, token_hash DESC LIMIT 1").get(ctx.tenantId,record,Date.now());
+  if(active && /^[a-f0-9]{64}$/.test(String(active.token_value))){
+   return {path:"/p/"+active.token_value,expires_days:30,expires_at:new Date(Number(active.expires_at)).toISOString(),reused:true};
+  }
+  return createShare(db,ctx,record);
  });
 }
 export async function readShare(db:DB,token:string):Promise<(PublicOrderDocument|HistoricalShareUnavailable)|null>{
