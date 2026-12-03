@@ -1107,7 +1107,7 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
     const ctx: Context = res.locals.context;
     const record = String(req.params.id);
     res.json({
-      ...(await createShare(db, ctx, record)),
+      ...(await createShare(db, ctx, record, req.body?.reuse_active === true)),
       public_origin: process.env.PUBLIC_ORIGIN || "",
     });
   });

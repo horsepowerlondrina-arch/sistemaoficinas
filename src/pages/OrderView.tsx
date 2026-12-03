@@ -160,6 +160,7 @@ export function OrderView() {
           )}
           {admin && (
             <ShareOrder
+              showCustomerLink
               order={order}
               shopName={session.tenant.name}
               customerPhone={customer?.phone}

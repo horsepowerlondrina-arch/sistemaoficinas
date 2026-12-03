@@ -74,6 +74,11 @@ test("Public shares allow only selected data, expire, revoke and isolate tenants
   await assert.rejects(
     async () => await createShare(db, { ...ctx, tenantId: "b" }, "o"),
   );
+  const consulted = await createShare(db, ctx, "o", true);
+  assert.equal(consulted.path, s.path);
+  assert.equal(consulted.expires_at, s.expires_at);
+  assert.equal(consulted.reused, true);
+  await assert.rejects(() => createShare(db, { ...ctx, tenantId: "b" }, "o", true));
   const s2 = await createShare(db, ctx, "o");
   assert.notEqual(s2.path, s.path);
   assert.equal(s2.reused, false);
@@ -85,7 +90,7 @@ test("Public shares allow only selected data, expire, revoke and isolate tenants
   await transitionOrder(db, ctx, "o", "cancelled");
   assert.equal(await readShare(db, token), null);
   assert.equal(await readShare(db, token2), null);
-  const s3 = await createShare(db, ctx, "o");
+  const s3 = await createShare(db, ctx, "o", true);
   assert.notEqual(s3.path, s.path);
   assert.notEqual(s3.path, s2.path);
   assert.equal(s3.reused, false);
@@ -94,6 +99,9 @@ test("Public shares allow only selected data, expire, revoke and isolate tenants
     digest(t2),
   );
   assert.equal(await readShare(db, t2), null);
+  const renewed = await createShare(db, ctx, "o", true);
+  assert.notEqual(renewed.path, s3.path);
+  assert.equal(renewed.reused, false);
   assert.equal(await readShare(db, "o"), null);
   db.close();
 });
