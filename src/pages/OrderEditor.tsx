@@ -63,10 +63,9 @@ export function OrderEditor() {
       }
       order={order}
       quote={
-        order?.status === "quote" ||
+        ["quote", "awaiting_approval"].includes(order?.status || "") ||
         location.pathname.startsWith("/orcamentos") ||
-        (!order &&
-          new URLSearchParams(location.search).get("status") !== "open")
+        !order
       }
     />
   );
@@ -82,9 +81,9 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
     guest_vehicle: order?.guest_vehicle || "",
     customer_id: order?.customer_id || "",
     vehicle_id: order?.vehicle_id || "",
-    status: order?.status || (quote ? "quote" : "open"),
+    status: order?.status || "quote",
     entered_on: order?.entered_on || today(),
-    due_on: order?.status === "quote" ? "" : order?.due_on || (quote ? "" : today()),
+    due_on: ["quote", "awaiting_approval"].includes(order?.status || "") ? "" : order?.due_on || (quote ? "" : today()),
     km: order?.km || 0,
     problem: order?.problem || "",
     notes: order?.notes || "",
@@ -220,7 +219,7 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
     if (!form.customer_id && !name && customerPhone.trim())
       throw new Error("Informe também o nome do cliente.");
     let newVehicle;
-    if (form.status !== "quote" || (!form.vehicle_id && !!lookupPlate)) {
+    if (!["quote", "awaiting_approval"].includes(form.status) || (!form.vehicle_id && !!lookupPlate)) {
       if (!form.customer_id && !newCustomer)
         throw new Error(
           "Informe ou selecione o cliente para cadastrar o veículo junto com o atendimento.",
@@ -264,7 +263,7 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
       guest_name: form.customer_id || newCustomer ? "" : form.guest_name,
       new_customer: newCustomer,
       new_vehicle: newVehicle,
-      status: form.status === "quote" ? "quote" : "open",
+      status: form.status,
     };
   };
   const save = async () => {
@@ -317,7 +316,7 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
   };
   const transition = async () => {
     if (
-      !["quote", "cancelled"].includes(confirm) &&
+      !["quote", "awaiting_approval", "cancelled"].includes(confirm) &&
       (!form.customer_id || !form.vehicle_id)
     ) {
       setError(
@@ -327,7 +326,7 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
       setConfirm("");
       return;
     }
-    if (order?.status === "quote" && !["quote", "cancelled"].includes(confirm) &&
+    if (["quote", "awaiting_approval"].includes(order?.status || "") && !["quote", "awaiting_approval", "cancelled"].includes(confirm) &&
         (!approvalDueOn || approvalDueOn < form.entered_on)) {
       setError("Informe uma previsão de entrega a partir da data de entrada.");
       return;
@@ -338,13 +337,13 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
       if (!locked && confirm !== "cancelled")
         await send(
           `/orders/${order!.id}`,
-          { ...form, status: form.status === "quote" ? "quote" : "open" },
+          { ...form, status: form.status },
           "PUT",
         );
       const result = await send(`/orders/${order!.id}/status`, {
         status: confirm,
         ...(basicPaidReopen ? { reversal_reason: reversalReason.trim() } : {}),
-        ...(order!.status === "quote" && !["quote", "cancelled"].includes(confirm)
+        ...(["quote", "awaiting_approval"].includes(order!.status) && !["quote", "awaiting_approval", "cancelled"].includes(confirm)
           ? { due_on: approvalDueOn }
           : {}),
       });
@@ -372,12 +371,14 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
   };
   const next: Record<string, [string, string]> = {
     quote: ["open", "Aprovar OS"],
+    awaiting_approval: ["open", "Aprovar OS"],
     open: ["working", "Iniciar execução"],
     working: ["ready", "Marcar como pronta"],
     ready: ["completed", "Finalizar OS"],
   };
   const statusOptions = [
     ["quote", "Orçamento", "Voltar a OS para o status Orçamento."],
+    ["awaiting_approval", "Aguardando aprovação", "Veículo na oficina, aguardando autorização do cliente."],
     ["open", "OS aberta", "Deixar a OS aberta, antes do início da execução."],
     ["working", "Em execução", "Retomar ou colocar a OS em execução."],
     ["ready", "Pronta para entrega", "Marcar a OS como pronta para entrega."],
@@ -460,7 +461,6 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
                     <Field label="Status inicial da OS" full>
                       <select value={form.status} onChange={(e) => set("status", e.target.value)}>
                         <option value="quote">Orçamento</option>
-                        <option value="open">Aberta (já aprovada)</option>
                       </select>
                     </Field>
                   )}
@@ -608,9 +608,9 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
                       vehicle={vehicle || lookedUp}
                       onChange={setLookedUp}
                       disabled={!!form.vehicle_id || !!locked}
-                      required={form.status !== "quote" || !!lookupPlate}
+                      required={!['quote', 'awaiting_approval'].includes(form.status) || !!lookupPlate}
                       modelPicker={!form.vehicle_id && !locked ? (
-                        <VehicleModelSelection vehicle={lookedUp} required={form.status !== "quote" || !!lookupPlate} candidates={plateCandidates} onChange={(next) => {
+                        <VehicleModelSelection vehicle={lookedUp} required={!['quote', 'awaiting_approval'].includes(form.status) || !!lookupPlate} candidates={plateCandidates} onChange={(next) => {
                           setLookedUp(next);
                           handleServiceModelChange(String(next.service_model_id || ""));
                           setForm((current) => ({
@@ -630,7 +630,7 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
                     <Field label="Data de entrada">
                       <input type="date" value={form.entered_on} onChange={(e) => set("entered_on", e.target.value)} />
                     </Field>
-                    {form.status !== "quote" && <Field label="Previsão de entrega">
+                    {!['quote', 'awaiting_approval'].includes(form.status) && <Field label="Previsão de entrega">
                       <input type="date" value={form.due_on} min={form.entered_on} onChange={(e) => set("due_on", e.target.value)} />
                     </Field>}
                     <Field label="Relato do cliente / problema" full>
@@ -977,7 +977,7 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
             <strong>{money(total)}</strong>
           </div>
           <p className="summary-note">
-            {form.status === "quote"
+            {["quote", "awaiting_approval"].includes(form.status)
               ? "No status Orçamento, a OS não movimenta estoque nem gera cobrança."
               : financeEnabled
                 ? "Ao finalizar, as peças são baixadas do estoque e o valor é lançado em contas a receber."
@@ -1155,7 +1155,9 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
         >
           <div className="modal-body status-choice-list">
             {statusOptions
-              .filter(([value]) => value !== order.status)
+              .filter(([value]) => value !== order.status &&
+                (value !== "awaiting_approval" || order.status === "quote") &&
+                (order.status !== "awaiting_approval" || ["quote", "open", "cancelled"].includes(value)))
               .map(([value, label, description]) => (
                 <button
                   type="button"
@@ -1194,7 +1196,7 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
           }
           onClose={() => !busy && setConfirm("")}
         >
-          {order?.status === "quote" && !["quote", "cancelled"].includes(confirm) && (
+          {["quote", "awaiting_approval"].includes(order?.status || "") && !["quote", "awaiting_approval", "cancelled"].includes(confirm) && (
             <div className="modal-body">
               <Field label="Previsão de entrega">
                 <input type="date" min={form.entered_on} value={approvalDueOn} onChange={(event) => setApprovalDueOn(event.target.value)} />
@@ -1220,7 +1222,7 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
             <button
               className="button primary"
               onClick={transition}
-              disabled={busy || (basicPaidReopen && reversalReason.trim().length < 10) || (order?.status === "quote" && !["quote", "cancelled"].includes(confirm) && (!approvalDueOn || approvalDueOn < form.entered_on))}
+              disabled={busy || (basicPaidReopen && reversalReason.trim().length < 10) || (["quote", "awaiting_approval"].includes(order?.status || "") && !["quote", "awaiting_approval", "cancelled"].includes(confirm) && (!approvalDueOn || approvalDueOn < form.entered_on))}
             >
               {busy ? "Processando..." : basicPaidReopen ? "Estornar e reabrir" : "Confirmar"}
             </button>

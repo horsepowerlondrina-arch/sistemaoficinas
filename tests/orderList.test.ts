@@ -85,6 +85,12 @@ test("orders search stays visible and all filter controls are in one closed-by-d
   assert.match(html.slice(panelIndex), /Filtrar período por/);
   assert.match(html.slice(panelIndex), /type="date"/);
   assert.doesNotMatch(html.slice(panelIndex, html.indexOf("</details>", panelIndex)), /<details[^>]*open/);
+  assert.match(html, /Aguardando aprovação/);
+});
+test("aguardando aprovação aparece nos filtros e mantém o tratamento de prazo do orçamento", () => {
+  const html = renderOrders();
+  assert.match(html, /Aguardando aprovação/);
+  assert.equal(isOrderOverdue(order({status: "awaiting_approval", display_status: "awaiting_approval", due_on: "2020-01-01"}), "2026-12-03"), false);
 });
 
 test("orders table has requested columns, sorting controls, row navigation and mobile cards", () => {

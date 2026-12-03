@@ -38,7 +38,7 @@ export function Orders() {
             "open",
             "working",
             "ready",
-            ...(canListQuotes ? ["quote"] : []),
+            ...(canListQuotes ? ["quote", "awaiting_approval"] : []),
             ...(session.role === "owner" ? ["awaiting_payment"] : []),
           ]
         : status.split(",");
@@ -62,7 +62,7 @@ export function Orders() {
   const [showReport, setShowReport] = useState(false);
   const [exporting, setExporting] = useState(false);
   const rows = selectReportOrders(data.orders, filters, data, search, canListQuotes);
-  const financialRows = rows.filter((o) => o.status !== "quote");
+  const financialRows = rows.filter((o) => !["quote", "awaiting_approval"].includes(o.status));
   const appliedFiltersCount =
     Number(filters.statuses.length > 0) +
     Number(!!filters.from || !!filters.to) +
@@ -186,7 +186,7 @@ export function Orders() {
                 Todas
               </label>
               {[
-                ...(canListQuotes ? ["quote"] : []),
+                ...(canListQuotes ? ["quote", "awaiting_approval"] : []),
                 "open",
                 "working",
                 "ready",

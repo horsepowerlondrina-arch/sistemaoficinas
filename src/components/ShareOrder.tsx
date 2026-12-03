@@ -17,7 +17,7 @@ export function ShareOrder({ order, shopName, customerPhone, onOpenWhatsApp }: {
       (customerPhone || customer?.phone || "").split("/")[0].trim(),
     ),
     [template, setTemplate] = useState(
-      order.status === "quote"
+      ["quote", "awaiting_approval"].includes(order.status)
         ? "quote"
         : order.status === "completed"
           ? "completed"

@@ -171,7 +171,7 @@ export async function listOrders(db: DB, tenant: string): Promise<Row[]> {
     group.push(item);
     byOrder.set(item.order_id, group);
   }
-  return rows.map((o) => ({ ...o, due_on: o.status === "quote" ? "" : o.due_on, kind: "order", items: byOrder.get(o.id) || [] }));
+  return rows.map((o) => ({ ...o, due_on: ["quote", "awaiting_approval"].includes(o.status) ? "" : o.due_on, kind: "order", items: byOrder.get(o.id) || [] }));
 }
 async function resolveOrderIdentity(db: DB, ctx: Context, input: Row) {
   let customerId = input.customer_id || null;
@@ -312,13 +312,13 @@ export async function saveOrder(
     if(ctx.access&&old&&(input.customer_id!==old.customer_id||input.vehicle_id!==old.vehicle_id))requirePermission(ctx,"customers.view");
     const status = old?.status || input.status || "quote";
     // Legacy database discriminator is derived from status, never used for business rules.
-    const kind = status === "quote" ? "quote" : "order";
+    const kind = ["quote", "awaiting_approval"].includes(status) ? "quote" : "order";
     const { customerId, vehicleId } = await resolveOrderIdentity(
       db,
       ctx,
       input,
     );
-    if (status !== "quote" && (!customerId || !vehicleId))
+    if (!["quote", "awaiting_approval"].includes(status) && (!customerId || !vehicleId))
       throw new Error("Selecione o cliente e o veículo para a OS.");
     const customer = customerId
       ? await scoped(db, "customers", ctx.tenantId, customerId)
@@ -330,10 +330,10 @@ export async function saveOrder(
       throw new Error("Escolha cliente e veículo ativos.");
     if (vehicle && vehicle.customer_id !== customerId && !(old && old.customer_id === customerId && old.vehicle_id === vehicleId && await hasOwnerTransfer(db,ctx.tenantId,vehicle.id,String(customerId))))
       throw new Error("O veículo não pertence ao cliente selecionado.");
-    const dueOn = status === "quote" ? old?.due_on || "" : input.due_on;
-    if (status !== "quote" && !dueOn)
+    const dueOn = ["quote", "awaiting_approval"].includes(status) ? old?.due_on || "" : input.due_on;
+    if (!["quote", "awaiting_approval"].includes(status) && !dueOn)
       throw new Error("Informe a previsão de entrega para a OS.");
-    if (status !== "quote" && dueOn < input.entered_on)
+    if (!["quote", "awaiting_approval"].includes(status) && dueOn < input.entered_on)
       throw new Error("A previsão não pode ser anterior à entrada.");
     const previous = old
       ? await db
@@ -626,7 +626,9 @@ export async function transitionOrder(
     const order = await scoped(db, "orders", ctx.tenantId, record);
     if (order.status === status)
       throw new Error("O atendimento já está nesta situação.");
-    if(ctx.access){await assertOrderVisible(db,ctx,record);requirePermission(ctx,status==="cancelled"?"orders.admin":status==="completed"?"orders.finalize":(order.status==="completed"||status==="quote")?"orders.reopen":"orders.status");if(order.status==="quote"&&!["quote","cancelled"].includes(status))requirePermission(ctx,"orders.edit");}
+    if (status === "awaiting_approval" || order.status === "awaiting_approval")
+      assertTransition(order.status, status);
+    if(ctx.access){await assertOrderVisible(db,ctx,record);requirePermission(ctx,status==="cancelled"?"orders.admin":status==="completed"?"orders.finalize":(order.status==="completed"||(status==="quote"&&order.status!=="awaiting_approval"))?"orders.reopen":"orders.status");if(["quote","awaiting_approval"].includes(order.status)&&!["quote","awaiting_approval","cancelled"].includes(status))requirePermission(ctx,"orders.edit");}
     else if (ctx.role !== "owner") {
       if (
         !["working", "ready"].includes(status) ||
@@ -639,7 +641,7 @@ export async function transitionOrder(
       assertTransition(order.status, status);
     }
 
-    if (!["quote", "cancelled"].includes(status)) {
+    if (!["quote", "awaiting_approval", "cancelled"].includes(status)) {
       if (!order.customer_id || !order.vehicle_id)
         throw new Error(
           "Vincule cliente e veículo antes de aprovar a OS.",
@@ -661,7 +663,7 @@ export async function transitionOrder(
         );
     }
 
-    if (order.status === "quote" && !["quote", "cancelled"].includes(status)) {
+    if (["quote", "awaiting_approval"].includes(order.status) && !["quote", "awaiting_approval", "cancelled"].includes(status)) {
       if (!dueOn) throw new Error("Informe a previsão de entrega ao aprovar a OS.");
       if (dueOn < order.entered_on)
         throw new Error("A previsão não pode ser anterior à entrada.");
@@ -735,7 +737,7 @@ export async function transitionOrder(
     }
 
     // Keep the old nullable-customer database constraint compatible; status is authoritative.
-    const kind = status === "quote" || (status === "cancelled" && (!order.customer_id || !order.vehicle_id)) ? "quote" : "order";
+    const kind = ["quote", "awaiting_approval"].includes(status) || (status === "cancelled" && (!order.customer_id || !order.vehicle_id)) ? "quote" : "order";
     await db
       .prepare(
         "UPDATE orders SET status=?,kind=?,completed_on=? WHERE tenant_id=? AND id=?",
