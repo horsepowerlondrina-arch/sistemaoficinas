@@ -53,6 +53,10 @@ GRANT INSERT ON horse_power.whatsapp_conversations, horse_power.whatsapp_inbound
 DO $retention$
 DECLARE definition text;
 BEGIN
+  IF to_regprocedure('platform_admin.retention_recovery_supplement(text)') IS NULL
+     AND to_regprocedure('platform_admin.retention_delete_workshop(text,date)') IS NULL THEN
+    RETURN;
+  END IF;
   SELECT pg_get_functiondef('platform_admin.retention_recovery_supplement(text)'::regprocedure) INTO definition;
   IF position('''support_messages'']' IN definition)=0 THEN
     RAISE EXCEPTION 'Revise o suplemento de recuperação antes de instalar o WhatsApp.';
