@@ -1,14 +1,16 @@
 import { useState } from "react";
-import { MessageCircle } from "lucide-react";
+import { ExternalLink, MessageCircle } from "lucide-react";
 import { useApp } from "../lib/context";
 import { send } from "../lib/api";
 import { money, type Order } from "../lib/types";
 import { Modal, Field } from "./ui";
-export function ShareOrder({ order, shopName, customerPhone, onOpenWhatsApp }: { order: Pick<Order,"id"|"number"|"status"|"total"|"plate"|"customer_name"|"customer_id">; shopName?:string; customerPhone?:string; onOpenWhatsApp?: () => void }) {
+export function ShareOrder({ order, shopName, customerPhone, onOpenWhatsApp, showCustomerLink = false }: { order: Pick<Order,"id"|"number"|"status"|"total"|"plate"|"customer_name"|"customer_id">; shopName?:string; customerPhone?:string; onOpenWhatsApp?: () => void; showCustomerLink?: boolean }) {
   const { data, session } = useApp();
   const customer = data.customers.find((c) => c.id === order.customer_id);
   const [open, setOpen] = useState(false),
     [busy, setBusy] = useState(false),
+    [openingLink, setOpeningLink] = useState(false),
+    [linkError, setLinkError] = useState(""),
     [error, setError] = useState(""),
     [url, setUrl] = useState(""),
     [expiresAt, setExpiresAt] = useState(""),
@@ -28,16 +30,38 @@ export function ShareOrder({ order, shopName, customerPhone, onOpenWhatsApp }: {
     [message, setMessage] = useState("");
   const text = (link: string, type: string) =>
     `Olá${order.customer_name && order.customer_name !== "Cliente não informado" ? ", " + order.customer_name.split(" ")[0] : ""}! Aqui é da ${shopName || session.tenant.name}.\n\n${type === "quote" ? `Sua OS #${order.number} está em orçamento. Total: ${money(order.total)}.` : type === "completed" ? `Sua OS #${order.number}${order.plate ? `, referente ao veículo ${order.plate},` : ""} foi finalizada. Agradecemos pela confiança!` : type === "ready" ? `O serviço do seu veículo ${order.plate} foi concluído. Entre em contato para combinar a retirada.` : `Confira a atualização do atendimento #${order.number} do seu veículo ${order.plate}.`}\n\n${type === "completed" ? "Confira os detalhes da OS e os pagamentos registrados" : "Veja os serviços, peças e valores"}: ${link}\n\nQualquer dúvida, estamos à disposição!`;
+  async function getLink(reuseActive = false) {
+    const share = await send(`/orders/${order.id}/share`, reuseActive ? { reuse_active: true } : {});
+    const base = share.public_origin || window.location.origin;
+    const url = new URL(share.path, base);
+    url.searchParams.set("preview", "2");
+    return { share, base, link: url.toString() };
+  }
+  async function openCustomerLink() {
+    setLinkError("");
+    const tab = window.open("about:blank", "_blank");
+    if (!tab) {
+      setLinkError("Permita a abertura de novas abas para consultar o link do cliente.");
+      return;
+    }
+    tab.opener = null;
+    setOpeningLink(true);
+    try {
+      const { link } = await getLink(true);
+      tab.location.replace(link);
+    } catch (e) {
+      tab.close();
+      setLinkError((e as Error).message);
+    } finally {
+      setOpeningLink(false);
+    }
+  }
   async function prepare() {
     setOpen(true);
     setBusy(true);
     setError("");
     try {
-      const s = await send(`/orders/${order.id}/share`, {});
-      const base = s.public_origin || window.location.origin;
-      const shareUrl = new URL(s.path, base);
-      shareUrl.searchParams.set("preview", "2");
-      const link = shareUrl.toString();
+      const { share: s, base, link } = await getLink();
       setUrl(link);
       setExpiresAt(s.expires_at || "");
       setPublicReady(
@@ -56,10 +80,17 @@ export function ShareOrder({ order, shopName, customerPhone, onOpenWhatsApp }: {
   const valid = /^55\d{10,11}$/.test(digits);
   return (
     <>
-      <button className="button" onClick={() => void prepare()} disabled={busy}>
+      <button className="button" onClick={() => void prepare()} disabled={busy || openingLink}>
         <MessageCircle size={17} />
         WhatsApp
       </button>
+      {showCustomerLink && (
+        <button className="button" onClick={() => void openCustomerLink()} disabled={busy || openingLink}>
+          <ExternalLink size={17} />
+          {openingLink ? "Abrindo link…" : "Ver link do cliente"}
+        </button>
+      )}
+      {showCustomerLink && linkError && <div role="alert">{linkError}</div>}
       {open && (
         <Modal
           title="Compartilhar com o cliente"
