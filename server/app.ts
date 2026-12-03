@@ -173,7 +173,7 @@ const orderSchema = z.object({
   vehicle_id: z.string().nullable().optional(),
   new_customer: z.object({ name, phone: z.string().trim().max(60) }).optional(),
   new_vehicle: schemas.vehicles.omit({ customer_id: true }).optional(),
-  status: z.enum(["quote", "open"]).default("open"),
+  status: z.enum(["quote", "awaiting_approval", "open"]).default("quote"),
   guest_name: text,
   guest_plate: text,
   guest_vehicle: text,
@@ -1236,7 +1236,7 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
     const assignedOnly = ctx.access?.orderScope === "assigned";
     const mechanic = ctx.access?.profile === "mechanic";
     const assignment = assignedOnly || mechanic
-      ? `AND (${assignedOnly ? "" : "o.status <> 'quote' OR "}EXISTS (
+      ? `AND (${assignedOnly ? "" : "o.status NOT IN ('quote','awaiting_approval') OR "}EXISTS (
           SELECT 1 FROM order_assignments a
           JOIN staff_accounts s ON s.tenant_id=a.tenant_id AND s.professional_id=a.professional_id
           WHERE a.tenant_id=o.tenant_id AND a.order_id=o.id AND a.removed_at IS NULL AND s.user_id=?
@@ -1757,7 +1757,7 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
   });
   app.post("/api/orders", async (req, res) =>
     res.status(201).json({
-      id: await saveOrder(db, res.locals.context, orderSchema.parse(req.body)),
+      id: await saveOrder(db, res.locals.context, orderSchema.extend({status:z.enum(["quote","open"]).default("quote")}).parse(req.body)),
     }),
   );
   app.put("/api/orders/:id", async (req, res) =>

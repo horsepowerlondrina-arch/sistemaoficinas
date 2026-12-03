@@ -67,6 +67,7 @@ export const dateLabel = (date: string) =>
     : "—";
 export const statusLabel: Record<string, string> = {
   quote: "Orçamento",
+  awaiting_approval: "Aguardando aprovação",
   awaiting_payment: "A receber",
   open: "Aberta",
   working: "Em execução",

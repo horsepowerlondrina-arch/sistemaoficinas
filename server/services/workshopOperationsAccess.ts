@@ -166,7 +166,7 @@ async function discountState(db: DB, ctx: Context, id: string) {
   await assertOrderVisible(db, ctx, id);
   const order = (await listOrders(db, ctx.tenantId)).find((o) => o.id === id)!;
   if (
-    !["quote", "open", "working", "ready", "completed"].includes(order.status)
+    !["quote", "awaiting_approval", "open", "working", "ready", "completed"].includes(order.status)
   )
     throw new Error("Esta situação da OS não permite solicitar desconto.");
   const subtotal = order.items.reduce(

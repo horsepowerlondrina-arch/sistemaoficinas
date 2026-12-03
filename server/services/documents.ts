@@ -106,7 +106,7 @@ export async function issueDocument(
    const payments=receipt?await db.prepare("SELECT receivable_id,method,gross,status,paid_at FROM payment_installments WHERE tenant_id=? AND receivable_id=? ORDER BY sequence").all(ctx.tenantId,receipt.id):[];
    order.payment_summary=customerPayments(entity.status,receipt,payments);
    payload.order=order;
-   if(entity.status==="quote"&&shop.quote_validity_days>0){
+   if(["quote","awaiting_approval"].includes(entity.status)&&shop.quote_validity_days>0){
     const date=new Date(issuedAt);const day=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).format(date);
     const until=new Date(day+"T12:00:00Z");until.setUTCDate(until.getUTCDate()+shop.quote_validity_days);payload.quote_valid_until=until.toISOString().slice(0,10);
    }

@@ -37,7 +37,7 @@ export function Orders() {
             "open",
             "working",
             "ready",
-            ...(session.role === "owner" ? ["quote", "awaiting_payment"] : []),
+            ...(session.role === "owner" ? ["quote", "awaiting_approval", "awaiting_payment"] : []),
           ]
         : status.split(",");
   const requestedBasis = appliedParams.get("basis");
@@ -60,7 +60,7 @@ export function Orders() {
   const [showReport, setShowReport] = useState(false);
   const [exporting, setExporting] = useState(false);
   const rows = selectReportOrders(data.orders, filters, data, search, session.role === "owner");
-  const financialRows = rows.filter((o) => o.status !== "quote");
+  const financialRows = rows.filter((o) => !["quote", "awaiting_approval"].includes(o.status));
   const appliedFiltersCount =
     Number(filters.statuses.length > 0) +
     Number(!!filters.from || !!filters.to) +
@@ -184,7 +184,7 @@ export function Orders() {
                 Todas
               </label>
               {[
-                ...(session.role === "owner" ? ["quote"] : []),
+                ...(session.role === "owner" ? ["quote", "awaiting_approval"] : []),
                 "open",
                 "working",
                 "ready",
