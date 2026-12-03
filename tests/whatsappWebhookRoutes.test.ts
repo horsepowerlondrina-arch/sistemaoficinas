@@ -4,7 +4,7 @@ import test from "node:test";
 import express from "express";
 import { whatsappWebhookRoutes } from "../server/whatsappWebhookRoutes.js";
 import { createApp } from "../server/app.js";
-import type { DB } from "../server/db/transactions.js";
+import type { DB } from "../server/db/database.js";
 
 async function serve(app: ReturnType<typeof express>, run: (url: string) => Promise<void>) {
   const server = app.listen(0, "127.0.0.1");

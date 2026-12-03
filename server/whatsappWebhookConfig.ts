@@ -1,5 +1,5 @@
 import express from "express";
-import type { DB } from "./db/transactions.js";
+import type { DB } from "./db/database.js";
 import { acceptWhatsAppInbound } from "./services/whatsappInbound.js";
 import { whatsappWebhookRoutes } from "./whatsappWebhookRoutes.js";
 

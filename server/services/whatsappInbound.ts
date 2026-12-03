@@ -1,4 +1,4 @@
-import { transaction, type DB } from "../db/transactions.js";
+import { transaction, type DB } from "../db/database.js";
 import { matchWhatsAppCustomer } from "./whatsappCustomerMatch.js";
 import { readWhatsAppInboundTexts } from "./whatsappWebhook.js";
 
