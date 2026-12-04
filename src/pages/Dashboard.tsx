@@ -52,12 +52,12 @@ export function Dashboard() {
   const recent = data.orders
     .filter((o) =>
       tab === "active"
-        ? o.status !== "quote" &&
+        ? !["quote", "awaiting_approval"].includes(o.status) &&
           ["open", "working", "ready", "awaiting_payment"].includes(
             displayStatus(o),
           )
         : tab === "quotes"
-          ? o.status === "quote"
+          ? ["quote", "awaiting_approval"].includes(o.status)
           : displayStatus(o) === "completed",
     )
     .slice(0, 5);
@@ -288,7 +288,7 @@ export function Dashboard() {
           <div className="tabs compact">
             {[
               ["active", "Em andamento e a receber"],
-              ["quotes", "Em orçamento"],
+              ["quotes", "Orçamentos e aguardando aprovação"],
               ["completed", "Finalizadas"],
             ].map(([key, label]) => (
               <button
@@ -302,7 +302,7 @@ export function Dashboard() {
                     {
                       data.orders.filter(
                         (o) =>
-                          o.status !== "quote" &&
+                          !["quote", "awaiting_approval"].includes(o.status) &&
                           [
                             "open",
                             "working",

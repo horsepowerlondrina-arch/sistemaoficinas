@@ -125,6 +125,34 @@ test("orçamento não baixa estoque; aprovação e conclusão geram efeitos úni
     db.close();
   }
 });
+test("aguardando aprovação preserva orçamento, permite retorno e aprova pelo fluxo existente", async () => {
+  const db = fixture();
+  try {
+    const record = await saveOrder(db, ctx, input({
+      status: "quote", customer_id: null, vehicle_id: null,
+      due_on: "", discount: 500,
+    }));
+    await transitionOrder(db, ctx, record, "awaiting_approval");
+    let saved = db.prepare("SELECT status,kind,due_on,total FROM orders WHERE id=?").get(record)!;
+    assert.deepEqual([saved.status, saved.kind, saved.due_on, saved.total], ["awaiting_approval", "quote", "", 19500]);
+    assert.equal(db.prepare("SELECT COUNT(*) n FROM receivables").get()!.n, 0);
+    assert.equal(db.prepare("SELECT COUNT(*) n FROM stock_movements").get()!.n, 0);
+    assert.equal(db.prepare("SELECT stock FROM catalog WHERE id='a-product'").get()!.stock, 5);
+    await saveOrder(db, ctx, input({ customer_id: null, vehicle_id: null, due_on: "", discount: 1000 }), record);
+    assert.equal(db.prepare("SELECT total FROM orders WHERE id=?").get(record)!.total, 19000);
+    await transitionOrder(db, ctx, record, "quote");
+    await transitionOrder(db, ctx, record, "awaiting_approval");
+    await assert.rejects(() => transitionOrder(db, ctx, record, "open"), /cliente e veículo|previsão/i);
+    await assert.rejects(() => transitionOrder(db, { ...ctx, tenantId: "b" }, record, "quote"), /não encontrado/i);
+    await saveOrder(db, ctx, input({ discount: 1000, due_on: "" }), record);
+    await assert.rejects(() => transitionOrder(db, ctx, record, "open"), /previsão/i);
+    await transitionOrder(db, ctx, record, "open", "2026-09-20");
+    saved = db.prepare("SELECT status,kind,due_on,total FROM orders WHERE id=?").get(record)!;
+    assert.deepEqual([saved.status, saved.kind, saved.due_on, saved.total], ["open", "order", "2026-09-20", 19000]);
+    assert.equal(db.prepare("SELECT COUNT(*) n FROM audit_events WHERE entity_id=? AND action='order.awaiting_approval'").get(record)!.n, 2);
+    assert.equal(db.prepare("SELECT COUNT(*) n FROM receivables").get()!.n, 0);
+  } finally { db.close(); }
+});
 test("estoque insuficiente gera aviso mas não bloqueia a finalização da OS", async () => {
   const db = fixture();
   try {
@@ -470,6 +498,14 @@ test("API autentica, protege oficinas, valida entrada e revoga sessão", async (
       workspace.customers.map((c: any) => c.id),
       ["a-customer"],
     );
+    const quoteResponse = await request("/orders", "POST", input({status:"quote", due_on:""}));
+    const quoteBody = await quoteResponse.json();
+    assert.equal(quoteResponse.status, 201, JSON.stringify(quoteBody));
+    const quoteId = quoteBody.id;
+    assert.equal((await request(`/orders/${quoteId}/status`, "POST", {status:"awaiting_approval"})).status, 200);
+    const waitingSave = await request(`/orders/${quoteId}`, "PUT", input({status:"awaiting_approval", due_on:"", discount:1000}));
+    assert.equal(waitingSave.status, 200, await waitingSave.text());
+    assert.equal(db.prepare("SELECT status,total FROM orders WHERE id=?").get(quoteId)!.status, "awaiting_approval");
     db.prepare(
       "UPDATE tenants SET catalog_mode='extension' WHERE id='a'",
     ).run();

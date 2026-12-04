@@ -30,7 +30,7 @@ export async function projectWorkspace(
       .all(ctx.tenantId, ctx.userId);
     const allowed = new Set(assignments.map((a) => a.order_id));
     orders = orders.filter(
-      (order: any) => allowed.has(order.id) || (!assignedOnly && order.status !== "quote"),
+      (order: any) => allowed.has(order.id) || (!assignedOnly && !["quote", "awaiting_approval"].includes(order.status)),
     );
   }
   result.orders = orders;

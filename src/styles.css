@@ -955,6 +955,10 @@ td strong {
   background: #f2effb;
   color: #8b75b4;
 }
+.badge.awaiting_approval {
+  background: #eaf4fc;
+  color: #306f9e;
+}
 .badge.cancelled {
   background: #f4f4f5;
   color: #999ca3;
