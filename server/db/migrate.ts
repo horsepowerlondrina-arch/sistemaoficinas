@@ -1,5 +1,16 @@
 import { readFileSync } from "node:fs";
 import type { DatabaseSync } from "node:sqlite";
+function migrateAwaitingApproval(db: DatabaseSync) {
+  const table = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='orders'").get() as {sql:string};
+  const statusCheck = "CHECK(status IN ('quote','open','working','ready','completed','cancelled'))";
+  if (!table.sql.includes(statusCheck)) throw new Error("Restrição de status da OS inesperada.");
+  const definitions = db.prepare("SELECT type,sql FROM sqlite_master WHERE tbl_name='orders' AND type IN ('index','trigger') AND sql IS NOT NULL").all() as {type:string;sql:string}[];
+  db.exec(table.sql.replace(/^CREATE TABLE (?:IF NOT EXISTS )?\"?orders\"?/i,"CREATE TABLE orders_next")
+    .replace(statusCheck,"CHECK(status IN ('quote','awaiting_approval','open','working','ready','completed','cancelled'))"));
+  db.exec("INSERT INTO orders_next SELECT * FROM orders; DROP TABLE orders; ALTER TABLE orders_next RENAME TO orders;");
+  for (const definition of definitions) db.exec(definition.sql);
+  db.exec("INSERT INTO migrations(version) VALUES(37);");
+}
 export function migrate(db: DatabaseSync) {
   for (const [version, file] of [
     [2, "002-workflows.sql"],
@@ -37,14 +48,14 @@ export function migrate(db: DatabaseSync) {
     [34, "034-monthly-expenses.sql"],
     [35, "035-appointments.sql"],
     [36, "036-appointment-professionals.sql"],
+    [37, "programmatic-awaiting-approval"],
   ] as const) {
     if (db.prepare("SELECT 1 FROM migrations WHERE version=?").get(version))
       continue;
     db.exec("PRAGMA foreign_keys=OFF; BEGIN IMMEDIATE;");
     try {
-      db.exec(
-        readFileSync(new URL(`./migrations/${file}`, import.meta.url), "utf8"),
-      );
+      if (version === 37) migrateAwaitingApproval(db);
+      else db.exec(readFileSync(new URL(`./migrations/${file}`, import.meta.url), "utf8"));
       if (db.prepare("PRAGMA foreign_key_check").all().length)
         throw new Error("Migração interrompida: vínculos inconsistentes.");
       db.exec("COMMIT;");

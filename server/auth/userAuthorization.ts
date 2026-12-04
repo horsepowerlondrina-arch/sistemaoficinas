@@ -28,9 +28,7 @@ export function permissionForRequest(
       ? "orders.admin"
       : body.status === "completed"
         ? "orders.finalize"
-        : body.status === "quote"
-          ? "orders.reopen"
-          : "orders.status";
+      : "orders.status";
   if (/^\/orders\/[^/]+\/notes$/.test(p)) return "orders.notes";
   if (p.startsWith("/orders"))
     return read
@@ -250,7 +248,9 @@ export function userAuthorization(db: DB) {
         if (req.method === "POST" && req.path.endsWith("/status")) {
           if (order.status === "completed")
             requirePermission(ctx, "orders.reopen");
-          if (order.status === "quote" && !["quote","cancelled"].includes(req.body.status))
+          if (req.body.status === "quote" && order.status !== "awaiting_approval")
+            requirePermission(ctx, "orders.reopen");
+          if (["quote","awaiting_approval"].includes(order.status) && !["quote","awaiting_approval","cancelled"].includes(req.body.status))
             requirePermission(ctx, "orders.edit");
         }
       }
