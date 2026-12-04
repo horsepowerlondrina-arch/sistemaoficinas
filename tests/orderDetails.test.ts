@@ -111,7 +111,7 @@ test("OS details show the requested vehicle and order summary and keep issue con
     "Alterar status",
     "Imprimir PDF",
     "Editar atendimento",
-    "Aprovar OS",
+    "Aguardar Aprovação",
   ];
   const quotePositions = quoteLabels.map((label) => quoteHtml.indexOf(label));
   assert.ok(quotePositions.every((position) => position > quoteActionsStart));
