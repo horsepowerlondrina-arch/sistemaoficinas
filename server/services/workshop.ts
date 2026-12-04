@@ -329,8 +329,7 @@ export async function saveOrder(
       throw new Error(
         "Ordens finalizadas ou canceladas não podem ser editadas.",
       );
-    if (input.roof_prism_number !== undefined) {
-      if (!old) throw new Error("Salve o atendimento antes de atribuir o prisma.");
+    if (old && input.roof_prism_number !== undefined) {
       await setOrderPrism(db, ctx, old, input.roof_prism_number);
     }
     if(ctx.access&&(input.new_customer||input.new_vehicle))requirePermission(ctx,"customers.create");
