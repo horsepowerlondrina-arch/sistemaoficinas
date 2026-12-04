@@ -167,6 +167,7 @@ const schemas = {
   }),
 };
 const orderSchema = z.object({
+  roof_prism_number: z.number().int().min(1).max(9999).nullable().optional(),
   confirm_vehicle_change: z.boolean().optional(),
   service_model_id:z.string().uuid().nullable().optional(),
   service_link_mode:z.enum(["manual", "none"]).optional(),
@@ -694,7 +695,8 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
   });
   app.post("/api/checklists/:id/finalize", async (req, res) => {
     res.json(
-      await finalizeChecklist(db, res.locals.context, String(req.params.id)),
+      await finalizeChecklist(db, res.locals.context, String(req.params.id),
+        z.number().int().min(1).max(9999).optional().parse(req.body?.roof_prism_number)),
     );
   });
   app.post(
@@ -1793,7 +1795,8 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
   });
   app.post("/api/orders", async (req, res) =>
     res.status(201).json({
-      id: await saveOrder(db, res.locals.context, orderSchema.parse(req.body)),
+      id: await saveOrder(db, res.locals.context, orderSchema.parse(req.body),
+        undefined, { assignPrismOnCreate: true }),
     }),
   );
   app.put("/api/orders/:id", async (req, res) =>
