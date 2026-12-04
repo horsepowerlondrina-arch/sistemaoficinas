@@ -1156,3 +1156,46 @@ test("histórico de cadastro pagina por número e respeita a oficina da sessão"
     db.close();
   }
 });
+
+test("editar OS pode atribuir, trocar e remover o prisma", async () => {
+  const db = fixture();
+  try {
+    const record = await saveOrder(db, ctx, input());
+    await assert.rejects(() => saveOrder(db, ctx, input({ roof_prism_number: 1 }), record), /desativado/);
+    db.prepare("UPDATE tenants SET profile_data=? WHERE id=?").run(
+      JSON.stringify({ roof_prism_enabled: true, roof_prism_count: 3 }), ctx.tenantId,
+    );
+    const current = () => db.prepare("SELECT roof_prism_number FROM orders WHERE id=?").get(record)?.roof_prism_number;
+    await saveOrder(db, ctx, input({ roof_prism_number: 1 }), record);
+    assert.equal(current(), 1);
+    await saveOrder(db, ctx, input({ roof_prism_number: 2 }), record);
+    assert.equal(current(), 2);
+    await assert.rejects(() => saveOrder(db, ctx, input({ roof_prism_number: 4 }), record), /entre 1 e 3/);
+    await saveOrder(db, ctx, input(), record);
+    assert.equal(current(), 2);
+    await saveOrder(db, ctx, input({ roof_prism_number: null }), record);
+    assert.equal(current(), null);
+  } finally {
+    db.close();
+  }
+});
+
+test("nova OS pode receber prisma no primeiro salvamento sem copiar o prisma da OS de origem", async () => {
+  const db = fixture();
+  try {
+    db.prepare("UPDATE tenants SET profile_data=? WHERE id=?").run(
+      JSON.stringify({ roof_prism_enabled: true, roof_prism_count: 3 }), ctx.tenantId,
+    );
+    const record = await saveOrder(db, ctx, input({ status: "quote", roof_prism_number: 2 }), undefined, { assignPrismOnCreate: true });
+    const prism = (id: string) => db.prepare("SELECT roof_prism_number FROM orders WHERE id=?").get(id)?.roof_prism_number;
+    assert.equal(prism(record), 2);
+    await assert.rejects(
+      () => saveOrder(db, ctx, input({ roof_prism_number: 2 }), undefined, { assignPrismOnCreate: true }),
+      /já está em uso/,
+    );
+    assert.equal(db.prepare("SELECT COUNT(*) AS count FROM orders").get()?.count, 1);
+    assert.equal(prism(await saveOrder(db, ctx, input({ roof_prism_number: 2 }))), null);
+  } finally {
+    db.close();
+  }
+});
