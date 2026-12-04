@@ -110,7 +110,7 @@
       ]
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!whatsapp-connect\\.html$).*)",
       "has": [
         {
           "type": "host",
