@@ -1,3 +1,4 @@
+import { workshopIdentity } from "../../shared/workshopIdentity";
 import {can} from '../lib/userAccess';
 import { VehiclePlate } from "../components/VehiclePlate";
 import { basicOrderReceiptMethods, type BasicOrderReceiptMethod } from "../../shared/basicOrderReceipt";
@@ -35,6 +36,8 @@ export function OrderView() {
     [receiptError, setReceiptError] = useState("");
   if (!order) return <Empty title="Atendimento não encontrado" />;
   const editable = ["quote", "awaiting_approval", "open", "working", "ready"].includes(order.status);
+  const showMissingPrism = workshopIdentity(session.tenant).roof_prism_enabled && editable &&
+    (order.status !== "quote" || Boolean(order.has_completed_checklist));
   const customer = data.customers.find((c) => c.id === order.customer_id);
   const vehicle = data.vehicles.find((v) => v.id === order.vehicle_id);
   const statusOptions = [
@@ -228,8 +231,8 @@ export function OrderView() {
         <div className="work-order-summary-item">
           <span>OS</span><strong>#{order.number}</strong>
         </div>
-        {order.roof_prism_number != null && <div className="work-order-summary-item">
-          <span>Prisma</span><strong>{order.roof_prism_number}</strong>
+        {(order.roof_prism_number != null || showMissingPrism) && <div className="work-order-summary-item">
+          <span>Prisma</span><strong>{order.roof_prism_number ?? "Prisma não atribuído"}</strong>
         </div>}
         <div className="work-order-summary-item">
           <span>Placa</span><VehiclePlate value={displayValue(order.plate, vehicle?.plate, order.guest_plate)} compact />

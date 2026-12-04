@@ -1,4 +1,5 @@
 import {requirePermission,assertOrderVisible,canDiscount} from './userAccess.js';
+import { workshopIdentity } from "../../shared/workshopIdentity.js";
 import { productLabel } from "../../shared/productIdentity.js";
 import { basicOrderReceiptMethods, type BasicOrderReceiptMethod } from "../../shared/basicOrderReceipt.js";
 import { resolveService, identifyVehicleModel, confirmVehicleModel, catalogAccessState } from './repairCatalog.js';
@@ -145,12 +146,32 @@ export function hydrateOrderItem(item: Row): Row {
     service_details: snapshot,
   };
 }
+// Call inside the transaction that already holds the office mutation lock.
+export async function setOrderPrism(db: DB, ctx: Context, order: Row, number: number | null) {
+  if ((order.roof_prism_number ?? null) === number) return;
+  const tenant = await db.prepare("SELECT profile_data FROM tenants WHERE id=?").get(ctx.tenantId);
+  const settings = workshopIdentity(tenant);
+  if (!settings.roof_prism_enabled) throw new Error("O uso de prismas está desativado nesta oficina.");
+  if (["completed", "cancelled"].includes(order.status)) throw new Error("Atribua o prisma a uma OS ativa.");
+  if (number !== null) {
+    if (!Number.isInteger(number) || number < 1 || number > settings.roof_prism_count)
+      throw new Error(`Informe um número de prisma entre 1 e ${settings.roof_prism_count}.`);
+    const inUse = await db.prepare(
+      "SELECT 1 FROM orders WHERE tenant_id=? AND roof_prism_number=? AND id<>? AND status NOT IN ('completed','cancelled')",
+    ).get(ctx.tenantId, number, order.id);
+    if (inUse) throw new Error("Este prisma já está em uso em outra OS ativa.");
+  }
+  await db.prepare("UPDATE orders SET roof_prism_number=? WHERE tenant_id=? AND id=?").run(number, ctx.tenantId, order.id);
+  await audit(db, ctx, number === null ? "order.roof_prism_removed" : "order.roof_prism_assigned", order.id, { number });
+}
+
 export async function listOrders(db: DB, tenant: string): Promise<Row[]> {
   const rows = await db
     .prepare(
       `SELECT o.*,COALESCE(c.name,NULLIF(o.guest_name,''),'Cliente não informado') customer_name,
  COALESCE(v.plate,o.guest_plate) plate,COALESCE(v.brand,'') brand,COALESCE(NULLIF(v.fipe_model,''),v.model,o.guest_vehicle) model,
  v.year vehicle_year,v.model_year vehicle_model_year,
+ CASE WHEN EXISTS (SELECT 1 FROM checklists cl WHERE cl.tenant_id=o.tenant_id AND cl.order_id=o.id AND cl.status='completed') THEN 1 ELSE 0 END has_completed_checklist,
  r.id receivable_id,r.status payment_status,r.method payment_method,r.paid_at payment_paid_at,
  CASE WHEN o.status='completed' AND r.status='open' THEN 'awaiting_payment' ELSE o.status END display_status
  FROM orders o LEFT JOIN customers c ON c.id=o.customer_id AND c.tenant_id=o.tenant_id
@@ -308,6 +329,10 @@ export async function saveOrder(
       throw new Error(
         "Ordens finalizadas ou canceladas não podem ser editadas.",
       );
+    if (input.roof_prism_number !== undefined) {
+      if (!old) throw new Error("Salve o atendimento antes de atribuir o prisma.");
+      await setOrderPrism(db, ctx, old, input.roof_prism_number);
+    }
     if(ctx.access&&(input.new_customer||input.new_vehicle))requirePermission(ctx,"customers.create");
     if(ctx.access&&old&&(input.customer_id!==old.customer_id||input.vehicle_id!==old.vehicle_id))requirePermission(ctx,"customers.view");
     const status = old?.status || input.status || "quote";

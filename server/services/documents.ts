@@ -13,7 +13,7 @@ import type { CustomerPaymentSummary } from "../../shared/customerPayments.js";
 import type { WorkshopIdentity } from "../../shared/workshopIdentity.js";
 export type DocumentKind="order"|"checklist";
 export interface PublicOrderDocument {
- shop:WorkshopIdentity;
+ shop:Omit<WorkshopIdentity,"roof_prism_count"|"roof_prism_enabled">;
  number:number;
  kind:string;
  status:string;
@@ -85,7 +85,7 @@ export async function issueDocument(
   if(history.revisions.length&&!newRevision&&!modernOrder)return readDocument(db,ctx,kind,id,Number(history.revisions[0].revision));
   if(entity.identity_legacy&&!newRevision)throw Object.assign(new Error("Documento legado sem snapshot: a identidade originalmente emitida não foi registrada. Emita uma nova revisão explicitamente; as emissões anteriores não serão reconstruídas."),{status:409});
   const shopRow=(await db.prepare("SELECT * FROM tenants WHERE id=?").get(ctx.tenantId))!;
-  const shop=workshopIdentity(shopRow);
+  const { roof_prism_count, roof_prism_enabled, ...shop } = workshopIdentity(shopRow);
   // Capture static legacy logo bytes as part of the artifact, never a mutable file reference.
   if(shop.document_logo==="/brand/icon.jpg"){
    shop.document_logo="data:image/jpeg;base64,"+(await documentLogoBytes()).toString("base64");
@@ -127,5 +127,6 @@ export async function issueDocument(
 }
 export function publicDocument(payload:Record<string,any>):PublicOrderDocument{
  const o=payload.order,c=payload.customer,v=payload.vehicle;
- return {shop:payload.shop,number:o.number,kind:o.kind,status:o.status,customer:c?.name||o.guest_name||"Cliente",vehicle:v?[v.brand,v.model].filter(Boolean).join(" "):o.guest_vehicle,plate:v?.plate||o.guest_plate,km:o.km,vehicle_details:v?Object.fromEntries(["plate","brand","model","fipe_model","color","year","model_year","fuel","chassis"].map(k=>[k,v[k]])):null,entered_on:o.entered_on,total:o.total,discount:o.discount,items:o.items.map((i:Record<string,any>)=>({kind:i.kind,name:i.name,quantity:i.quantity,price:i.price})),payment_summary:o.payment_summary,revision:payload.revision,issued_at:payload.issued_at,quote_valid_until:payload.quote_valid_until};
+ const { roof_prism_count, roof_prism_enabled, ...shop } = payload.shop;
+ return {shop,number:o.number,kind:o.kind,status:o.status,customer:c?.name||o.guest_name||"Cliente",vehicle:v?[v.brand,v.model].filter(Boolean).join(" "):o.guest_vehicle,plate:v?.plate||o.guest_plate,km:o.km,vehicle_details:v?Object.fromEntries(["plate","brand","model","fipe_model","color","year","model_year","fuel","chassis"].map(k=>[k,v[k]])):null,entered_on:o.entered_on,total:o.total,discount:o.discount,items:o.items.map((i:Record<string,any>)=>({kind:i.kind,name:i.name,quantity:i.quantity,price:i.price})),payment_summary:o.payment_summary,revision:payload.revision,issued_at:payload.issued_at,quote_valid_until:payload.quote_valid_until};
 }
