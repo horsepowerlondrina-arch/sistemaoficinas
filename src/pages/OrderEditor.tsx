@@ -370,7 +370,7 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
     }
   };
   const next: Record<string, [string, string]> = {
-    quote: ["open", "Aprovar OS"],
+    quote: ["awaiting_approval", "Aguardar Aprovação"],
     awaiting_approval: ["open", "Aprovar OS"],
     open: ["working", "Iniciar execução"],
     working: ["ready", "Marcar como pronta"],
