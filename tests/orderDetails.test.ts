@@ -30,13 +30,13 @@ const baseOrder = (overrides: Partial<Order> = {}): Order => ({
   ...overrides,
 });
 
-function renderOrder(order: Order, options: { role?: string; vehicle?: Record<string, any>; permissions?: Record<string, boolean> } = {}) {
+function renderOrder(order: Order, options: { role?: string; prisms?: boolean; vehicle?: Record<string, any>; permissions?: Record<string, boolean> } = {}) {
   const context: any = {
     session: {
       role: options.role || "owner",
       ...(options.permissions ? { access: { permissions: options.permissions } } : {}),
       user: { id: "user-test", name: "Admin Teste", email: "admin@example.test" },
-      tenant: { id: "tenant-test", name: "Oficina Fictícia" },
+      tenant: { id: "tenant-test", name: "Oficina Fictícia", roof_prism_enabled: options.prisms },
       tenants: [],
     },
     data: {
@@ -175,4 +175,15 @@ test("OS details omit the team and authorization panel even for users with acces
   assert.doesNotMatch(html, /Equipe e autorizações|Responsáveis pela OS|Solicitar aprovação de desconto|Central de aprovações/);
   assert.match(html, /Observações para a equipe/);
   assert.match(html, /Imprimir PDF/);
+});
+
+
+test("prism warning appears for vehicles at the workshop when enabled", () => {
+  const enabled = { prisms: true };
+  assert.match(renderOrder(baseOrder({ status: "awaiting_approval" }), enabled), /Prisma não atribuído/);
+  assert.match(renderOrder(baseOrder({ status: "quote", has_completed_checklist: 1 }), enabled), /Prisma não atribuído/);
+  assert.doesNotMatch(renderOrder(baseOrder({ status: "quote" }), enabled), /Prisma não atribuído/);
+  assert.doesNotMatch(renderOrder(baseOrder({ status: "completed" }), enabled), /Prisma não atribuído/);
+  assert.doesNotMatch(renderOrder(baseOrder(), {}), /Prisma não atribuído/);
+  assert.match(renderOrder(baseOrder({ roof_prism_number: 7 }), enabled), /Prisma<\/span><strong>7/);
 });

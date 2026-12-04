@@ -1,3 +1,4 @@
+import { workshopIdentity } from "../../shared/workshopIdentity";
 import {can} from '../lib/userAccess';
 import { VehiclePlate } from "../components/VehiclePlate";
 import { horsePowerExtensionEnabled } from "../../shared/horsePowerExtension";
@@ -29,6 +30,7 @@ import { saveOrderAndRefresh } from "../lib/orderSaveFlow";
 import { PlateField } from "../components/PlateField";
 import { fipeFields, type FipeCandidate } from "../../shared/vehicleFipe";
 import { mergeVehicleLookup, lookupWouldReplace, vehicleDisplayModel } from "../../shared/vehicleIdentity";
+import { PrismNumberField } from "../components/PrismNumberField";
 import { VehicleIdentityFields } from "../components/VehicleIdentityFields";
 import { VehicleModelSelection } from "../components/VehicleModelSelection";
 import { RegisterModal } from "./Registers";
@@ -73,6 +75,11 @@ export function OrderEditor() {
 function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
   const { data, session, refresh, notify } = useApp();
   const admin = can(session,"orders.edit");
+  const prismSettings = workshopIdentity(session.tenant);
+  const [prismNumber, setPrismNumber] = useState(String(order?.roof_prism_number ?? ""));
+  const prismChange = () => prismSettings.roof_prism_enabled &&
+    prismNumber !== String(order?.roof_prism_number ?? "")
+    ? { roof_prism_number: prismNumber ? Number(prismNumber) : null } : {};
   const financeEnabled = session.modules?.finance !== false;
   const navigate = useNavigate();
   const [form, setForm] = useState({
@@ -252,6 +259,7 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
     }
     return {
       ...form,
+      ...prismChange(),
       items: form.items.map((item) => {
         if (item.service_details?.service_type !== "private") return item;
         const { porte_id, commercial_category_id, ...privateItem } = item;
@@ -335,7 +343,7 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
       if (!locked && confirm !== "cancelled")
         await send(
           `/orders/${order!.id}`,
-          { ...form, status: form.status },
+          { ...form, ...prismChange(), status: form.status },
           "PUT",
         );
       const result = await send(`/orders/${order!.id}/status`, {
@@ -399,7 +407,7 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
           }
           description={
             order
-              ? `${order.customer_name} · ${order.brand} ${order.model} · ${order.plate}`
+              ? `${order.customer_name} · ${order.brand} ${order.model} · ${order.plate}${order.roof_prism_number != null ? ` · Prisma ${order.roof_prism_number}` : ""}`
               : "Comece pela pesquisa do cliente ou pela placa. Cliente e placa podem ficar em branco no orçamento."
           }
           actions={
@@ -610,6 +618,9 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
                     <Field label="Quilometragem">
                       <NumericInput type="number" min="0" value={form.km} onChange={(e) => set("km", Number(e.target.value))} />
                     </Field>
+                    {prismSettings.roof_prism_enabled && (
+                      <PrismNumberField count={prismSettings.roof_prism_count} value={prismNumber} onChange={setPrismNumber} disabled={busy || !!locked} />
+                    )}
                     <Field label={!form.customer_id && customerName.trim() ? "Telefone / WhatsApp *" : "Telefone / WhatsApp"}>
                       <input type="tel" autoComplete="tel" maxLength={60} value={customerPhone} readOnly={!!form.customer_id} required={!form.customer_id && !!customerName.trim()} placeholder="(43) 99999-9999" onChange={(e) => setCustomerPhone(e.target.value)} />
                     </Field>

@@ -168,7 +168,17 @@ test("placa já cadastrada reaproveita cliente e veículo e abre orçamento ao f
       signature_absent_reason: "Cliente não estava presente",
       customer_confirmed: false,
     });
-    const completed = await finalizeChecklist(db, ctx, created.id);
+    await assert.rejects(() => finalizeChecklist(db, ctx, created.id, 2), /desativado/);
+    db.prepare("UPDATE tenants SET profile_data=? WHERE id=?").run(
+      JSON.stringify({roof_prism_enabled: true, roof_prism_count: 4}), ctx.tenantId,
+    );
+    await assert.rejects(() => finalizeChecklist(db, ctx, created.id, 5), /entre 1 e 4/);
+    db.prepare("UPDATE orders SET roof_prism_number=2 WHERE id='o'").run();
+    await assert.rejects(() => finalizeChecklist(db, ctx, created.id, 2), /já está em uso/);
+    db.prepare("UPDATE orders SET status='completed' WHERE id='o'").run();
+    const completed = await finalizeChecklist(db, ctx, created.id, 2);
+    assert.equal(db.prepare("SELECT roof_prism_number FROM orders WHERE tenant_id=? AND id=?")
+      .get(ctx.tenantId, completed.redirect_order_id)?.roof_prism_number, 2);
     assert.equal(completed.created_quote, true);
     assert.equal(
       db.prepare("SELECT COUNT(*) n FROM customers WHERE tenant_id='t'").get()!.n,
