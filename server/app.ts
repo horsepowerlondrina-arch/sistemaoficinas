@@ -1768,7 +1768,7 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
       id: await saveOrder(
         db,
         res.locals.context,
-        orderSchema.parse(req.body),
+        orderSchema.omit({ status: true }).parse(req.body),
         String(req.params.id),
       ),
     }),
