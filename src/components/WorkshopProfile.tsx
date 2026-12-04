@@ -65,7 +65,7 @@ export function WorkshopProfile() {
  function setDay(index:number,key:keyof BusinessDay,value:string|boolean){setDraft(v=>({...v,business_hours:v.business_hours.map((day,i)=>i===index?{...day,[key]:value}:day)}));}
  return <form className="workshop-profile-form" onSubmit={save}>
   <nav className="tabs settings-section-links" role="tablist" aria-label="Dados da oficina">
-    {[["identificacao","Identificação"],["contatos","Contatos"],["endereco","Endereço"],["identidade","Identidade visual"],["horarios","Horários"],["documentos","Documentos"]].map(([id,label])=><button key={id} type="button" role="tab" id={"perfil-tab-"+id} aria-controls={"perfil-"+id} aria-selected={activeSection===id} className={activeSection===id?"active":""} onClick={()=>setActiveSection(id)}>{label}</button>)}
+    {[["identificacao","Identificação"],["contatos","Contatos"],["endereco","Endereço"],["identidade","Identidade visual"],["horarios","Horários"],["prismas","Prismas"],["documentos","Documentos"]].map(([id,label])=><button key={id} type="button" role="tab" id={"perfil-tab-"+id} aria-controls={"perfil-"+id} aria-selected={activeSection===id} className={activeSection===id?"active":""} onClick={()=>setActiveSection(id)}>{label}</button>)}
   </nav>
   {activeSection==="identificacao"&&<section id="perfil-identificacao" role="tabpanel" aria-labelledby="perfil-tab-identificacao" className="panel work-order-section"><h2>Identificação</h2><div className="form-grid">
    {input("name","Nome fantasia *",150)}{input("legal_name","Razão social",200)}
@@ -111,6 +111,13 @@ export function WorkshopProfile() {
     {!day.closed&&<div className="form-grid">{([["open","Abertura"],["close","Fechamento"],["break_start","Início do intervalo (opcional)"],["break_end","Fim do intervalo (opcional)"]] as const).map(([key,label])=><Field key={key} label={DAYS[day.day]+" · "+label}><input type="time" disabled={busy} required={key==="open"||key==="close"} value={day[key]} onChange={e=>setDay(index,key,e.target.value)}/></Field>)}</div>}
    </fieldset>)}
    </details>
+  </section>}
+  {activeSection==="prismas"&&<section id="perfil-prismas" role="tabpanel" aria-labelledby="perfil-tab-prismas" className="panel work-order-section">
+   <h2>Prismas de identificação</h2>
+   <div className="form-grid">
+    <label className="schedule-enabled"><input type="checkbox" disabled={busy} checked={draft.roof_prism_enabled} onChange={e=>setDraft(v=>({...v,roof_prism_enabled:e.target.checked,roof_prism_count:v.roof_prism_count || 1}))}/><span>Usar prismas de identificação nos veículos</span></label>
+    {draft.roof_prism_enabled && <Field label="Quantidade de prismas"><input type="number" required min={1} max={9999} disabled={busy} value={draft.roof_prism_count || ""} onChange={e=>setDraft(v=>({...v,roof_prism_count:Number(e.target.value)}))}/></Field>}
+   </div>
   </section>}
   {activeSection==="documentos"&&<section id="perfil-documentos" role="tabpanel" aria-labelledby="perfil-tab-documentos" className="panel work-order-section"><h2>Documentos</h2>
    <p>Aplicados somente às novas emissões. Revisões emitidas são imutáveis; a validade comercial do orçamento não altera a validade do link compartilhado.</p><div className="form-grid">
