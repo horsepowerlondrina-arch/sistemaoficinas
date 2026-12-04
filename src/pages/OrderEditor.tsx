@@ -30,6 +30,7 @@ import { saveOrderAndRefresh } from "../lib/orderSaveFlow";
 import { PlateField } from "../components/PlateField";
 import { fipeFields, type FipeCandidate } from "../../shared/vehicleFipe";
 import { mergeVehicleLookup, lookupWouldReplace, vehicleDisplayModel } from "../../shared/vehicleIdentity";
+import { PrismNumberField } from "../components/PrismNumberField";
 import { VehicleIdentityFields } from "../components/VehicleIdentityFields";
 import { VehicleModelSelection } from "../components/VehicleModelSelection";
 import { RegisterModal } from "./Registers";
@@ -76,8 +77,8 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
   const admin = can(session,"orders.edit");
   const prismSettings = workshopIdentity(session.tenant);
   const [prismNumber, setPrismNumber] = useState(String(order?.roof_prism_number ?? ""));
-  const prismChange = () => order && prismSettings.roof_prism_enabled &&
-    prismNumber !== String(order.roof_prism_number ?? "")
+  const prismChange = () => prismSettings.roof_prism_enabled &&
+    prismNumber !== String(order?.roof_prism_number ?? "")
     ? { roof_prism_number: prismNumber ? Number(prismNumber) : null } : {};
   const financeEnabled = session.modules?.finance !== false;
   const navigate = useNavigate();
@@ -623,15 +624,13 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
                     <Field label="Quilometragem">
                       <NumericInput type="number" min="0" value={form.km} onChange={(e) => set("km", Number(e.target.value))} />
                     </Field>
+                    {prismSettings.roof_prism_enabled && (
+                      <PrismNumberField count={prismSettings.roof_prism_count} value={prismNumber} onChange={setPrismNumber} disabled={busy || !!locked} />
+                    )}
                     <Field label={!form.customer_id && customerName.trim() ? "Telefone / WhatsApp *" : "Telefone / WhatsApp"}>
                       <input type="tel" autoComplete="tel" maxLength={60} value={customerPhone} readOnly={!!form.customer_id} required={!form.customer_id && !!customerName.trim()} placeholder="(43) 99999-9999" onChange={(e) => setCustomerPhone(e.target.value)} />
                     </Field>
                     {!form.customer_id && customerName.trim() && <p className="muted full">O cliente será cadastrado ao salvar o atendimento.</p>}
-                    {order && prismSettings.roof_prism_enabled && (
-                      <Field label={`Número do prisma (1 a ${prismSettings.roof_prism_count})`}>
-                        <input type="number" min={1} max={prismSettings.roof_prism_count} value={prismNumber} onChange={(e) => setPrismNumber(e.target.value)} />
-                      </Field>
-                    )}
                     <Field label="Data de entrada">
                       <input type="date" value={form.entered_on} onChange={(e) => set("entered_on", e.target.value)} />
                     </Field>

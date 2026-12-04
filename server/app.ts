@@ -1799,7 +1799,8 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
   });
   app.post("/api/orders", async (req, res) =>
     res.status(201).json({
-      id: await saveOrder(db, res.locals.context, orderSchema.extend({status:z.enum(["quote","open"]).default("quote")}).parse(req.body)),
+      id: await saveOrder(db, res.locals.context, orderSchema.extend({status:z.enum(["quote","open"]).default("quote")}).parse(req.body),
+        undefined, { assignPrismOnCreate: true }),
     }),
   );
   app.put("/api/orders/:id", async (req, res) =>

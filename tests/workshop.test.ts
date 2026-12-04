@@ -1215,3 +1215,23 @@ test("editar OS pode atribuir, trocar e remover o prisma", async () => {
     db.close();
   }
 });
+
+test("nova OS pode receber prisma no primeiro salvamento sem copiar o prisma da OS de origem", async () => {
+  const db = fixture();
+  try {
+    db.prepare("UPDATE tenants SET profile_data=? WHERE id=?").run(
+      JSON.stringify({ roof_prism_enabled: true, roof_prism_count: 3 }), ctx.tenantId,
+    );
+    const record = await saveOrder(db, ctx, input({ status: "quote", roof_prism_number: 2 }), undefined, { assignPrismOnCreate: true });
+    const prism = (id: string) => db.prepare("SELECT roof_prism_number FROM orders WHERE id=?").get(id)?.roof_prism_number;
+    assert.equal(prism(record), 2);
+    await assert.rejects(
+      () => saveOrder(db, ctx, input({ roof_prism_number: 2 }), undefined, { assignPrismOnCreate: true }),
+      /já está em uso/,
+    );
+    assert.equal(db.prepare("SELECT COUNT(*) AS count FROM orders").get()?.count, 1);
+    assert.equal(prism(await saveOrder(db, ctx, input({ roof_prism_number: 2 }))), null);
+  } finally {
+    db.close();
+  }
+});

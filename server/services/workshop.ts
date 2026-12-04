@@ -317,6 +317,7 @@ export async function saveOrder(
   ctx: Context,
   input: Row,
   record?: string,
+  options: { assignPrismOnCreate?: boolean } = {},
 ) {
   if(ctx.access)requirePermission(ctx,"orders.edit");else requireAdmin(ctx);
   return await transaction(db, async () => {
@@ -525,6 +526,8 @@ export async function saveOrder(
           status,
           ...values,
         );
+      if (options.assignPrismOnCreate && input.roof_prism_number != null)
+        await setOrderPrism(db, ctx, { id: orderId, status }, input.roof_prism_number);
     }
     await db
       .prepare("DELETE FROM order_items WHERE tenant_id=? AND order_id=?")

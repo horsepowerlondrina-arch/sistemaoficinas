@@ -18,7 +18,7 @@ import {
   Save,
   Trash2,
 } from "lucide-react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { api, send } from "../lib/api";
 import { compressChecklistPhoto } from "../lib/checklistPhotoCompression";
 import { useApp } from "../lib/context";
@@ -26,6 +26,7 @@ import { can } from "../lib/userAccess";
 import type { Entity } from "../lib/types";
 import { Empty, Field, PageHeading } from "../components/ui";
 import { PlateField } from "../components/PlateField";
+import { PrismNumberField } from "../components/PrismNumberField";
 import { VehicleIdentityFields } from "../components/VehicleIdentityFields";
 import { VehicleModelSelection } from "../components/VehicleModelSelection";
 import { fipeFields, emptyFipe, type FipeCandidate } from "../../shared/vehicleFipe";
@@ -220,6 +221,7 @@ export function ChecklistEditor() {
   const { id } = useParams();
   const [params] = useSearchParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { data, session, notify, refresh } = useApp();
   const mayEdit = can(session, "checklists.edit");
   const mayFinalize = mayEdit && can(session, "checklists.finalize");
@@ -282,7 +284,7 @@ export function ChecklistEditor() {
   const [record, setRecord] = useState<Entity | null>(null);
   const [loading, setLoading] = useState(!!id);
   const [busy, setBusy] = useState(false);
-  const [prismNumber, setPrismNumber] = useState("");
+  const [prismNumber, setPrismNumber] = useState(() => typeof location.state?.prismNumber === "string" ? location.state.prismNumber : "");
   const prismSettings = workshopIdentity(session.tenant);
   const [error, setError] = useState("");
   const [photoPickerActive, setPhotoPickerActive] = useState(false);
@@ -367,7 +369,7 @@ export function ChecklistEditor() {
         order_id: creating.order_id || null,
         customer_id: creating.customer_id || null,
       });
-      navigate(`/checklists/${result.id}`, { replace: true });
+      navigate(`/checklists/${result.id}`, { replace: true, state: { prismNumber } });
       notify("Checklist iniciado.");
     } catch (e) {
       setError((e as Error).message);
@@ -747,6 +749,9 @@ export function ChecklistEditor() {
 
               <div className="form-grid checklist-vehicle-step">
                 <VehicleIdentityFields vehicle={creating.vehicle_data} disabled={local} onChange={(value) => setCreating((current) => ({ ...current, vehicle_data: value as typeof current.vehicle_data }))} km={creating.km} onKmChange={(value) => setCreating((current) => ({ ...current, km: value }))} modelPicker={!local ? <VehicleModelSelection vehicle={creating.vehicle_data} onChange={(value) => setCreating((current) => ({ ...current, vehicle_data: value as typeof current.vehicle_data }))} candidates={plateCandidates} /> : undefined} />
+                {mayFinalize && prismSettings.roof_prism_enabled && (
+                  <PrismNumberField count={prismSettings.roof_prism_count} value={prismNumber} onChange={setPrismNumber} disabled={busy} />
+                )}
                 <Field label="Nível de combustível">
                   <select
                     value={creating.fuel_level}
@@ -883,6 +888,9 @@ export function ChecklistEditor() {
                 }
               />
             </Field>
+            {!locked && mayFinalize && prismSettings.roof_prism_enabled && (
+              <PrismNumberField count={prismSettings.roof_prism_count} value={prismNumber} onChange={setPrismNumber} disabled={busy} />
+            )}
             <Field label="Nível de combustível">
               <select
                 disabled={locked}
@@ -1262,13 +1270,6 @@ export function ChecklistEditor() {
           </Field>
         </section>
 
-        {!locked && mayFinalize && prismSettings.roof_prism_enabled && (
-          <section className="panel">
-            <Field label={`Número do prisma (1 a ${prismSettings.roof_prism_count})`}>
-              <input type="number" min={1} max={prismSettings.roof_prism_count} value={prismNumber} onChange={e=>setPrismNumber(e.target.value)} disabled={busy} />
-            </Field>
-          </section>
-        )}
         {!locked && (
           <div className="checklist-final-actions">
             <button
