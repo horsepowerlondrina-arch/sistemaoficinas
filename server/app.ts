@@ -169,6 +169,7 @@ const schemas = {
   }),
 };
 const orderSchema = z.object({
+  roof_prism_number: z.number().int().min(1).max(9999).nullable().optional(),
   confirm_vehicle_change: z.boolean().optional(),
   service_model_id:z.string().uuid().nullable().optional(),
   service_link_mode:z.enum(["manual", "none"]).optional(),

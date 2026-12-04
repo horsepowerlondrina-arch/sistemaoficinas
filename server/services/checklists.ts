@@ -1,7 +1,6 @@
 import {readPhotoData,storePhotoData} from "./checklistPhotoStorage.js";
 import {assertOrderVisible} from './userAccess.js';
 import { z } from "zod";
-import { workshopIdentity } from "../../shared/workshopIdentity.js";
 import { vehicleDisplayModel } from "../../shared/vehicleIdentity.js";
 import type { Context } from "../auth/session.js";
 import { transaction, type DB } from "../db/transactions.js";
@@ -9,7 +8,7 @@ import { requireAdmin } from "./payments.js";
 import { normalizePlate } from "./vehicleLookup.js";
 import { appointmentForChecklist } from "./appointments.js";
 import { vehicleFipeFields } from "./vehicleFipeFields.js";
-import { audit, id, saveOrder, scoped } from "./workshop.js";
+import { audit, id, saveOrder, scoped, setOrderPrism } from "./workshop.js";
 import { confirmVehicleModel, catalogAccessState, identifyVehicleModel } from "./repairCatalog.js";
 
 const conditionState = z.enum(["ok", "issue", "unchecked"]);
@@ -485,21 +484,7 @@ export async function finalizeChecklist(
       createdQuote = true;
     }
 
-    if (prismNumber !== undefined) {
-      const tenant = await db.prepare("SELECT profile_data FROM tenants WHERE id=?").get(ctx.tenantId);
-      const settings = workshopIdentity(tenant);
-      if (!settings.roof_prism_enabled) throw new Error("O uso de prismas está desativado nesta oficina.");
-      if (!Number.isInteger(prismNumber) || prismNumber < 1 || prismNumber > settings.roof_prism_count)
-        throw new Error(`Informe um número de prisma entre 1 e ${settings.roof_prism_count}.`);
-      if (["completed", "cancelled"].includes(order.status))
-        throw new Error("Atribua o prisma a uma OS ativa.");
-      const inUse = await db.prepare(
-        "SELECT 1 FROM orders WHERE tenant_id=? AND roof_prism_number=? AND id<>? AND status NOT IN ('completed','cancelled')",
-      ).get(ctx.tenantId, prismNumber, orderId);
-      if (inUse) throw new Error("Este prisma já está em uso em outra OS ativa.");
-      await db.prepare("UPDATE orders SET roof_prism_number=? WHERE tenant_id=? AND id=?").run(prismNumber, ctx.tenantId, orderId);
-      await audit(db, ctx, "order.roof_prism_assigned", orderId, { number: prismNumber });
-    }
+    if (prismNumber !== undefined) await setOrderPrism(db, ctx, order, prismNumber);
 
     const now = new Date().toISOString();
     await db
