@@ -289,6 +289,31 @@ export function ChecklistEditor() {
   const [damageType, setDamageType] =
     useState<Damage["type"]>("Risco");
 
+  const complaintDraftKey = id
+    ? JSON.stringify(["checklist-complaint", session.tenant.id, session.user.id, id])
+    : "";
+  const readComplaintDraft = () => {
+    try {
+      return complaintDraftKey ? sessionStorage.getItem(complaintDraftKey) : null;
+    } catch {
+      return null;
+    }
+  };
+  const rememberComplaint = (value: string) => {
+    try {
+      if (complaintDraftKey) sessionStorage.setItem(complaintDraftKey, value);
+    } catch {
+      // Editing continues normally if browser storage is unavailable.
+    }
+  };
+  const clearComplaintDraft = () => {
+    try {
+      if (complaintDraftKey) sessionStorage.removeItem(complaintDraftKey);
+    } catch {
+      // The server already saved the complaint.
+    }
+  };
+
   const load = async () => {
     if (!id) return;
     setLoading(true);
@@ -297,6 +322,9 @@ export function ChecklistEditor() {
       const next = await api<Entity>(`/checklists/${id}`);
       setRecord({
         ...next,
+        complaint: mayEdit && next.status === "draft"
+          ? readComplaintDraft() ?? next.complaint ?? ""
+          : next.complaint ?? "",
         conditions: { ...emptyConditionMap(), ...(next.conditions || {}) },
         panel_lights: { ...emptyPanelMap(), ...(next.panel_lights || {}) },
         damages: next.damages || [],
@@ -368,12 +396,17 @@ export function ChecklistEditor() {
     setBusy(true);
     setError("");
     try {
+      const submitted = payload();
       const next = await send(
         `/checklists/${record.id}`,
-        payload(),
+        submitted,
         "PUT",
       );
-      setRecord(next);
+      const pending = readComplaintDraft();
+      if (pending === submitted.complaint) clearComplaintDraft();
+      setRecord(current => current?.id === record.id
+        ? { ...next, complaint: current.complaint !== submitted.complaint ? current.complaint : next.complaint }
+        : current);
       if (!silent) notify("Rascunho do checklist salvo.");
       return next;
     } catch (e) {
@@ -400,6 +433,7 @@ export function ChecklistEditor() {
         `/checklists/${record.id}/finalize`,
         {},
       );
+      clearComplaintDraft();
       setRecord(next);
       await refresh();
       if (next.created_quote && next.redirect_order_id) {
@@ -873,7 +907,10 @@ export function ChecklistEditor() {
                 disabled={locked}
                 rows={4}
                 value={record.complaint}
-                onChange={(e) => set("complaint", e.target.value)}
+                onChange={(e) => {
+                  rememberComplaint(e.target.value);
+                  set("complaint", e.target.value);
+                }}
               />
             </Field>
           </div>
