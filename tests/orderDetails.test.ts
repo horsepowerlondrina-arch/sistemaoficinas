@@ -112,11 +112,15 @@ test("OS details show the requested vehicle and order summary and keep issue con
     "Alterar status",
     "Imprimir PDF",
     "Editar atendimento",
-    "Aprovar OS",
+    "Aguardar Aprovação",
   ];
   const quotePositions = quoteLabels.map((label) => quoteHtml.indexOf(label));
   assert.ok(quotePositions.every((position) => position > quoteActionsStart));
   assert.deepEqual(quotePositions, [...quotePositions].sort((a, b) => a - b));
+  assert.doesNotMatch(quoteHtml, />Aprovar OS<\/button>/);
+  const awaitingHtml = renderOrder(baseOrder({ status: "awaiting_approval" }));
+  assert.match(awaitingHtml, />Aprovar OS<\/button>/);
+  assert.doesNotMatch(awaitingHtml, />Aguardar Aprovação<\/button>/);
   assert.doesNotMatch(quoteHtml, /Reimprimir revisão|Emitir e imprimir|Emitir nova revisão com dados atuais|Revisão \\d/);
 });
 
