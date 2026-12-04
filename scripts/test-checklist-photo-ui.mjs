@@ -189,6 +189,21 @@ try {
   await expect.poll(() => page.locator(".checklist-photo-grid img").evaluateAll(images =>
     images.every(image => image.complete && image.naturalWidth > 0),
   )).toBe(true);
+  // Android may reload the tab while the camera/file picker is open.
+  const complaint = page.getByLabel("Reclamação do cliente");
+  await complaint.fill("Texto ainda não salvo antes de abrir a câmera");
+  await page.reload();
+  await expect(complaint).toHaveValue("Texto ainda não salvo antes de abrir a câmera");
+  expect(writes).toHaveLength(1);
+  await complaint.fill("");
+  await page.reload();
+  await expect(complaint).toHaveValue("");
+  await page.getByRole("button", { name: "Salvar rascunho" }).click();
+  await expect.poll(() => writes.length).toBe(2);
+  await expect(page.getByRole("button", { name: "Salvar rascunho" })).toBeEnabled();
+  persisted.complaint = "Texto salvo no servidor";
+  await page.reload();
+  await expect(complaint).toHaveValue("Texto salvo no servidor");
   expect(await page.evaluate(() => window.photoCspViolations)).toEqual([]);
   expect(errors).toEqual([]);
   if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) throw Error("MOBILE_OVERFLOW");
