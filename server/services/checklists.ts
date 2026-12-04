@@ -8,7 +8,7 @@ import { requireAdmin } from "./payments.js";
 import { normalizePlate } from "./vehicleLookup.js";
 import { appointmentForChecklist } from "./appointments.js";
 import { vehicleFipeFields } from "./vehicleFipeFields.js";
-import { audit, id, saveOrder, scoped } from "./workshop.js";
+import { audit, id, saveOrder, scoped, setOrderPrism } from "./workshop.js";
 import { confirmVehicleModel, catalogAccessState, identifyVehicleModel } from "./repairCatalog.js";
 
 const conditionState = z.enum(["ok", "issue", "unchecked"]);
@@ -319,9 +319,11 @@ export async function finalizeChecklist(
   db: DB,
   ctx: Context,
   checklistId: string,
+  prismNumber?: number,
 ): Promise<Record<string, any>> {
   requireAdmin(ctx);
   return transaction(db, async () => {
+    if (prismNumber !== undefined) await db.lockTenantMutations?.(ctx.tenantId);
     const value = await draft(db, ctx, checklistId);
     if (!String(value.inspector || "").trim())
       throw new Error("Informe quem realizou o checklist.");
@@ -481,6 +483,8 @@ export async function finalizeChecklist(
       order = await scoped(db, "orders", ctx.tenantId, orderId);
       createdQuote = true;
     }
+
+    if (prismNumber !== undefined) await setOrderPrism(db, ctx, order, prismNumber);
 
     const now = new Date().toISOString();
     await db

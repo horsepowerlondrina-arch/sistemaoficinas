@@ -10,6 +10,7 @@ export type WorkshopIdentity = {
  state_registration:string; municipal_registration:string; whatsapp:string; website:string; instagram:string; social_links:string;
  postal_code:string; street:string; number:string; district:string; complement:string; maps_url:string; accent_color:string;
  payment_terms:string; warranty_text:string; default_notes:string; document_footer:string; pix_key:string; receiving_info:string;
+ roof_prism_count:number; roof_prism_enabled:boolean;
  quote_validity_days:number; business_hours:BusinessDay[]; show_document_hours:boolean;
  historical_identity_status?:string;
 };
@@ -22,6 +23,8 @@ export function workshopIdentity(value:Record<string,unknown>={}):WorkshopIdenti
  for(const key of ["name","legal_name","document","phone","email","address","city","state","document_logo",...EXTRA_PROFILE_FIELDS])result[key]=text(key);
  result.accent_color=/^#[0-9a-f]{6}$/i.test(text("accent_color"))?text("accent_color"):"#26364b";
  result.quote_validity_days=Number.isInteger(data.quote_validity_days)?Number(data.quote_validity_days):0;
+ result.roof_prism_count=Number.isInteger(data.roof_prism_count)&&Number(data.roof_prism_count)>0 ? Number(data.roof_prism_count) : 1;
+ result.roof_prism_enabled=data.roof_prism_enabled===true;
  result.show_document_hours=data.show_document_hours!==false;
  result.business_hours=Array.isArray(data.business_hours)?data.business_hours:[];
  if(data.historical_identity_status)result.historical_identity_status=String(data.historical_identity_status);
