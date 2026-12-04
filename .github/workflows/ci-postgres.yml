@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, release/osdrive-cadastro-cobranca-real, feat/hp-definitivo-sistema]
 
 permissions:
   contents: read
