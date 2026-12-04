@@ -1,3 +1,4 @@
+import { workshopIdentity } from "../../shared/workshopIdentity";
 import { VehiclePlate } from "../components/VehiclePlate";
 import { IssuedDocument } from "../components/IssuedDocument";
 import { NumericInput } from "../components/NumericInput";
@@ -281,6 +282,8 @@ export function ChecklistEditor() {
   const [record, setRecord] = useState<Entity | null>(null);
   const [loading, setLoading] = useState(!!id);
   const [busy, setBusy] = useState(false);
+  const [prismNumber, setPrismNumber] = useState("");
+  const prismSettings = workshopIdentity(session.tenant);
   const [error, setError] = useState("");
   const [photoPickerActive, setPhotoPickerActive] = useState(false);
   const [photoProgress, setPhotoProgress] = useState("");
@@ -431,7 +434,7 @@ export function ChecklistEditor() {
       await send(`/checklists/${record.id}`, payload(), "PUT");
       const next = await send(
         `/checklists/${record.id}/finalize`,
-        {},
+        prismSettings.roof_prism_enabled && prismNumber ? { roof_prism_number: Number(prismNumber) } : {},
       );
       clearComplaintDraft();
       setRecord(next);
@@ -1259,6 +1262,13 @@ export function ChecklistEditor() {
           </Field>
         </section>
 
+        {!locked && mayFinalize && prismSettings.roof_prism_enabled && (
+          <section className="panel">
+            <Field label={`Número do prisma (1 a ${prismSettings.roof_prism_count})`}>
+              <input type="number" min={1} max={prismSettings.roof_prism_count} value={prismNumber} onChange={e=>setPrismNumber(e.target.value)} disabled={busy} />
+            </Field>
+          </section>
+        )}
         {!locked && (
           <div className="checklist-final-actions">
             <button

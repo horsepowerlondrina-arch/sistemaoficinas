@@ -228,6 +228,9 @@ export function OrderView() {
         <div className="work-order-summary-item">
           <span>OS</span><strong>#{order.number}</strong>
         </div>
+        {order.roof_prism_number != null && <div className="work-order-summary-item">
+          <span>Prisma</span><strong>{order.roof_prism_number}</strong>
+        </div>}
         <div className="work-order-summary-item">
           <span>Placa</span><VehiclePlate value={displayValue(order.plate, vehicle?.plate, order.guest_plate)} compact />
         </div>

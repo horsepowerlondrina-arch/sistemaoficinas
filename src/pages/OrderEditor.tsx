@@ -405,7 +405,7 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
           }
           description={
             order
-              ? `${order.customer_name} · ${order.brand} ${order.model} · ${order.plate}`
+              ? `${order.customer_name} · ${order.brand} ${order.model} · ${order.plate}${order.roof_prism_number != null ? ` · Prisma ${order.roof_prism_number}` : ""}`
               : "Comece pela pesquisa do cliente ou pela placa. Cliente e placa podem ficar em branco no orçamento."
           }
           actions={
