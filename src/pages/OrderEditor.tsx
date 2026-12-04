@@ -403,23 +403,16 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
               : "Comece pela pesquisa do cliente ou pela placa. Cliente e placa podem ficar em branco no orçamento."
           }
           actions={
-            <>
-              {order && (
-                <button className="button" onClick={() => navigate(`/ordens/${order.id}`)}>
-                  Ver revisões e imprimir
-                </button>
-              )}
-              {!locked && (
-                <button
-                  className="button primary"
-                  disabled={busy}
-                  onClick={save}
-                >
-                  <Save size={17} />
-                  {busy ? "Salvando..." : "Salvar atendimento"}
-                </button>
-              )}
-            </>
+            !locked && (
+              <button
+                className="button primary"
+                disabled={busy}
+                onClick={save}
+              >
+                <Save size={17} />
+                {busy ? "Salvando..." : "Salvar atendimento"}
+              </button>
+            )
           }
         />
       </div>
