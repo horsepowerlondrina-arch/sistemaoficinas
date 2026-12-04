@@ -52,7 +52,7 @@ export function selectReportOrders(
     (!filters.to || day <= filters.to);
   return orders.filter((o) => {
     if (
-      (!includeQuotes && o.status === "quote") ||
+      (!includeQuotes && ["quote", "awaiting_approval"].includes(o.status)) ||
       (filters.statuses.length && !filters.statuses.includes(displayStatus(o)))
     )
       return false;

@@ -1,5 +1,6 @@
 export const statuses = [
   "quote",
+  "awaiting_approval",
   "open",
   "working",
   "ready",
@@ -8,7 +9,8 @@ export const statuses = [
 ] as const;
 export type Status = (typeof statuses)[number];
 export const transitions: Record<Status, Status[]> = {
-  quote: ["open", "cancelled"],
+  quote: ["awaiting_approval", "open", "cancelled"],
+  awaiting_approval: ["quote", "open", "cancelled"],
   open: ["working", "cancelled"],
   working: ["ready", "cancelled"],
   ready: ["completed", "working", "cancelled"],
