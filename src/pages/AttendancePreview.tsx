@@ -56,13 +56,10 @@ export function AttendancePreview() {
     <div hidden={tab !== "settings"}>
     <details className="panel attendance-filters">
       <summary>Configurar WhatsApp</summary>
-      <p>O Atendimento está em demonstração. Prepare um número de teste para validar o envio e recebimento quando a integração estiver disponível.</p>
-      <ol>
-        <li>Abra o aplicativo do OSDrive no painel da Meta e acesse a configuração da API do WhatsApp.</li>
-        <li>Selecione o número de teste da Meta e adicione um celular que você controla como destinatário.</li>
-        <li>Envie a mensagem de teste pelo painel da Meta para confirmar que o celular recebe mensagens.</li>
-      </ol>
-      <a className="button" href="https://developers.facebook.com/apps/" target="_blank" rel="noopener noreferrer">Abrir painel da Meta</a>
+      <p>Teste a autorização na Meta com o número de teste.</p>
+      {location.hostname === "sistema-oficinas-homologacao.vercel.app"
+        ? <a className="button primary" href="/whatsapp-connect.html" target="_blank" rel="noopener noreferrer">Conectar WhatsApp</a>
+        : <p>O teste de conexão está disponível no OSDrive Testes.</p>}
     </details>
     <details className="panel attendance-filters">
       <summary>Configurar colunas</summary>
