@@ -698,7 +698,8 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
   });
   app.post("/api/checklists/:id/finalize", async (req, res) => {
     res.json(
-      await finalizeChecklist(db, res.locals.context, String(req.params.id)),
+      await finalizeChecklist(db, res.locals.context, String(req.params.id),
+        z.number().int().min(1).max(9999).optional().parse(req.body?.roof_prism_number)),
     );
   });
   app.post(
