@@ -113,9 +113,24 @@ try {
     const executionErrors = [];
     const collectError = error => executionErrors.push(error.message);
     page.on("pageerror", collectError);
+    if (entry.id === "os008-awaiting-approval-desktop") {
+      const api = (path) => new URL(path, baseUrl).toString();
+      const created = await page.request.post(api("/api/orders"), { data: {
+        status: "quote", customer_id: null, vehicle_id: null,
+        guest_name: "Cliente Fictício OS-008", guest_plate: "", guest_vehicle: "Veículo fictício",
+        entered_on: new Date().toISOString().slice(0, 10), due_on: "", km: 0,
+        problem: "Aguardando autorização do cliente", notes: "", discount: 0, items: [],
+      } });
+      expect(created.status()).toBe(201);
+      const { id } = await created.json();
+      const transition = await page.request.post(api(`/api/orders/${id}/status`), { data: { status: "awaiting_approval" } });
+      expect(transition.status()).toBe(200);
+    }
     const status = await page.goto(new URL(entry.route, baseUrl).toString(), { waitUntil: "domcontentloaded", timeout: 30000 });
     if (!status?.ok()) throw new Error(`A tela ${entry.id} respondeu HTTP ${status?.status() || "sem resposta"}.`);
     await assertCapturePage(page, entry, expect);
+    if (entry.id === "os008-awaiting-approval-desktop")
+      await expect(page.locator(".order-list-table .badge.awaiting_approval").first()).toHaveText(/Aguardando aprovação/);
     if (entry.id.startsWith("est009-os-private-")) {
       await page.getByRole("button", { name: "Adicionar produtos e serviços" }).click();
       await page.getByRole("button", { name: "Serviços", exact: true }).click();

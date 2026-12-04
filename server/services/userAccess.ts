@@ -77,7 +77,7 @@ export async function assertOrderVisible(
     });
   if (
     ctx.access?.orderScope === "assigned" ||
-    (ctx.access?.profile === "mechanic" && order.status === "quote")
+    (ctx.access?.profile === "mechanic" && ["quote", "awaiting_approval"].includes(order.status))
   ) {
     const match = await db
       .prepare(

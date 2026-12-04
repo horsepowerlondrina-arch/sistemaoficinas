@@ -10,6 +10,18 @@ const expectedCatalogModels = process.env.CATALOG_EXPECT_FULL === "1" ? 7534 : 1
 test("PostgreSQL local: autenticação, oficinas, transações e RLS do catálogo", async t => {
   const db = await createLocalDatabase();
   t.after(()=>db.close());
+  await t.test("OS-008: restrição PostgreSQL aceita aguardando aprovação sem vínculos nem cobrança", async () => {
+    const { adminClient } = await import("../scripts/local-admin");
+    const admin = adminClient(); await admin.connect();
+    try {
+      await admin.query("BEGIN");
+      await admin.query(`INSERT INTO horse_power.orders(id,tenant_id,number,kind,status,entered_on,due_on,km)
+        VALUES('os008-fixture','local-a',9999999,'quote','quote','2026-12-03','',0)`);
+      await admin.query("UPDATE horse_power.orders SET status='awaiting_approval' WHERE id='os008-fixture'");
+      const row = await admin.query("SELECT status,kind,customer_id,vehicle_id FROM horse_power.orders WHERE id='os008-fixture'");
+      assert.deepEqual(row.rows[0], {status:"awaiting_approval",kind:"quote",customer_id:null,vehicle_id:null});
+    } finally { await admin.query("ROLLBACK"); await admin.end(); }
+  });
   await t.test("controle coletivo aposentado não concede catálogo em futuras ativações", async () => {
     const { adminClient } = await import("../scripts/local-admin");
     const admin = adminClient(); await admin.connect();

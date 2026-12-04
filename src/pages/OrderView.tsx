@@ -34,11 +34,12 @@ export function OrderView() {
     [receiptAccountId, setReceiptAccountId] = useState(""),
     [receiptError, setReceiptError] = useState("");
   if (!order) return <Empty title="Atendimento não encontrado" />;
-  const editable = ["quote", "open", "working", "ready"].includes(order.status);
+  const editable = ["quote", "awaiting_approval", "open", "working", "ready"].includes(order.status);
   const customer = data.customers.find((c) => c.id === order.customer_id);
   const vehicle = data.vehicles.find((v) => v.id === order.vehicle_id);
   const statusOptions = [
     ["quote", "Orçamento", "Voltar a OS para o status Orçamento."],
+    ["awaiting_approval", "Aguardando aprovação", "Veículo na oficina, aguardando autorização do cliente."],
     ["open", "OS aberta", "Deixar a OS aberta, antes do início da execução."],
     ["working", "Em execução", "Retomar ou colocar a OS em execução."],
     ["ready", "Pronta para entrega", "Marcar a OS como pronta para entrega."],
@@ -49,13 +50,16 @@ export function OrderView() {
   ] as const;
   const permittedStatusOptions = statusOptions.filter(([value]) => {
     if (value === order.status) return false;
+    if (value === "awaiting_approval" && order.status !== "quote") return false;
+    if (order.status === "awaiting_approval" && !["quote", "open", "cancelled"].includes(value)) return false;
     if (!session.access && session.role !== "owner")
       return ["open", "working", "ready"].includes(order.status) && ["working", "ready"].includes(value);
-    if (order.status === "quote" && !["quote", "cancelled"].includes(value) && !can(session, "orders.edit")) return false;
-    return can(session, value === "cancelled" ? "orders.admin" : value === "completed" ? "orders.finalize" : (order.status === "completed" || value === "quote") ? "orders.reopen" : "orders.status");
+    if (["quote", "awaiting_approval"].includes(order.status) && !["quote", "awaiting_approval", "cancelled"].includes(value) && !can(session, "orders.edit")) return false;
+    return can(session, value === "cancelled" ? "orders.admin" : value === "completed" ? "orders.finalize" : (order.status === "completed" || (value === "quote" && order.status !== "awaiting_approval")) ? "orders.reopen" : "orders.status");
   });
   const next: Record<string, [string, string]> = {
     quote: ["open", "Aprovar OS"],
+    awaiting_approval: ["open", "Aprovar OS"],
     open: ["working", "Iniciar execução"],
     working: ["ready", "Marcar como pronta"],
     ready: ["completed", financeEnabled ? "Finalizar OS e receber" : "Finalizar OS"],
@@ -72,13 +76,13 @@ export function OrderView() {
   const mileageLabel = mileage > 0 ? mileage.toLocaleString("pt-BR") + " km" : "Não informado";
   const engineVersion = displayValue(vehicle?.engine, vehicle?.motorization, vehicle?.motor, vehicle?.version, vehicle?.trim, order.engine, order.motorization, order.version);
   async function transition() {
-    if (order && !["quote", "cancelled"].includes(confirm) && (!order.customer_id || !order.vehicle_id)) {
+    if (order && !["quote", "awaiting_approval", "cancelled"].includes(confirm) && (!order.customer_id || !order.vehicle_id)) {
       notify("Informe o cliente e o veículo no atendimento e depois aprove a OS.");
       setConfirm("");
       navigate(`/ordens/${id}/editar`);
       return;
     }
-    if (order!.status === "quote" && !["quote", "cancelled"].includes(confirm) &&
+    if (["quote", "awaiting_approval"].includes(order!.status) && !["quote", "awaiting_approval", "cancelled"].includes(confirm) &&
       (!approvalDueOn || approvalDueOn < order!.entered_on)) {
       setError("Informe uma previsão de entrega a partir da data de entrada.");
       return;
@@ -89,7 +93,7 @@ export function OrderView() {
       const result = await send(`/orders/${id}/status`, {
         status: confirm,
         ...(basicPaidReopen ? { reversal_reason: reversalReason.trim() } : {}),
-        ...(order!.status === "quote" && !["quote", "cancelled"].includes(confirm)
+        ...(["quote", "awaiting_approval"].includes(order!.status) && !["quote", "awaiting_approval", "cancelled"].includes(confirm)
           ? { due_on: approvalDueOn }
           : {}),
       });
@@ -248,7 +252,7 @@ export function OrderView() {
         <div className="work-order-summary-item">
           <span>Data de entrada</span><strong>{order.entered_on ? dateLabel(order.entered_on) : "Não informado"}</strong>
         </div>
-        {order.status !== "quote" && <div className="work-order-summary-item">
+        {!["quote", "awaiting_approval"].includes(order.status) && <div className="work-order-summary-item">
           <span>Previsão de entrega</span><strong>{order.due_on ? dateLabel(order.due_on) : "Não informado"}</strong>
         </div>}
         <div className="work-order-summary-item">
@@ -311,7 +315,7 @@ export function OrderView() {
       <section className="panel work-order-section">
         <div className="section-heading">
           <h2>Observações para a equipe</h2>
-          {can(session,"orders.notes") && order.status !== "quote" && editable && (
+          {can(session,"orders.notes") && !["quote", "awaiting_approval"].includes(order.status) && editable && (
             <button
               className="text-button no-print"
               onClick={() => {
@@ -414,7 +418,7 @@ export function OrderView() {
           }
           onClose={() => !busy && setConfirm("")}
         >
-          {order.status === "quote" && !["quote", "cancelled"].includes(confirm) && (
+          {["quote", "awaiting_approval"].includes(order.status) && !["quote", "awaiting_approval", "cancelled"].includes(confirm) && (
             <div className="modal-body">
               <Field label="Previsão de entrega">
                 <input type="date" min={order.entered_on} value={approvalDueOn} onChange={(event) => setApprovalDueOn(event.target.value)} />
@@ -439,7 +443,7 @@ export function OrderView() {
             </button>
             <button
               className="button primary"
-              disabled={busy || (basicPaidReopen && reversalReason.trim().length < 10) || (order.status === "quote" && !["quote", "cancelled"].includes(confirm) && (!approvalDueOn || approvalDueOn < order.entered_on))}
+              disabled={busy || (basicPaidReopen && reversalReason.trim().length < 10) || (["quote", "awaiting_approval"].includes(order.status) && !["quote", "awaiting_approval", "cancelled"].includes(confirm) && (!approvalDueOn || approvalDueOn < order.entered_on))}
               onClick={transition}
             >
               {busy ? "Processando..." : basicPaidReopen ? "Estornar e reabrir" : "Confirmar"}

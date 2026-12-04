@@ -2975,6 +2975,20 @@
       "freshness": "atual",
       "reason": "Captura do GitHub Actions 47113885541, artifact order-vehicle-document, revisada visualmente.",
       "driver": "csp-enforcement-interface"
+    },
+    {
+      "id": "os008-awaiting-approval-desktop",
+      "module": "07-ordens-servico",
+      "title": "OS aguardando aprovação",
+      "description": "Lista da oficina fictícia com orçamento em Aguardando aprovação, após transição pela API no PostgreSQL temporário.",
+      "route": "/ordens",
+      "kind": "Status",
+      "viewport": "desktop",
+      "status": "pendente",
+      "image": "docs/mapeamento-visual/capturas/07-ordens-servico/os008-awaiting-approval-desktop.png",
+      "updatedAt": null,
+      "commit": null,
+      "reason": "Captura real programada no CI com PostgreSQL 17 temporário; incorporar o PNG após revisar o artefato."
     }
   ],
   "flows": [
