@@ -16,4 +16,3 @@ for (const name of ["index", "contato"]) {
 }
 console.log("Public site and management entry verified.");
 
-await import("./prepare-whatsapp-connect.mjs");
