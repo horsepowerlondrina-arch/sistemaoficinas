@@ -72,7 +72,7 @@
       "destination": "/client.html"
     },
     {
-      "source": "/((?!api/|assets/|brand/|downloads/|site/|favicon|whatsapp-connect\\.html$|privacidade\\.html$).*)",
+      "source": "/((?!api/|assets/|brand/|downloads/|site/|favicon|privacidade\\.html$).*)",
       "destination": "/app.html"
     }
   ],
@@ -110,7 +110,7 @@
       ]
     },
     {
-      "source": "/((?!whatsapp-connect\\.html$).*)",
+      "source": "/(.*)",
       "has": [
         {
           "type": "host",
@@ -125,21 +125,6 @@
         {
           "key": "Content-Security-Policy",
           "value": "default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https:; worker-src 'self' blob:; report-uri /api/csp-reports; report-to csp-test"
-        }
-      ]
-    },
-    {
-      "source": "/whatsapp-connect.html",
-      "has": [
-        {
-          "type": "host",
-          "value": "sistema-oficinas-homologacao.vercel.app"
-        }
-      ],
-      "headers": [
-        {
-          "key": "Content-Security-Policy",
-          "value": "default-src 'none'; script-src 'self' https://connect.facebook.net; connect-src https://www.facebook.com https://graph.facebook.com; frame-src https://www.facebook.com; img-src https://www.facebook.com https://www.facebook.net; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
         }
       ]
     }

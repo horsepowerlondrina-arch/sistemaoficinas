@@ -14,15 +14,9 @@ const matchingHeaders = (name) => config.headers.flatMap(rule => rule.headers
   .filter(header => header.key.toLowerCase() === name.toLowerCase())
   .map(header => ({ rule, value: header.value })));
 
-const policies = matchingHeaders("Content-Security-Policy");
-assert.equal(policies.length, 2);
-const pilot = policies.find(item => item.rule.source === "/whatsapp-connect.html");
-assert.ok(pilot);
-assert.deepEqual(pilot.rule.has, hostCondition);
-assert.match(pilot.value, /script-src 'self' https:\/\/connect\.facebook\.net;/);
-assert.doesNotMatch(pilot.value, /unsafe-inline|unsafe-eval/);
-const enforced = policies.filter(item => item !== pilot);
-assert.equal(enforced[0].rule.source, "/((?!whatsapp-connect\\.html$).*)");
+const enforced = matchingHeaders("Content-Security-Policy");
+assert.equal(enforced.length, 1, "Expected exactly one enforcing CSP rule");
+assert.equal(enforced[0].rule.source, "/(.*)");
 assert.deepEqual(enforced[0].rule.has, hostCondition);
 assert.equal(enforced[0].rule.missing, undefined);
 const policy = enforced[0].value;
