@@ -170,6 +170,8 @@ export async function listOrders(db: DB, tenant: string): Promise<Row[]> {
  v.year vehicle_year,v.model_year vehicle_model_year,
  CASE WHEN EXISTS (SELECT 1 FROM checklists cl WHERE cl.tenant_id=o.tenant_id AND cl.order_id=o.id AND cl.status='completed') THEN 1 ELSE 0 END has_completed_checklist,
  r.id receivable_id,r.status payment_status,
+ CASE WHEN o.status='cancelled' THEN (SELECT MAX(a.created_at) FROM audit_events a
+   WHERE a.tenant_id=o.tenant_id AND a.entity_id=o.id AND a.action IN ('order.cancelled','order.reopened.cancelled')) END cancelled_on,
  CASE WHEN o.status='completed' AND r.status='open' THEN 'awaiting_payment' ELSE o.status END display_status
  FROM orders o LEFT JOIN customers c ON c.id=o.customer_id AND c.tenant_id=o.tenant_id
  LEFT JOIN vehicles v ON v.id=o.vehicle_id AND v.tenant_id=o.tenant_id
