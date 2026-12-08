@@ -117,10 +117,21 @@ export async function invalidateOrderShares(
   db: DB,
   ctx: Context,
   orderId: string,
+  preserveLiveLinks = false,
 ) {
+  if (preserveLiveLinks) {
+    await db.prepare("UPDATE orders SET public_updated_at=? WHERE tenant_id=? AND id=?")
+      .run(new Date().toISOString(), ctx.tenantId, orderId);
+  }
   const result = await db
     .prepare(
-      "UPDATE public_shares SET revoked=1 WHERE tenant_id=? AND order_id=? AND revoked=0",
+      `UPDATE public_shares SET revoked=1 WHERE tenant_id=? AND order_id=? AND revoked=0
+        ${preserveLiveLinks ? `AND (document_revision IS NULL OR (
+          document_revision <> 0 AND EXISTS (
+            SELECT 1 FROM orders WHERE orders.tenant_id=public_shares.tenant_id
+              AND orders.id=public_shares.order_id AND orders.identity_legacy=1
+          )
+        ))` : ""}`,
     )
     .run(ctx.tenantId, orderId);
   const revoked = Number(result.changes);
@@ -456,13 +467,16 @@ export async function saveOrder(
     }
     const total = totalOf(items, input.discount);
     const orderId = record || id();
-    const changed =
+    const recipientChanged =
       !!old &&
       (String(old.customer_id || "") !== String(customerId || "") ||
         String(old.vehicle_id || "") !== String(vehicleId || "") ||
         String(old.guest_name || "") !== String(input.guest_name || "") ||
         String(old.guest_plate || "") !== String(input.guest_plate || "") ||
-        String(old.guest_vehicle || "") !== String(input.guest_vehicle || "") ||
+        String(old.guest_vehicle || "") !== String(input.guest_vehicle || ""));
+    const changed =
+      !!old &&
+      (recipientChanged ||
         String(old.entered_on || "") !== String(input.entered_on || "") ||
         String(old.due_on || "") !== String(dueOn || "") ||
         Number(old.km || 0) !== Number(input.km || 0) ||
@@ -548,7 +562,13 @@ export async function saveOrder(
           item.cost,
           item.service_snapshot || '',
         );
-    if (changed){await invalidateOrderShares(db, ctx, orderId);if(ctx.access)await db.prepare("UPDATE discount_requests SET status='invalidated' WHERE tenant_id=? AND order_id=? AND status='pending'").run(ctx.tenantId,orderId);}
+    if (changed) {
+      await invalidateOrderShares(db, ctx, orderId, !recipientChanged);
+      if (ctx.access) {
+        await db.prepare("UPDATE discount_requests SET status='invalidated' WHERE tenant_id=? AND order_id=? AND status='pending'")
+          .run(ctx.tenantId, orderId);
+      }
+    }
     if (changingVehicle) {
       const archived = await audit(db, ctx, `order.vehicle_changed:${String(old.vehicle_id || "")}:${String(vehicleId || "")}:items_removed:${previous.length}`, orderId,
         { previous_order: old, previous_items: previous, vehicle_id: vehicleId });
@@ -774,7 +794,7 @@ export async function transitionOrder(
         ctx.tenantId,
         record,
       );
-    await invalidateOrderShares(db, ctx, record);
+    await invalidateOrderShares(db, ctx, record, status !== "cancelled");
     await audit(
       db,
       ctx,
