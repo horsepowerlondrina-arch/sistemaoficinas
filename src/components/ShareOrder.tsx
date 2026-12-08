@@ -30,8 +30,8 @@ export function ShareOrder({ order, shopName, customerPhone, onOpenWhatsApp, sho
     [message, setMessage] = useState("");
   const text = (link: string, type: string) =>
     `Olá${order.customer_name && order.customer_name !== "Cliente não informado" ? ", " + order.customer_name.split(" ")[0] : ""}! Aqui é da ${shopName || session.tenant.name}.\n\n${type === "quote" ? `Sua OS #${order.number} está em orçamento. Total: ${money(order.total)}.` : type === "completed" ? `Sua OS #${order.number}${order.plate ? `, referente ao veículo ${order.plate},` : ""} foi finalizada. Agradecemos pela confiança!` : type === "ready" ? `O serviço do seu veículo ${order.plate} foi concluído. Entre em contato para combinar a retirada.` : `Confira a atualização do atendimento #${order.number} do seu veículo ${order.plate}.`}\n\n${type === "completed" ? "Confira os detalhes da OS e os pagamentos registrados" : "Veja os serviços, peças e valores"}: ${link}\n\nQualquer dúvida, estamos à disposição!`;
-  async function getLink(reuseActive = false) {
-    const share = await send(`/orders/${order.id}/share`, reuseActive ? { reuse_active: true } : {});
+  async function getLink() {
+    const share = await send(`/orders/${order.id}/share`, { reuse_active: true });
     const base = share.public_origin || window.location.origin;
     const url = new URL(share.path, base);
     url.searchParams.set("preview", "2");
@@ -47,7 +47,7 @@ export function ShareOrder({ order, shopName, customerPhone, onOpenWhatsApp, sho
     tab.opener = null;
     setOpeningLink(true);
     try {
-      const { link } = await getLink(true);
+      const { link } = await getLink();
       tab.location.replace(link);
     } catch (e) {
       tab.close();
@@ -132,9 +132,9 @@ export function ShareOrder({ order, shopName, customerPhone, onOpenWhatsApp, sho
                   />
                 </Field>
                 <p className="muted">
-                  Este link abre um documento imutável e expira em 30 dias
+                  Este link expira em 30 dias
                   {expiresAt ? ` (em ${new Date(expiresAt).toLocaleDateString("pt-BR")})` : ""}.
-                  Compartilhar novamente cria um token novo; links revogados não são reativados.
+                  Ao compartilhar novamente, o endereço é reaproveitado enquanto o link estiver ativo.
                   Você também pode desativar os links da OS manualmente.
                 </p>
                 {!publicReady && (
