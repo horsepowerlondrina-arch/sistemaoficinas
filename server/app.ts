@@ -1411,7 +1411,7 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
       await db
         .prepare("UPDATE orders SET notes=? WHERE tenant_id=? AND id=?")
         .run(notes, ctx.tenantId, record);
-      await invalidateOrderShares(db, ctx, record);
+      await invalidateOrderShares(db, ctx, record, true);
       await audit(db, ctx, "order.notes_updated", record);
     });
     res.json({ ok: true });

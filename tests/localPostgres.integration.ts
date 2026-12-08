@@ -314,7 +314,7 @@ test("PostgreSQL local: autenticação, oficinas, transações e RLS do catálog
   });
   await t.test("OS-006: PDF atual, revogação, renovação e isolamento de links públicos",async()=>{
     const { saveWorkshopProfile,getWorkshopProfile }=await import("../server/services/workshopProfile");
-    const { createShare,readShare }=await import("../server/services/sharing");
+    const { createShare,openOrderShare,readShare }=await import("../server/services/sharing");
     const { invalidateOrderShares,saveOrder }=await import("../server/services/workshop");
     const { issueDocument,readDocument,documentHistory }=await import("../server/services/documents");
     const { workshopLogo }=await import("./fixtures/workshopLogo");
@@ -349,35 +349,31 @@ test("PostgreSQL local: autenticação, oficinas, transações e RLS do catálog
         assert.equal(originalRevision,0);
         assert.equal((await documentHistory(db,ctx,"order",order)).revisions.length,0);
 
-        // Repeated sharing creates a fresh token without revoking or reactivating the previous one.
         const sameData=await saveOrder(db,ctx,input(),order);
         assert.equal(sameData,order);
-        assert.ok(await readShare(db,firstToken));
-        const second=await createShare(db,ctx,order);
-        const secondToken=second.path.slice(3);
-        assert.notEqual(secondToken,firstToken);
-        assert.ok(await readShare(db,firstToken));
-        assert.ok(await readShare(db,secondToken));
+        assert.equal((await openOrderShare(db,ctx,order)).path,first.path);
+        assert.equal((await readShare(db,firstToken) as {updated_at?:string}).updated_at,undefined);
 
         await saveWorkshopProfile(db,ctx,{name:profile.name+" Atualizada"});
         assert.equal((await readShare(db,firstToken))!.shop.name,profile.name+" Atualizada");
-        assert.equal(Number(second.document.revision),0);
         assert.equal((await getWorkshopProfile(db,ctx)).document_logo,profile.logo);
 
-        // A real order edit immediately revokes every previous public link.
-        await saveOrder(db,ctx,input("Descrição atualizada"),order);
-        assert.equal(await readShare(db,firstToken),null);
-        assert.equal(await readShare(db,secondToken),null);
+        await saveOrder(db,ctx,{...input("Descrição atualizada"),km:42100},order);
+        const live=await readShare(db,firstToken);
+        assert.ok(live && "km" in live);
+        assert.equal(live.km,42100);
+        assert.ok(live.updated_at && Number.isFinite(Date.parse(live.updated_at)));
+        assert.equal((await openOrderShare(db,ctx,order)).path,first.path);
         assert.equal((await documentHistory(db,ctx,"order",order)).revisions.length,0);
         const currentPdf=await issueDocument(db,ctx,"order",order,true);
         assert.equal(currentPdf.order.notes,"Descrição atualizada");
         assert.equal(currentPdf.revision,0);
 
-        const renewed=await createShare(db,ctx,order);
+        await saveOrder(db,ctx,{...input("Descrição atualizada"),guest_name:"Outro cliente fictício"},order);
+        assert.equal(await readShare(db,firstToken),null);
+        const renewed=await openOrderShare(db,ctx,order);
         const renewedToken=renewed.path.slice(3);
         assert.notEqual(renewedToken,firstToken);
-        assert.notEqual(renewedToken,secondToken);
-        assert.equal(renewed.document.revision,0);
         assert.equal((await readShare(db,renewedToken))!.shop.name,profile.name+" Atualizada");
         const remaining=Date.parse(renewed.expires_at)-Date.now();
         assert.ok(remaining>29*24*60*60*1000 && remaining<=30*24*60*60*1000);
@@ -397,7 +393,7 @@ test("PostgreSQL local: autenticação, oficinas, transações e RLS do catálog
         const retained=await db.withTenantRead(profile.tenant,async()=>db.prepare(
           "SELECT token_hash,revoked,expires_at FROM public_shares WHERE tenant_id=? AND order_id=? ORDER BY expires_at",
         ).all(profile.tenant,order));
-        assert.equal(retained.length,3);
+        assert.equal(retained.length,2);
         assert.ok(retained.every((row:any)=>Number(row.revoked)===1));
         const history=await documentHistory(db,ctx,"order",order);
         assert.equal(history.revisions.length,0);
