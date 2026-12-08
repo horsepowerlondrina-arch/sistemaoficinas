@@ -18,3 +18,6 @@
 .agenda-outside-hours h3 { margin-top: 0; }
 .agenda-outside-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; margin-top: 12px; }
 .agenda-outside-list .agenda-booking { padding: 12px; background: white; border: 1px solid #e4d8b9; border-radius: 6px; }
+
+.agenda-customer-matches { display: grid; gap: 6px; min-width: 0; }
+.agenda-customer-matches .button { white-space: normal; text-align: left; overflow-wrap: anywhere; }

@@ -51,6 +51,7 @@ export function Agenda() {
   const [end, setEnd] = useState("");
   const [formError, setFormError] = useState("");
   const [customerName, setCustomerName] = useState("");
+  const [customerId, setCustomerId] = useState("");
   const [phone, setPhone] = useState("");
   const [time, setTime] = useState("");
   const [services, setServices] = useState("");
@@ -94,8 +95,13 @@ export function Agenda() {
     !mechanics.some(m => m.id === p.id) && visibleRows.some(row => row.professional_id === p.id))];
   if (visibleRows.some(row => !gridRows.some(p => p.id === row.professional_id)))
     gridRows.push({ id: "", name: "Sem mecânico atribuído" });
-  const knownVehicle = data.vehicles.find(v => normalize(String(v.plate || "")) === checkedPlate);
+  const knownVehicle = checkedPlate ? data.vehicles.find(v => normalize(String(v.plate || "")) === checkedPlate) : undefined;
   const knownCustomer = data.customers.find(c => c.id === knownVehicle?.customer_id);
+  const selectedCustomer = data.customers.find(c => c.id === customerId);
+  const nameQuery = customerName.trim().toLocaleLowerCase("pt-BR");
+  const customerMatches = !knownVehicle && !selectedCustomer && nameQuery.length >= 2
+    ? data.customers.filter(c => c.active && c.name.toLocaleLowerCase("pt-BR").includes(nameQuery)).slice(0, 6)
+    : [];
 
   const load = async () => {
     if (selectedDay.current !== day) return;
@@ -118,14 +124,15 @@ export function Agenda() {
   const save = async (event: FormEvent) => {
     event.preventDefault();
     if (creationUnavailable) { setFormError(creationUnavailable); return; }
-    if (!checkedPlate) { setFormError("Informe uma placa válida para pesquisar o cadastro."); return; }
+    if (plate && !checkedPlate) { setFormError("Informe uma placa brasileira válida ou deixe a placa em branco."); return; }
     if (!day || !working) { setFormError("Selecione um dia de atendimento em Configurações ou na Agenda."); return; }
     setBusy(true); setFormError("");
     try {
       await send("/agenda", { starts_at: `${day}T${time}`, ends_at: `${day}T${end}`, professional_id: professional,
-        plate: checkedPlate, customer_name: knownCustomer?.name || customerName,
-        phone: knownCustomer?.phone || phone, planned_services: services });
-      setCreating(false); setPlate(""); setCustomerName(""); setPhone("");
+        plate: checkedPlate, customer_id: knownVehicle ? undefined : customerId || undefined,
+        customer_name: knownCustomer?.name || customerName,
+        phone: knownCustomer?.phone || selectedCustomer?.phone || phone, planned_services: services });
+      setCreating(false); setPlate(""); setCustomerName(""); setCustomerId(""); setPhone("");
       setTime(""); setEnd(""); setServices("");
       await load(); notify("Veículo agendado.");
     } catch (e) { setFormError((e as Error).message); }
@@ -133,7 +140,7 @@ export function Agenda() {
   };
   const cancel = async (row: Appointment) => {
     if (!maySchedule) return;
-    if (!window.confirm(`Cancelar o agendamento de ${row.plate}?`)) return;
+    if (!window.confirm(`Cancelar o agendamento de ${row.plate || row.customer_name}?`)) return;
     setBusy(true); setError("");
     try { await send(`/agenda/${row.id}/cancel`, {}); await load(); notify("Agendamento cancelado."); }
     catch (e) { setError((e as Error).message); }
@@ -141,7 +148,7 @@ export function Agenda() {
   };
 
   const renderBooking = (row: Appointment, outside = false) => <div key={row.id} className="agenda-booking">
-                    <VehiclePlate value={row.plate} compact/>
+                    {row.plate ? <VehiclePlate value={row.plate} compact/> : <span className="muted">Placa a informar</span>}
                     <strong>{row.starts_at.slice(11)}–{row.ends_at.slice(11)}</strong>
                     <span>{row.customer_name}</span><span>{row.planned_services}</span>
                     {outside && <span className="muted">{data.professionals.find(p => p.id === row.professional_id)?.name || "Sem mecânico atribuído"}</span>}
@@ -201,9 +208,27 @@ export function Agenda() {
     </section>
     {creating && <Modal title="Novo agendamento" onClose={() => setCreating(false)}>
       <form onSubmit={save} className="modal-body agenda-form">
-        <label>Placa<VehiclePlateInput value={plate} onChange={event => { setPlate(normalize(event.target.value)); }} maxLength={7} placeholder="ABC1D23" required/></label>
         {formError && <div className="error-box" role="alert">{formError}</div>}
-        {checkedPlate && (knownVehicle ? <div className="agenda-found"><p>Veículo encontrado: {knownVehicle.brand} {knownVehicle.model} · {knownCustomer?.name}</p>{!knownCustomer?.phone && <label>Telefone para contato<input type="tel" value={phone} onChange={event => setPhone(event.target.value)} required/></label>}</div> : <div className="agenda-manual"><p>Veículo não encontrado. Informe os dados para este agendamento; o cadastro definitivo será feito no checklist.</p><label>Nome do cliente<input value={customerName} onChange={event => setCustomerName(event.target.value)} required minLength={2}/></label><label>Telefone<input type="tel" value={phone} onChange={event => setPhone(event.target.value)} required/></label></div>)}
+        {knownVehicle ? (
+          <div className="agenda-found">
+            <p>Veículo encontrado: {knownVehicle.brand} {knownVehicle.model} · {knownCustomer?.name}</p>
+            {!knownCustomer?.phone && <label>Telefone para contato<input type="tel" value={phone} onChange={event => setPhone(event.target.value)} required/></label>}
+          </div>
+        ) : (
+          <>
+            <label>Nome do cliente<input value={customerName} onChange={event => {
+              setCustomerName(event.target.value); setCustomerId("");
+            }} required minLength={2} maxLength={150}/></label>
+            {customerMatches.length > 0 && <div className="agenda-customer-matches" role="group" aria-label="Clientes cadastrados">
+              {customerMatches.map(customer => <button key={customer.id} type="button" className="button" onClick={() => {
+                setCustomerId(customer.id); setCustomerName(customer.name);
+              }}>{customer.name}{customer.phone ? ` · ${customer.phone}` : ""}</button>)}
+            </div>}
+            {selectedCustomer && <p className="muted">Cliente cadastrado selecionado</p>}
+            {!selectedCustomer?.phone && <label>{checkedPlate ? "Telefone" : "Telefone (opcional)"}<input type="tel" value={phone} onChange={event => setPhone(event.target.value)} required={Boolean(checkedPlate)}/></label>}
+          </>
+        )}
+        <label>Placa (opcional)<VehiclePlateInput value={plate} onChange={event => setPlate(normalize(event.target.value))} maxLength={7} placeholder="ABC1D23"/></label>
         <div className="agenda-form-row">
           <label>Data<select value={day} onChange={event => setSelected(event.target.value)} required>
             <option value="">Selecione um dia de atendimento</option>
@@ -216,7 +241,7 @@ export function Agenda() {
           <label>Horário inicial<input type="time" value={time} min={working?.open} max={working?.close} onChange={event => setTime(event.target.value)} required/></label>
           <label>Horário final<input type="time" value={end} min={working?.open} max={working?.close} onChange={event => setEnd(event.target.value)} required/></label>
         </div>
-        <label>Serviços previstos<textarea value={services} onChange={event => setServices(event.target.value)} placeholder="Descreva o relato do cliente e os serviços prováveis" required minLength={2} maxLength={2000}/></label>
+        <label>{checkedPlate ? "Serviços previstos" : "Serviços previstos (opcional)"}<textarea value={services} onChange={event => setServices(event.target.value)} placeholder="Descreva o relato do cliente e os serviços prováveis" required={Boolean(checkedPlate)} minLength={checkedPlate ? 2 : undefined} maxLength={2000}/></label>
         <p className="muted">A reserva pode atravessar o intervalo. Escolha o início e o fim em horários de atendimento.</p>
         <div className="modal-actions"><button className="button" type="button" onClick={() => setCreating(false)}>Voltar</button><button className="button primary" type="submit" disabled={busy}>{busy ? "Salvando..." : "Salvar agendamento"}</button></div>
       </form>

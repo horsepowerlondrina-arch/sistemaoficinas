@@ -44,11 +44,19 @@ try {
     entry("closed","2026-11-24","10:00","11:00","ABC1D26","Reserva de dia fechado"),
   ];
   let slowMonday=false, releaseMonday;
+  const bookingRequests=[];
   await page.route("**/api/**",async route=>{
     const url=new URL(route.request().url());
     if(url.pathname==="/api/agenda"&&route.request().method()==="GET"){
       if(slowMonday&&url.searchParams.get("date")==="2026-11-23")await new Promise(resolve=>{releaseMonday=resolve;});
       return route.fulfill({json:appointments.filter(a=>a.starts_at.startsWith(url.searchParams.get("date")))});
+    }
+    if(url.pathname==="/api/agenda"&&route.request().method()==="POST"){
+      const booking=route.request().postDataJSON();
+      bookingRequests.push(booking);
+      const id="name-booking-"+bookingRequests.length;
+      appointments.push({...booking,id,status:"scheduled",checklist_id:null});
+      return route.fulfill({json:{id}});
     }
     if(url.pathname==="/api/agenda/closed/cancel"&&route.request().method()==="POST"){appointments=appointments.filter(a=>a.id!=="closed");return route.fulfill({json:{ok:true}})}
     if (/^\/api\/(customers\/c1|vehicles\/v1)\/history$/.test(url.pathname)) {
@@ -74,7 +82,18 @@ try {
   await free.click();
   await expect(page.getByLabel("Horário inicial")).toHaveValue("10:00");
   await page.screenshot({path:resolve(output,"agenda-novo-desktop.png"),fullPage:true});
-  await page.getByRole("button",{name:"Voltar",exact:true}).click();
+  await page.getByLabel("Nome do cliente").fill("Cliente Avulso Fictício");
+  await page.getByRole("button",{name:"Salvar agendamento"}).click();
+  await expect(page.getByText("Cliente Avulso Fictício",{exact:true})).toBeVisible();
+  expect(bookingRequests[0]).toMatchObject({plate:"",phone:"",planned_services:"",customer_name:"Cliente Avulso Fictício"});
+  expect(bookingRequests[0].customer_id).toBeUndefined();
+  await page.getByRole("button",{name:"Agendar Mecânico Fictício às 10:30"}).click();
+  await page.getByLabel("Nome do cliente").fill("Cliente Fictício com Nome");
+  await page.getByRole("group",{name:"Clientes cadastrados"}).getByRole("button").click();
+  await expect(page.getByText("Cliente cadastrado selecionado")).toBeVisible();
+  await page.getByRole("button",{name:"Salvar agendamento"}).click();
+  await expect.poll(()=>bookingRequests.length).toBe(2);
+  expect(bookingRequests[1]).toMatchObject({plate:"",customer_id:"c1"});
   await page.getByRole("button",{name:/terça-feira.*fechado/i}).click();
   await expect(outside.getByText("Reserva de dia fechado")).toBeVisible();
   await expect(page.getByRole("button",{name:"Novo agendamento"})).toBeDisabled();
