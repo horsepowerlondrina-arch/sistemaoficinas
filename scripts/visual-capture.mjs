@@ -139,7 +139,12 @@ try {
         await expect(page.locator(".order-item").filter({ hasText: "Alinhamento Fictício" })).toHaveCount(2);
         const first = page.locator(".order-item").filter({ hasText: "Alinhamento Fictício" }).first();
         await first.getByRole("spinbutton", { name: "Quantidade" }).fill("2");
-        await first.getByRole("spinbutton", { name: "Valor unitário (R$)" }).fill("150");
+        await first.getByRole("button", { name: "Editar valores de Alinhamento Fictício" }).click();
+        const values = page.getByRole("dialog", { name: "Editar valores de Alinhamento Fictício" });
+        await values.getByRole("spinbutton", { name: "Custo de terceiros (R$)" }).fill("45");
+        await values.getByRole("spinbutton", { name: "Preço de venda (R$)" }).fill("150");
+        await values.getByRole("button", { name: "Aplicar valores" }).click();
+        await expect(first.getByText(/Custo neste atendimento:.*45,00/)).toBeVisible();
         await expect(first.getByText("R$ 300,00")).toBeVisible();
         await page.getByRole("heading", { name: "Serviços da Oficina" }).click();
       } else {

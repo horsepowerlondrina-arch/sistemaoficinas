@@ -479,11 +479,20 @@ test("snapshot de serviço próprio mantém nome, descrição, preço configurad
     await saveOrder(f.db, ctx, {
       status: "quote", customer_id: "c", vehicle_id: "v",
       entered_on: "2026-10-25", due_on: "2026-10-26", km: 0,
-      discount: 0, notes: "", problem: "", items: [after],
+      discount: 0, notes: "", problem: "", items: [{ ...after, price: 8500, manual_price: 8500, cost_override: 2750 }],
     }, orderId);
     const updated = (await listOrders(f.db, "a")).find((o) => o.id === orderId)!;
     assert.equal(updated.due_on, "");
     assert.equal(updated.items[0].id, after.id);
+    assert.equal(updated.items[0].cost, 2750);
+    assert.equal(updated.items[0].price, 8500);
+    assert.equal(updated.items[0].service_details.cost, 2750);
+    assert.equal(updated.items[0].service_details.cost_known, true);
+    assert.equal(updated.items[0].service_details.calculated_price, 8500);
+    assert.equal(updated.items[0].service_details.fixed_price, 6400);
+    const currentCatalog = f.db.prepare("SELECT price,cost FROM workshop_services WHERE id=?").get(service);
+    assert.equal(currentCatalog?.price, 9900);
+    assert.equal(currentCatalog?.cost, 1200);
     assert.equal(updated.items[0].service_details.commercial_category_id, null);
   } finally {
     f.db.close();
