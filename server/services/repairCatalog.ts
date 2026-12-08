@@ -841,6 +841,7 @@ export async function resolveService(
   }
   if (!snapshot) throw new Error("Escolha um serviço válido.");
   if (snapshot.source === "manual" && snapshot.service_type === "private") {
+    const costOverride = cents.optional().parse(input.cost_override);
     const configuredPrice = Number(snapshot.fixed_price || 0);
     const chargedPrice = Number(selected.manual_price ?? configuredPrice);
     if (!Number.isSafeInteger(chargedPrice) || chargedPrice < 0)
@@ -852,8 +853,8 @@ export async function resolveService(
       commercial_category_name: "",
       execution: "internal",
       minutes: 0,
-      cost: Number(snapshot.cost || 0),
-      cost_known: snapshot.cost_known !== false,
+      cost: costOverride ?? Number(snapshot.cost || 0),
+      cost_known: costOverride !== undefined || snapshot.cost_known !== false,
       calculated_price: chargedPrice,
       price_override: chargedPrice !== configuredPrice,
     };
