@@ -68,3 +68,37 @@ test("Placa cadastrada reutiliza cliente, e horário fora do expediente é recus
   assert.equal(row?.phone, "43988888888");
   await assert.rejects(createAppointment(db, owner, { ...input, starts_at: `${day}T17:30`, ends_at: `${day}T18:30` }), /horário de atendimento/);
 });
+
+test("Agenda aceita só o nome e registra a placa na chegada", async () => {
+  const db = fixture();
+  try {
+    db.prepare("INSERT INTO customers(id,tenant_id,name,phone) VALUES(?,?,?,?)")
+      .run("existing", "t", "Cliente cadastrado", "");
+    db.prepare("INSERT INTO customers(id,tenant_id,name,phone) VALUES(?,?,?,?)")
+      .run("foreign", "other", "Cliente de outra oficina", "");
+    const { plate, phone, planned_services, ...booking } = input;
+    await assert.rejects(createAppointment(db, owner, { ...booking, customer_id: "foreign" }), /cliente ativo da oficina/);
+    const provisional = await createAppointment(db, owner, booking);
+    await assert.rejects(createAppointment(db, owner, { ...booking, customer_name: "Outro cliente" }), /já tem agendamento/);
+    const linked = await createAppointment(db, owner, { ...booking, professional_id: "second", customer_id: "existing", customer_name: "" });
+    const rows = await listAppointments(db, owner, day);
+    assert.equal(rows.find(row => row.id === provisional.id)?.plate, "");
+    assert.equal(rows.find(row => row.id === provisional.id)?.customer_id, null);
+    assert.equal(rows.find(row => row.id === linked.id)?.customer_id, "existing");
+    assert.equal(rows.find(row => row.id === linked.id)?.customer_name, "Cliente cadastrado");
+    assert.equal(rows.find(row => row.id === linked.id)?.phone, "");
+
+    const checklist = await createChecklist(db, owner, {
+      appointment_id: linked.id, plate, lookup_source: "manual",
+      customer_name: "", phone: "",
+      vehicle_data: { brand: "Marca Fictícia", model: "Modelo Fictício", year: 2020, color: "", chassis: "" },
+      inspector: "Responsável", km: 0, fuel_level: 50,
+    });
+    const arrival = db.prepare("SELECT plate,status,checklist_id FROM appointments WHERE id=?").get(linked.id);
+    assert.equal(arrival?.plate, plate);
+    assert.equal(arrival?.status, "arrived");
+    assert.equal(arrival?.checklist_id, checklist.id);
+  } finally {
+    db.close();
+  }
+});
