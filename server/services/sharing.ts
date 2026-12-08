@@ -26,6 +26,7 @@ export async function createShare(db:DB,ctx:Context,record:string){
 export async function openOrderShare(db:DB,ctx:Context,record:string){
  requireAdmin(ctx);
  return transaction(db,async()=>{
+  await db.lockTenantMutations?.(ctx.tenantId);
   await scoped(db,"orders",ctx.tenantId,record);
   const active=await db.prepare("SELECT token_value,expires_at FROM public_shares WHERE tenant_id=? AND order_id=? AND revoked=0 AND expires_at>? AND document_revision IS NOT NULL AND token_value IS NOT NULL ORDER BY expires_at DESC, token_hash DESC LIMIT 1").get(ctx.tenantId,record,Date.now());
   if(active && /^[a-f0-9]{64}$/.test(String(active.token_value))){
@@ -43,10 +44,12 @@ export async function readShare(db:DB,token:string):Promise<(PublicOrderDocument
  const modules=await db.getTenantModuleAccess?.(String(link.tenant_id));
  if(modules?.orders===false)return null;
  if(["pending_verification","blocked","archived"].includes(accessState))return null;
- await scoped(db,"orders",link.tenant_id,link.order_id);
+ const order=await scoped(db,"orders",link.tenant_id,link.order_id);
  if(link.document_revision===null || link.document_revision===undefined)return{historical_unavailable:true,shop:workshopIdentity({name:"Identidade histórica não registrada"}),payment_summary:null};
  const publicContext={tenantId:String(link.tenant_id),userId:"public",role:"owner" as const};
- if(Number(link.document_revision)===0 || !(await scoped(db,"orders",link.tenant_id,link.order_id)).identity_legacy)
-  return publicDocument(await issueDocument(db,publicContext,"order",String(link.order_id),false,true));
+ if(Number(link.document_revision)===0 || !order.identity_legacy){
+  const document=publicDocument(await issueDocument(db,publicContext,"order",String(link.order_id),false,true));
+  return {...document,updated_at:order.public_updated_at ? String(order.public_updated_at) : undefined};
+ }
  return publicDocument(await readDocument(db,publicContext,"order",String(link.order_id),Number(link.document_revision)));
 }

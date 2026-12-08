@@ -29,6 +29,7 @@ export interface PublicOrderDocument {
  payment_summary:CustomerPaymentSummary|null;
  revision:number;
  issued_at:string;
+ updated_at?:string;
  quote_valid_until?:string;
 }
 export interface HistoricalShareUnavailable { historical_unavailable:true; shop:WorkshopIdentity; customer?:string; total?:number; payment_summary:null }
