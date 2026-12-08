@@ -256,17 +256,19 @@ export function ChecklistEditor() {
     inspector: session.user.name,
   });
   const [lookupDone, setLookupDone] = useState(!!initialVehicle);
+  const [appointmentPlate, setAppointmentPlate] = useState<string | null>(null);
   useEffect(() => {
     if (!appointmentParam || id) return;
     let active = true;
     api<Entity>(`/agenda/${encodeURIComponent(appointmentParam)}`).then(appointment => {
       if (!active) return;
       const vehicle = data.vehicles.find(v => v.plate === appointment.plate);
-      const customer = data.customers.find(c => c.id === vehicle?.customer_id);
+      const customer = data.customers.find(c => c.id === (vehicle?.customer_id || appointment.customer_id));
+      setAppointmentPlate(appointment.plate);
       setCreating(current => ({ ...current,
         plate: appointment.plate,
         lookup_source: vehicle ? "local" : "manual",
-        customer_id: customer?.id || "",
+        customer_id: customer?.id || appointment.customer_id || "",
         customer_name: customer?.name || appointment.customer_name,
         phone: customer?.phone || appointment.phone,
         vehicle_data: vehicle ? {
@@ -276,7 +278,7 @@ export function ChecklistEditor() {
           service_link_mode: vehicle.service_link_mode || "",
         } : current.vehicle_data,
       }));
-      setLookupDone(true);
+      setLookupDone(Boolean(appointment.plate));
     }).catch(e => { if (active) setError((e as Error).message); });
     return () => { active = false; };
   }, [appointmentParam, id]);
@@ -590,7 +592,7 @@ export function ChecklistEditor() {
           <PlateField
             value={creating.plate}
             showFipeSelection={false}
-            disabled={!!initialOrder || !!appointmentParam}
+            disabled={!!initialOrder || Boolean(appointmentParam && appointmentPlate !== "")}
             onChange={(plate) => {
               setLookupDone(false);
               setPlateCandidates([]);
@@ -598,9 +600,9 @@ export function ChecklistEditor() {
                 ...current,
                 plate,
                 lookup_source: "",
-                customer_id: "",
-                customer_name: "",
-                phone: "",
+                customer_id: appointmentParam ? current.customer_id : "",
+                customer_name: appointmentParam ? current.customer_name : "",
+                phone: appointmentParam ? current.phone : "",
                 vehicle_data: {
                   ...emptyFipe,
                   brand: "",
