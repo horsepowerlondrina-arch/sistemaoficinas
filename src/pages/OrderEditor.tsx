@@ -150,6 +150,7 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
     itemId: string;
     record: Entity;
   } | null>(null);
+  const [editingService, setEditingService] = useState<Entity | null>(null);
   const locked = order && ["completed", "cancelled"].includes(order.status);
   const set = (key: string, value: any) =>
     setForm((f) => ({ ...f, [key]: value }));
@@ -266,7 +267,7 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
       items: form.items.map((item) => {
         if (item.service_details?.service_type !== "private") return item;
         const { porte_id, commercial_category_id, ...privateItem } = item;
-        return privateItem;
+        return { ...privateItem, manual_price: item.price };
       }),
       ...(serviceModelTouched ? { service_model_id: serviceModelId || null, service_link_mode: serviceModelId ? "manual" : "none" } : {}),
       guest_name: form.customer_id || newCustomer ? "" : form.guest_name,
@@ -781,6 +782,13 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
                                       custo
                                     </button>
                                   )}
+                                {admin && !locked && item.service_details?.service_type === "private" && (
+                                  <button type="button" className="button item-edit-catalog"
+                                    aria-label={`Editar valores de ${item.name}`}
+                                    onClick={() => setEditingService(item)}>
+                                    <Pencil size={15} /> Editar valores
+                                  </button>
+                                )}
                                 {!locked && (
                                   <button
                                     type="button"
@@ -868,7 +876,7 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
                                   </strong>
                                 </div>
                               </div>
-                              {item.service_details?.service_type === "private" && <small className="muted private-service-note">O preço nesta OS pode ser alterado sem modificar o cadastro.</small>}
+                              {item.service_details?.service_type === "private" && <small className="muted private-service-note">Custo neste atendimento: {item.service_details.cost_known === false && item.cost_override === undefined ? "não informado" : money(item.cost_override ?? item.cost ?? 0)} por unidade.</small>}
                             </div>
                           ),
                       )}
@@ -1044,6 +1052,21 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
                 ? "Captura concluída. Itens adicionados ao atendimento."
                 : "Captura descartada. Nenhum item em espera foi adicionado.",
             );
+          }}
+        />
+      )}
+      {editingService && (
+        <ServiceValuesModal
+          item={editingService}
+          onClose={() => setEditingService(null)}
+          onApply={(price, costOverride) => {
+            setForm((current) => ({
+              ...current,
+              items: current.items.map((item) => item.id === editingService.id
+                ? { ...item, price, manual_price: price, ...(costOverride === undefined ? {} : { cost_override: costOverride }) }
+                : item),
+            }));
+            setEditingService(null);
           }}
         />
       )}
@@ -1236,4 +1259,40 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
 }
 function ArrowUpRightIcon() {
   return <ArrowRight size={16} />;
+}
+
+function ServiceValuesModal({ item, onClose, onApply }: {
+  item: Entity;
+  onClose: () => void;
+  onApply: (price: number, costOverride?: number) => void;
+}) {
+  const [price, setPrice] = useState(item.price / 100);
+  const [cost, setCost] = useState((item.cost_override ?? item.cost ?? 0) / 100);
+  const [costEdited, setCostEdited] = useState(false);
+
+  return (
+    <Modal title={`Editar valores de ${item.name}`}
+      description="Os valores unitários serão gravados neste item ao salvar o atendimento."
+      onClose={onClose}>
+      <form className="modal-body form-grid" onSubmit={(event) => {
+        event.preventDefault();
+        onApply(Math.round(price * 100), costEdited ? Math.round(cost * 100) : undefined);
+      }}>
+        <Field label="Custo de terceiros (R$)">
+          <NumericInput min="0" max="1000000" step="0.01" required value={cost} onChange={(event) => {
+            setCost(Number(event.target.value));
+            setCostEdited(true);
+          }} />
+        </Field>
+        <Field label="Preço de venda (R$)">
+          <NumericInput min="0" max="1000000" step="0.01" required value={price}
+            onChange={(event) => setPrice(Number(event.target.value))} />
+        </Field>
+        <div className="modal-actions">
+          <button type="button" className="button" onClick={onClose}>Cancelar</button>
+          <button type="submit" className="button primary">Aplicar valores</button>
+        </div>
+      </form>
+    </Modal>
+  );
 }
