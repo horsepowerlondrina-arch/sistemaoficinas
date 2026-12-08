@@ -91,7 +91,7 @@ async function persistReceivableDiscount(
       .prepare("UPDATE receivables SET amount=?,status='open',paid_at=NULL,plan_configured=0,installment_count=1,card_fee_bps=0,interest_bps=0,gross_total=?,fee_total=0,net_total=?,method='',card_sale_on='' WHERE tenant_id=? AND id=?")
       .run(total, total, total, ctx.tenantId, record);
     if (discount !== previousDiscount || total !== Number(order.total))
-      await invalidateOrderShares(db, ctx, String(order.id));
+      await invalidateOrderShares(db, ctx, String(order.id), true);
     await audit(db, ctx, "payment.discount_updated", String(order.id), {
       mode: input.mode,
       value: input.value,
@@ -196,7 +196,7 @@ export async function configurePlan(
         ctx.tenantId,
         record,
       );
-    if (r.order_id) await invalidateOrderShares(db, ctx, String(r.order_id));
+    if (r.order_id) await invalidateOrderShares(db, ctx, String(r.order_id), true);
     await audit(db, ctx, "payment.plan_configured", record);
     return plan;
   });
@@ -289,7 +289,7 @@ export async function settleInstallment(
       source_id: record,
     });
     const paidOrder = await db.prepare("SELECT order_id FROM receivables WHERE tenant_id=? AND id=?").get(ctx.tenantId, part.receivable_id);
-    if (paidOrder?.order_id) await invalidateOrderShares(db, ctx, String(paidOrder.order_id));
+    if (paidOrder?.order_id) await invalidateOrderShares(db, ctx, String(paidOrder.order_id), true);
     await audit(db, ctx, "payment.installment_paid", record);
   });
 }
@@ -378,7 +378,7 @@ export async function settleCredit(
       origin: "receipt",
       source_id: first,
     });
-    if (receivable.order_id) await invalidateOrderShares(db, ctx, String(receivable.order_id));
+    if (receivable.order_id) await invalidateOrderShares(db, ctx, String(receivable.order_id), true);
     await audit(db, ctx, "payment.credit_received", record);
     return { ok: true, settlement_on: day, net: totals.net };
   });

@@ -64,7 +64,7 @@ test("discount updates the OS, receivable, current document and unpaid plan with
     assert.equal(db.prepare("SELECT total FROM orders WHERE tenant_id='a' AND id='o'").get()!.total, 61250);
     assert.equal(db.prepare("SELECT amount,plan_configured FROM receivables WHERE tenant_id='a' AND id='r'").get()!.amount, 61250);
     assert.equal(db.prepare("SELECT COUNT(*) n FROM payment_installments WHERE tenant_id='a' AND receivable_id='r'").get()!.n, 0);
-    assert.equal(await readShare(db, oldToken), null);
+    assert.equal((await readShare(db, oldToken))!.total, 61250);
     assert.equal((await readDocument(db, ctx, "order", "o", 1)).order.total, 70000);
 
     const current = await issueDocument(db, ctx, "order", "o", true, true);
