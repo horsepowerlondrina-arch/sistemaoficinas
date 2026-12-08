@@ -1156,11 +1156,11 @@ Estado: capturada · desktop · captura 2026-11-28 · commit de origem: b395e7ac
 
 ### Novo agendamento
 
-Formulário de agendamento fictício em um horário livre.
+Formulário com agendamento pelo nome do cliente e placa opcional.
 
 [![Novo agendamento](./capturas/20-agenda/agenda-novo-desktop.png)](./capturas/20-agenda/agenda-novo-desktop.png)
 
-Estado: capturada · desktop · captura 2026-11-28 · commit de origem: b395e7ac06f91bb1649ce474e757c029fd96bece · [arquivo completo](./capturas/20-agenda/agenda-novo-desktop.png)
+Estado: capturada · desktop · captura 2026-12-07 · commit de origem: 17a894de428dda88287a68b22ebb3800b44605ec · [arquivo completo](./capturas/20-agenda/agenda-novo-desktop.png)
 
 ### Agenda em dia fechado
 
