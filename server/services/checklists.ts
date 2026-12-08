@@ -171,7 +171,8 @@ export async function createChecklist(
     const plate = normalizePlate(v.plate);
     if (!/^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(plate))
       throw new Error("Informe uma placa brasileira válida.");
-    if (v.appointment_id) await appointmentForChecklist(db, ctx, v.appointment_id, plate);
+    if (v.appointment_id) await db.lockTenantMutations?.(ctx.tenantId);
+    const appointment = v.appointment_id ? await appointmentForChecklist(db, ctx, v.appointment_id, plate) : null;
 
     let order: Record<string, any> | null = null;
     let vehicle: Record<string, any> | null = null;
@@ -209,10 +210,14 @@ export async function createChecklist(
           ctx.tenantId,
           String(vehicle.customer_id),
         );
-      else if (v.customer_id)
-        customer = await scoped(db, "customers", ctx.tenantId, v.customer_id);
+      else {
+        const customerId = v.customer_id || appointment?.customer_id;
+        if (customerId) customer = await scoped(db, "customers", ctx.tenantId, String(customerId));
+      }
     }
 
+    if (appointment && !appointment.plate && appointment.customer_id && customer?.id !== appointment.customer_id)
+      throw new Error("O veículo informado pertence a outro cliente cadastrado.");
     if (customer && !customer.active)
       throw new Error("O cliente selecionado está inativo.");
     if (vehicle && !vehicle.active)
@@ -264,8 +269,8 @@ export async function createChecklist(
       );
     await audit(db, ctx, "checklist.created", checklistId);
     if (v.appointment_id) {
-      await db.prepare("UPDATE appointments SET status='arrived',checklist_id=?,updated_at=CURRENT_TIMESTAMP WHERE tenant_id=? AND id=? AND status='scheduled'")
-        .run(checklistId, ctx.tenantId, v.appointment_id);
+      await db.prepare("UPDATE appointments SET status='arrived',checklist_id=?,plate=?,updated_at=CURRENT_TIMESTAMP WHERE tenant_id=? AND id=? AND status='scheduled'")
+        .run(checklistId, plate, ctx.tenantId, v.appointment_id);
       await audit(db, ctx, "appointment.arrived", v.appointment_id);
     }
     return { id: checklistId };
