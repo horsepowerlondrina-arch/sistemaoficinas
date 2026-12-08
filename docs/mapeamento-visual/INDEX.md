@@ -384,19 +384,19 @@ Estado: capturada · desktop · captura 2026-11-14 · commit de origem: 3f53da28
 
 ### Serviços próprios na OS
 
-Cadastro rápido, pesquisa e edição de serviço fictício em orçamento não salvo.
+Cadastro rápido, pesquisa e edição do custo de terceiros e do preço de venda de serviço fictício.
 
 [![Serviços próprios na OS](./capturas/07-ordens-servico/est009-os-private-desktop.png)](./capturas/07-ordens-servico/est009-os-private-desktop.png)
 
-Estado: capturada · desktop · captura 2026-11-14 · commit de origem: 3f53da28177e3d9d5cca9811e7a403e008863a9a · [arquivo completo](./capturas/07-ordens-servico/est009-os-private-desktop.png)
+Estado: capturada · desktop · captura 2026-12-08 · commit de origem: 64f16e4299c937d576af6480b71ba0e3c6a98e86 · [arquivo completo](./capturas/07-ordens-servico/est009-os-private-desktop.png)
 
 ### Serviços próprios na OS (celular)
 
-Pesquisa e inclusão de serviço fictício em orçamento não salvo.
+Pesquisa e inclusão de serviço fictício com a ação Editar valores disponível no item.
 
 [![Serviços próprios na OS (celular)](./capturas/07-ordens-servico/est009-os-private-mobile.png)](./capturas/07-ordens-servico/est009-os-private-mobile.png)
 
-Estado: capturada · mobile · captura 2026-11-14 · commit de origem: 3f53da28177e3d9d5cca9811e7a403e008863a9a · [arquivo completo](./capturas/07-ordens-servico/est009-os-private-mobile.png)
+Estado: capturada · mobile · captura 2026-12-08 · commit de origem: 64f16e4299c937d576af6480b71ba0e3c6a98e86 · [arquivo completo](./capturas/07-ordens-servico/est009-os-private-mobile.png)
 
 ### CAD-005 — Troca de veículo no atendimento (desktop)
 
