@@ -181,6 +181,14 @@
     );
   }
 
+  window.hpSupplierCartProducts = () => getProductContainers().map(item => {
+    const { code, brand } = extractProduct(item);
+    const inputs = [...item.querySelectorAll('input[type=number], input[name*="quant" i], input[aria-label*="quant" i]')]
+      .filter(input => !input.disabled && !input.readOnly && input.getClientRects().length);
+    return { item, code, brand, action: findCartAction(item),
+      quantityInput: inputs.length === 1 ? inputs[0] : null, defaultQuantity: inputs.length ? null : 1 };
+  });
+
   function injectButtons() {
     const containers = getProductContainers();
     for (const c of containers) {
