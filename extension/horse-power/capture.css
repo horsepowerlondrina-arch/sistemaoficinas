@@ -103,3 +103,19 @@
 #hp-sky-float .hp-panel-toggle:focus-visible {
   outline: 2px solid #17212b; outline-offset: 2px;
 }
+
+#hp-supplier-cart {
+  position: fixed;
+  z-index: 2147483646;
+  right: 16px;
+  top: 72px;
+  max-width: min(340px, calc(100vw - 32px));
+  padding: 14px;
+  border: 1px solid #dadada;
+  border-radius: 8px;
+  background: white;
+  color: #222;
+  box-shadow: 0 4px 18px #0002;
+  font: 14px system-ui, sans-serif;
+}
+#hp-supplier-cart p { margin: 8px 0; }
