@@ -47,6 +47,15 @@
     return found;
   }
 
+  window.hpSupplierCartProducts = () => [...findCards(document.body)].map(([item, product]) => {
+    const inputs = [...item.querySelectorAll("input")].filter(input =>
+      /^\d+$/.test(input.value) && !input.disabled && !input.readOnly && input.getClientRects().length);
+    const actions = [...item.querySelectorAll("button, a, [role=button]")]
+      .filter(action => normalize(action.innerText) === "Adicionar" && action.getClientRects().length);
+    return { item, code: product.code, brand: product.brand, action: actions.length === 1 ? actions[0] : null,
+      quantityInput: inputs.length === 1 ? inputs[0] : null, defaultQuantity: inputs.length ? null : product.quantity };
+  });
+
   const panel = document.createElement("div");
   panel.id = "hp-sky-float";
   panel.setAttribute("aria-label", "Captura Rolemar Horse Power");

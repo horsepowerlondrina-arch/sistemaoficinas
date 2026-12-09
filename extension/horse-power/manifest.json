@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Horse Power \u00b7 Conector",
-  "version": "1.5.3",
+  "version": "1.5.4",
   "description": "Envie pe\u00e7as do Sky Pe\u00e7as e Rolemar aos or\u00e7amentos da Horse Power.",
   "permissions": [
     "storage"
@@ -23,6 +23,7 @@
       ],
       "js": [
         "transport.js",
+        "supplier-cart.js",
         "sky.js",
         "sky-plate.js"
       ],
@@ -37,6 +38,7 @@
       ],
       "js": [
         "transport.js",
+        "supplier-cart.js",
         "rolemar.js",
         "rolemar-plate.js"
       ],

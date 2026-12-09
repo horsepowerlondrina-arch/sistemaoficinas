@@ -65,6 +65,35 @@ async function handle(msg, sender) {
   const origin = originOf(sender);
   const isApp = appOrigins.has(origin) && sender.frameId === 0;
   const isPopup = sender.url === chrome.runtime.getURL("popup.html");
+  if (msg.type === "HP_OPEN_SUPPLIER_CART" && isApp) {
+    const { source, code, brand, quantity } = msg.cart || {};
+    const portal = Object.keys(sources).find(url => sources[url] === source);
+    if (!portal || typeof code !== "string" || !/^[\w./-]{1,100}$/.test(code) ||
+        typeof brand !== "string" || !brand.trim() || brand.length > 120 ||
+        !Number.isInteger(quantity) || quantity < 1 || quantity > 1000) {
+      throw new Error("Confira código, marca e quantidade inteira da peça.");
+    }
+    const tab = await chrome.tabs.create({ url: "about:blank" });
+    try {
+      await chrome.storage.session.set({
+        ["supplierCart:" + tab.id]: { source, code, brand, quantity, expires: Date.now() + 600000 },
+      });
+      await chrome.tabs.update(tab.id, { url: portal + "/" });
+    } catch (error) {
+      await chrome.storage.session.remove("supplierCart:" + tab.id);
+      await chrome.tabs.remove(tab.id).catch(() => {});
+      throw error;
+    }
+    return { ok: true };
+  }
+  if (["HP_SUPPLIER_CART", "HP_CLAIM_SUPPLIER_CART"].includes(msg.type) &&
+      sources[origin] && sender.frameId === 0 && sender.tab?.id != null) {
+    const key = "supplierCart:" + sender.tab.id;
+    const job = (await chrome.storage.session.get(key))[key];
+    if (!job || job.source !== sources[origin] || job.expires <= Date.now()) return { ok: true };
+    if (msg.type === "HP_CLAIM_SUPPLIER_CART") await chrome.storage.session.remove(key);
+    return { ok: true, job };
+  }
   if (msg.type === "HP_CONNECT" && isApp) {
     if (
       !/^[a-f0-9]{64}$/.test(msg.target?.token) ||
@@ -280,4 +309,8 @@ chrome.runtime.onMessage.addListener((msg, sender, respond) => {
   serial = task.catch(() => {});
   task.then(respond, (e) => respond({ ok: false, error: e.message }));
   return true;
+});
+
+chrome.tabs.onRemoved.addListener(tabId => {
+  void chrome.storage.session.remove("supplierCart:" + tabId);
 });

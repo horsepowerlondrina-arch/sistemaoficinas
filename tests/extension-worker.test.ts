@@ -34,9 +34,12 @@ function worker() {
     },
     action: { async setBadgeText() {}, async setBadgeBackgroundColor() {} },
     tabs: {
+      onRemoved: { addListener() {} },
       async update() {},
+      async remove() {},
       async create(tab: any) {
         tabs.push(tab);
+        return { id: tabs.length + 100 };
       },
     },
   };
@@ -439,4 +442,19 @@ test("Rolemar receives the current plate through the authorized supplier context
   assert.equal((await w.send({ type: "HP_VEHICLE" }, rolemar)).plate, "DEF2345");
   const manifest = JSON.parse(readFileSync("extension/horse-power/manifest.json", "utf8"));
   assert.ok(manifest.content_scripts.some((entry: any) => entry.matches.includes("https://rolemarmaster.com/*") && entry.js.includes("rolemar-plate.js")));
+});
+
+
+test("supplier cart is bound to the new portal tab and can be claimed only once", async () => {
+  const extension = worker();
+  const request = { type: "HP_OPEN_SUPPLIER_CART", cart: { source: "sky", code: "FIC-01", brand: "FICTÍCIA", quantity: 2 } };
+  assert.equal((await extension.send(request, sky)).ok, false);
+  assert.equal((await extension.send(request, app)).ok, true);
+  const tab = { ...sky, tab: { id: 101 } };
+  assert.equal((await extension.send({ type: "HP_SUPPLIER_CART" }, sky)).job, undefined);
+  assert.equal((await extension.send({ type: "HP_SUPPLIER_CART" }, { ...tab, url: "https://rolemarmaster.com/" })).job, undefined);
+  assert.equal((await extension.send({ type: "HP_SUPPLIER_CART" }, tab)).job.quantity, 2);
+  assert.equal((await extension.send({ type: "HP_CLAIM_SUPPLIER_CART" }, tab)).job.code, "FIC-01");
+  assert.equal((await extension.send({ type: "HP_CLAIM_SUPPLIER_CART" }, tab)).job, undefined);
+  assert.equal(extension.calls.length, 0);
 });
