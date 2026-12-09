@@ -2,6 +2,7 @@
   const types = new Set([
     "HP_CONNECT",
     "HP_STATUS",
+    "HP_OPEN_SUPPLIER_CART",
     "HP_SET_FREIGHT",
     "HP_DISCONNECT",
   ]);
@@ -13,7 +14,7 @@
       !types.has(event.data?.type)
     )
       return;
-    const { requestId, type, target, orderId, freight_total } = event.data;
+    const { requestId, type, target, orderId, freight_total, cart } = event.data;
     if (typeof requestId !== "string") return;
     try {
       const result = await chrome.runtime.sendMessage({
@@ -21,6 +22,7 @@
         target,
         orderId,
         freight_total,
+        cart,
       });
       window.postMessage(
         { channel: "horse-power-extension", requestId, result },
