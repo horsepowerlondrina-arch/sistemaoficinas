@@ -6,6 +6,7 @@ import { useApp } from "../lib/context";
 import { money, statusLabel } from "../lib/types";
 import { PageHeading, SearchBox } from "../components/ui";
 import { orderFilterStorageKey, readOrderFilterSearch, saveOrderFilterSearch } from "../lib/orderFilterSession";
+import { OrderKanban } from "../components/OrderKanban";
 import { OrderTable } from "../components/OrderTable";
 import { OrderResultReport } from "../components/OrderResultReport";
 import {
@@ -29,6 +30,13 @@ export function Orders() {
   }, [filterStorageKey, filterSearch]);
   const [search, setSearch] = useState("");
   const canListQuotes = session.role === "owner" || session.access?.profile === "mechanic";
+  const view = appliedParams.get("view") === "kanban" ? "kanban" : "list";
+  const statusOptions = [
+    ...(canListQuotes ? ["quote", "awaiting_approval"] : []),
+    "open", "working", "ready",
+    ...(session.role === "owner" ? ["awaiting_payment"] : []),
+    "completed", "cancelled",
+  ];
   const status = appliedParams.get("status") || "active";
   const initialStatuses =
     status === "all"
@@ -104,6 +112,17 @@ export function Orders() {
       <section className="panel">
         <div className="table-toolbar">
           <SearchBox value={search} onChange={setSearch} placeholder="Buscar cliente, placa ou número..." />
+          <label className="order-view-picker">
+            Exibir como
+            <select value={view} onChange={(event) => {
+              const next = new URLSearchParams(appliedParams);
+              next.set("view", event.target.value);
+              setParams(next, { replace: true });
+            }}>
+              <option value="list">Lista</option>
+              <option value="kanban">Kanban</option>
+            </select>
+          </label>
         </div>
         <details className="order-filter-panel">
           <summary>
@@ -125,6 +144,7 @@ export function Orders() {
                 return;
               }
               const next = new URLSearchParams({
+                view,
                 status: draft.statuses.length ? draft.statuses.join(",") : "all",
                 basis: draft.basis,
                 from: draft.from,
@@ -185,19 +205,7 @@ export function Orders() {
                 />{" "}
                 Todas
               </label>
-              {[
-                ...(canListQuotes ? ["quote", "awaiting_approval"] : []),
-                "open",
-                "working",
-                "ready",
-                "awaiting_payment",
-                "completed",
-                "cancelled",
-              ]
-                .filter(
-                  (s) => session.role === "owner" || s !== "awaiting_payment",
-                )
-                .map((s) => (
+              {statusOptions.map((s) => (
                   <label key={s}>
                     <input
                       type="checkbox"
@@ -231,8 +239,7 @@ export function Orders() {
                   };
                   setDraft(cleared);
                   setSearch("");
-                  saveOrderFilterSearch(sessionStorage, filterStorageKey, "status=all");
-                  setParams({ status: "all" });
+                  setParams({ status: "all", view });
                 }}
               >
                 Limpar filtros
@@ -246,7 +253,13 @@ export function Orders() {
             )}
           </form>
         </details>
-        <OrderTable orders={rows} />
+        {view === "kanban" ? (
+          <OrderKanban
+            orders={rows}
+            statuses={statusOptions.filter((status) => !filters.statuses.length || filters.statuses.includes(status))}
+            showValues={session.role === "owner"}
+          />
+        ) : <OrderTable orders={rows} />}
         <div className="panel-foot">
           <span>
             {rows.length} ordens de serviço
