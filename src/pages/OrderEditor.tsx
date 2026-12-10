@@ -25,7 +25,7 @@ import {
   Pencil,
 } from "lucide-react";
 import { useApp } from "../lib/context";
-import { extensionMessage } from "../lib/extension";
+import { SupplierCartButton } from "../components/SupplierCartButton";
 import { send } from "../lib/api";
 import { saveOrderAndRefresh } from "../lib/orderSaveFlow";
 import { PlateField } from "../components/PlateField";
@@ -76,21 +76,6 @@ export function OrderEditor() {
 function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
   const { data, session, refresh, notify } = useApp();
   const admin = can(session,"orders.edit");
-  const [supplierCartItem, setSupplierCartItem] = useState<string | null>(null);
-  async function openSupplierCart(item: Entity) {
-    const [code, brand] = String(item.capture_external_key || "").split("|");
-    setSupplierCartItem(item.id);
-    try {
-      await extensionMessage("HP_OPEN_SUPPLIER_CART", {
-        cart: { source: item.capture_source, code, brand, quantity: Number(item.quantity) },
-      });
-    } catch (error) {
-      notify(error instanceof Error ? error.message : "Não foi possível abrir o fornecedor.");
-    } finally {
-      setSupplierCartItem(null);
-    }
-  }
-
   const prismSettings = workshopIdentity(session.tenant);
   const [prismNumber, setPrismNumber] = useState(String(order?.roof_prism_number ?? ""));
   const prismChange = () => prismSettings.roof_prism_enabled &&
@@ -765,17 +750,9 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
                                     </small>
                                   )}
                                 </div>
-                                {admin && !locked && item.kind === "product" &&
-                                  horsePowerExtensionEnabled(session.tenant.id) &&
-                                  ["sky", "rolemar"].includes(item.capture_source) &&
-                                  /^[^|]+\|[^|]+$/.test(item.capture_external_key || "") && (
-                                    <button type="button" className="button"
-                                      disabled={supplierCartItem !== null || !Number.isInteger(Number(item.quantity)) || Number(item.quantity) < 1 || Number(item.quantity) > 1000}
-                                      title={item.capture_source === "sky" ? "Abrir carrinho do Sky Peças" : "Abrir carrinho da Rolemar"}
-                                      onClick={() => void openSupplierCart(item)}>
-                                      {supplierCartItem === item.id ? "Abrindo fornecedor…" : "Fazer Pedido"}
-                                    </button>
-                                  )}
+                                {admin && !locked && horsePowerExtensionEnabled(session.tenant.id) && (
+                                  <SupplierCartButton item={item} />
+                                )}
                                 {admin &&
                                   !locked &&
                                   item.kind === "product" && (
