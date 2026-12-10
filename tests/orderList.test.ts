@@ -172,11 +172,10 @@ test("Kanban usa os filtros aplicados, mantém colunas selecionadas e abre os de
   assert.doesNotMatch(operator, /R\$|aria-label="A receber"/);
 });
 
-test("Kanban offers only allowed destinations that are visible on the board", () => {
-  const html = renderOrders("owner", "/ordens?view=kanban&status=open,working,awaiting_payment");
-  const picker = html.match(/<select aria-label="Mover OS #1".*?<\/select>/)?.[0];
-  assert.ok(picker);
-  assert.match(picker, /value="working"/);
-  assert.doesNotMatch(picker, /value="open"|value="awaiting_payment"|value="cancelled"/);
-  assert.doesNotMatch(renderOrders("owner", "/ordens?view=kanban&status=open"), /Mover OS #1/);
+test("Kanban makes cards draggable only with an available destination and omits the move selector", () => {
+  const html = renderOrders("owner", "/ordens?view=kanban&status=open,working");
+  assert.match(html, /order-kanban-card"[^>]*draggable="true"/);
+  assert.doesNotMatch(html, /Mover para|aria-label="Mover OS/);
+  const noDestination = renderOrders("owner", "/ordens?view=kanban&status=open,awaiting_payment");
+  assert.match(noDestination, /order-kanban-card"[^>]*draggable="false"/);
 });
