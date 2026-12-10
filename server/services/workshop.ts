@@ -17,6 +17,7 @@ import {
   settleCredit,
   requireAdmin,
 } from "./payments.js";
+import { cashToday } from "./cashControl.js";
 export const id = () => randomUUID();
 async function hasOwnerTransfer(db: DB, tenant: string, vehicle: string, customer: string) {
   const transfers = await db.prepare("SELECT action FROM audit_events WHERE tenant_id=? AND entity_id=? AND action LIKE 'vehicles.owner_changed:%'").all(tenant,vehicle);
@@ -749,16 +750,18 @@ export async function transitionOrder(
           );
     }
 
+    const completedAt = status === "completed" ? new Date() : null;
     // Keep the old nullable-customer database constraint compatible; status is authoritative.
     const kind = ["quote", "awaiting_approval"].includes(status) || (status === "cancelled" && (!order.customer_id || !order.vehicle_id)) ? "quote" : "order";
     await db
       .prepare(
-        "UPDATE orders SET status=?,kind=?,completed_on=? WHERE tenant_id=? AND id=?",
+        "UPDATE orders SET status=?,kind=?,completed_on=?,due_on=COALESCE(?,due_on) WHERE tenant_id=? AND id=?",
       )
       .run(
         status,
         kind,
-        status === "completed" ? new Date().toISOString() : null,
+        completedAt?.toISOString() ?? null,
+        completedAt ? cashToday(completedAt) : null,
         ctx.tenantId,
         record,
       );
