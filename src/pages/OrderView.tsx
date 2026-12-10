@@ -1,3 +1,4 @@
+import { canChangeOrderStatus } from "../lib/orderStatusActions";
 import { workshopIdentity } from "../../shared/workshopIdentity";
 import {can} from '../lib/userAccess';
 import { VehiclePlate } from "../components/VehiclePlate";
@@ -50,13 +51,7 @@ export function OrderView() {
       : "Finalizar a OS e baixar estoque. O recebimento pode ser registrado depois."],
     ["cancelled", "Cancelada", "Cancelar o atendimento mantendo o histórico."],
   ] as const;
-  const permittedStatusOptions = statusOptions.filter(([value]) => {
-    if (value === order.status) return false;
-    if (!session.access && session.role !== "owner")
-      return ["open", "working", "ready"].includes(order.status) && ["working", "ready"].includes(value);
-    if (order.status === "quote" && !["quote", "cancelled"].includes(value) && !can(session, "orders.edit")) return false;
-    return can(session, value === "cancelled" ? "orders.admin" : value === "completed" ? "orders.finalize" : (order.status === "completed" || value === "quote") ? "orders.reopen" : "orders.status");
-  });
+  const permittedStatusOptions = statusOptions.filter(([value]) => canChangeOrderStatus(session, order.status, value));
   const next: Record<string, [string, string]> = {
     quote: ["open", "Aprovar OS"],
     open: ["working", "Iniciar execução"],
