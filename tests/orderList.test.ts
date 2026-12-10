@@ -158,3 +158,16 @@ test("returning to the OS list shows session filters immediately, while an expli
     else Reflect.deleteProperty(globalThis, "sessionStorage");
   }
 });
+
+test("Kanban usa os filtros aplicados, mantém colunas selecionadas e abre os detalhes", () => {
+  const board = (html: string) => html.split('aria-label="Ordens de serviço em Kanban"')[1];
+  const html = board(renderOrders("owner", "/ordens?view=kanban&status=open,working&from=2026-10-01&to=2026-10-31"));
+  assert.match(html, /href="\/ordens\/os-1"/);
+  assert.match(html, /aria-label="Em execução"/);
+  assert.doesNotMatch(html, /aria-label="Cancelada"/);
+  const outOfRange = board(renderOrders("owner", "/ordens?view=kanban&status=open&from=2026-10-11"));
+  assert.match(outOfRange, /Nenhuma OS/);
+  assert.doesNotMatch(outOfRange, /href="\/ordens\/os-1"/);
+  const operator = board(renderOrders("operator", "/ordens?view=kanban&status=all"));
+  assert.doesNotMatch(operator, /R\$|aria-label="A receber"/);
+});
