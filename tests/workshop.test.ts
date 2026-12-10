@@ -139,7 +139,13 @@ test("estoque insuficiente gera aviso mas não bloqueia a finalização da OS", 
       }),
     );
     await ready(db, record);
+    const forecast = "2099-09-20";
+    db.prepare("UPDATE orders SET due_on=? WHERE id=?").run(forecast, record);
     const result = await transitionOrder(db, ctx, record, "completed");
+    const completed = db.prepare("SELECT due_on, completed_on FROM orders WHERE id=?").get(record)!;
+    const localDate = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", dateStyle: "short" });
+    assert.equal(completed.due_on, localDate.format(new Date(String(completed.completed_on))));
+    assert.equal(db.prepare("SELECT due_on FROM receivables WHERE order_id=?").get(record)!.due_on, forecast);
     assert.equal(result.warnings.length, 1);
     assert.match(result.warnings[0], /Estoque insuficiente/);
     assert.equal(

@@ -2,13 +2,13 @@ import { transaction, type DB } from "../db/transactions.js";
 import type { Context } from "../auth/session.js";
 import { requireAdmin } from "./payments.js";
 import { scoped, id, audit, type Row } from "./workshop.js";
-export function cashToday() {
+export function cashToday(date = new Date()) {
   const parts = new Intl.DateTimeFormat("en", {
     timeZone: "America/Sao_Paulo",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).formatToParts(new Date());
+  }).formatToParts(date);
   const part = (type: string) => parts.find((p) => p.type === type)!.value;
   return part("year") + "-" + part("month") + "-" + part("day");
 }
