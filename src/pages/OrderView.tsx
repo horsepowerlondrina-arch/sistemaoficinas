@@ -1,3 +1,4 @@
+import { canChangeOrderStatus } from "../lib/orderStatusActions";
 import { horsePowerExtensionEnabled } from "../../shared/horsePowerExtension";
 import { SupplierCartButton } from "../components/SupplierCartButton";
 import { workshopIdentity } from "../../shared/workshopIdentity";
@@ -45,15 +46,7 @@ export function OrderView() {
     ["completed", "Finalizada", "Finalizar a OS, baixar estoque e gerar cobrança."],
     ["cancelled", "Cancelada", "Cancelar o atendimento mantendo o histórico."],
   ] as const;
-  const permittedStatusOptions = statusOptions.filter(([value]) => {
-    if (value === order.status) return false;
-    if (value === "awaiting_approval" && order.status !== "quote") return false;
-    if (order.status === "awaiting_approval" && !["quote", "open", "cancelled"].includes(value)) return false;
-    if (!session.access && session.role !== "owner")
-      return ["open", "working", "ready"].includes(order.status) && ["working", "ready"].includes(value);
-    if (["quote", "awaiting_approval"].includes(order.status) && !["quote", "awaiting_approval", "cancelled"].includes(value) && !can(session, "orders.edit")) return false;
-    return can(session, value === "cancelled" ? "orders.admin" : value === "completed" ? "orders.finalize" : (order.status === "completed" || (value === "quote" && order.status !== "awaiting_approval")) ? "orders.reopen" : "orders.status");
-  });
+  const permittedStatusOptions = statusOptions.filter(([value]) => canChangeOrderStatus(session, order.status, value));
   const next: Record<string, [string, string]> = {
     quote: ["awaiting_approval", "Aguardar Aprovação"],
     awaiting_approval: ["open", "Aprovar OS"],
