@@ -538,6 +538,22 @@ Componentes reais com dados fictícios: desconto proporcional e custo registrado
 
 Estado: capturada · mobile · captura 2026-11-14 · commit de origem: cf37d9c82b3212de34dce0b576f8bc3176e5c7be · [arquivo completo](./capturas/08-financeiro/financeiro-ganhos-mobile.png)
 
+### Excluir forma de pagamento na OS
+
+Formulário real com OS fictícia dividida em duas formas. A regressão confirma que a forma restante assume o total e pode ser salva.
+
+[![Excluir forma de pagamento na OS](./capturas/08-financeiro/financeiro-remover-forma-desktop.png)](./capturas/08-financeiro/financeiro-remover-forma-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-10 · commit de origem: d9fc9a3a000a35b565fe1201c8c3aca854867254 · [arquivo completo](./capturas/08-financeiro/financeiro-remover-forma-desktop.png)
+
+### Excluir forma de pagamento na OS
+
+Formulário real com OS fictícia dividida em duas formas. A regressão confirma que a forma restante assume o total e pode ser salva.
+
+[![Excluir forma de pagamento na OS](./capturas/08-financeiro/financeiro-remover-forma-mobile.png)](./capturas/08-financeiro/financeiro-remover-forma-mobile.png)
+
+Estado: capturada · mobile · captura 2026-12-10 · commit de origem: d9fc9a3a000a35b565fe1201c8c3aca854867254 · [arquivo completo](./capturas/08-financeiro/financeiro-remover-forma-mobile.png)
+
 ### Repasse de taxa no pagamento misto
 
 Componente real de recebimento com dados fictícios e snapshots salvos. Taxa repassada e juros são separados; a fixture de interface isolada não comprova o backend, validado separadamente em PostgreSQL 17.

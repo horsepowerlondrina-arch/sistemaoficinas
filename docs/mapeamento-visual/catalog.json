@@ -2540,6 +2540,36 @@
       "driver": "operational-reports-interface"
     },
     {
+      "id": "financeiro-remover-forma-desktop",
+      "module": "08-financeiro",
+      "title": "Excluir forma de pagamento na OS",
+      "description": "Formulário real com OS fictícia dividida em duas formas. A regressão confirma que a forma restante assume o total e pode ser salva.",
+      "route": "/ordens/fixture/receber",
+      "kind": "Recebimento",
+      "viewport": "desktop",
+      "status": "capturada",
+      "image": "docs/mapeamento-visual/capturas/08-financeiro/financeiro-remover-forma-desktop.png",
+      "updatedAt": "2026-12-10",
+      "commit": "d9fc9a3a000a35b565fe1201c8c3aca854867254",
+      "freshness": "atual",
+      "driver": "financial-interface"
+    },
+    {
+      "id": "financeiro-remover-forma-mobile",
+      "module": "08-financeiro",
+      "title": "Excluir forma de pagamento na OS",
+      "description": "Formulário real com OS fictícia dividida em duas formas. A regressão confirma que a forma restante assume o total e pode ser salva.",
+      "route": "/ordens/fixture/receber",
+      "kind": "Recebimento",
+      "viewport": "mobile",
+      "status": "capturada",
+      "image": "docs/mapeamento-visual/capturas/08-financeiro/financeiro-remover-forma-mobile.png",
+      "updatedAt": "2026-12-10",
+      "commit": "d9fc9a3a000a35b565fe1201c8c3aca854867254",
+      "freshness": "atual",
+      "driver": "financial-interface"
+    },
+    {
       "id": "financeiro-misto-pass-desktop",
       "module": "08-financeiro",
       "title": "Repasse de taxa no pagamento misto",

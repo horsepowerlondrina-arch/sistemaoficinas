@@ -14,7 +14,9 @@ const order={id:'fixture',number:1001,status:'completed',discount:0,total:10001,
 const receipt={id:'receipt',order_number:1001,order_id:'fixture',amount:10001,plan_configured:1,method:'Misto',status:'paid',balance:0,gross_total:gross,fee_total:fee,net_total:net,installment_count:4,card_fee_bps:0,interest_bps:0,due_on:day,card_sale_on:day,paid_at:day+'T15:00:00Z'};
 const rows=[{id:'pix',receivable_id:'receipt',sequence:1,method:'Pix',principal:4001,gross:4001,fee:0,net:4001,interest:0,status:'paid',due_on:day,paid_at:day+'T15:00:00Z',interest_bps:legacy?null:0,pass_card_fee:0,installment_count:1}];
 for(let i=0;i<3;i++){const g=interest?(i===2?2279:2280):(i===2?2072:2073),f=interest?(i===2?79:80):(i===2?72:73);rows.push({id:'card-'+i,receivable_id:'receipt',sequence:i+2,method:'Cartão de crédito',principal:2000,gross:g,fee:f,net:g-f,interest:g-2000,status:'paid',due_on:addMonthsClamped(day,i),paid_at:nextBankingDay(day)+'T12:00:00-03:00',interest_bps:legacy?null:interest?1000:0,pass_card_fee:1,installment_count:3,machine_id:'machine',machine_name:'Máquina Fictícia',machine_operator:'Operadora Fictícia',card_fee_bps:350});}
-const ctx={data:{orders:[order],receivables:[receipt],installments:rows,cash_accounts:[],payment_settings:null},session:{role:'owner',tenant:{id:'fictional',name:'Oficina Fictícia'}},refresh:async()=>{},notify:()=>{}};
+const draft=mode==='draft';
+if(draft)Object.assign(receipt,{plan_configured:0,method:'Pix',status:'open',balance:10001,paid_at:null});
+const ctx={data:{orders:[order],receivables:[receipt],installments:draft?[]:rows,cash_accounts:[],payment_settings:null},session:{role:'owner',tenant:{id:'fictional',name:'Oficina Fictícia'}},refresh:async()=>{},notify:()=>{}};
 createRoot(document.getElementById('root')!).render(<MemoryRouter initialEntries={['/ordens/fixture/receber']}><AppContext.Provider value={ctx as any}><main style={{padding:24,maxWidth:1200,margin:'auto'}}><Routes><Route path="/ordens/:id/receber" element={<Payment/>}/></Routes></main></AppContext.Provider></MemoryRouter>);`);
 const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','5187','--strictPort'],{stdio:'ignore'});let browser;
 try{
@@ -32,6 +34,37 @@ try{
    await page.setViewportSize({width,height});await page.screenshot({path:resolve(output,mode+'-'+name+'.png'),fullPage:true,animations:'disabled'});
    if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error('FINANCIAL_UI_OVERFLOW');
   }
+ }
+ let savedPayments;
+ await page.route('**/api/receivables/receipt/preview', async route => {
+  const { payments } = route.request().postDataJSON();
+  await route.fulfill({json:{
+   gross:10001,net:10001,fee:0,
+   plans:payments?.map(({amount})=>({gross:amount,net:amount,fee:0})),
+  }});
+ });
+ await page.route('**/api/receivables/receipt/plan', async route => {
+  savedPayments = route.request().postDataJSON().payments;
+  await route.fulfill({json:{}});
+ });
+ for(const [name,width,height] of [['desktop',1440,1000],['mobile',390,844]]){
+  await page.setViewportSize({width,height});
+  await page.goto('http://127.0.0.1:5187/financial-fixture.html?mode=draft');
+  await page.getByText('Dividir entre formas de pagamento',{exact:true}).click();
+  const remove = page.getByRole('button',{name:'Excluir forma de pagamento'});
+  await expect(remove).toHaveCount(2);
+  await page.screenshot({path:resolve(output,'remove-'+name+'.png'),fullPage:true,animations:'disabled'});
+  if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error('FINANCIAL_UI_OVERFLOW');
+  await remove.first().click();
+  await expect(page.getByRole('heading',{name:'Pagamento em uma forma'})).toBeVisible();
+  await expect(remove).toHaveCount(0);
+  await expect(page.getByRole('region',{name:'Pagamento 1'}).getByRole('combobox')).toHaveValue('Dinheiro');
+  await page.getByRole('button',{name:'Adicionar forma de pagamento'}).click();
+  await expect(remove).toHaveCount(2);
+  await remove.last().click();
+  savedPayments = undefined;
+  await page.getByRole('button',{name:'Salvar condições de pagamento'}).click();
+  await expect.poll(()=>savedPayments).toEqual([expect.objectContaining({method:'Dinheiro',amount:10001})]);
  }
  if(errors.length)throw Error('FINANCIAL_UI_RUNTIME_ERROR');
  console.log('Mixed pass-through, interest, legacy snapshots and desktop/mobile passed. Real Payment component with isolated fictional context.');
