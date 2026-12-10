@@ -125,3 +125,13 @@ test("Rolemar can submit a code field whose search is handled by Enter", () => {
   assert.deepEqual(page.events, ["input", "change", "Enter", "Enter"]);
   assert.deepEqual(page.clicks, []);
 });
+
+test("Sky checks the description of a brandless capture and strips only its matching code suffix", () => {
+  const describe = vm.runInNewContext(
+    script.slice(0, script.indexOf("  function showStatus")) + "return productDescription; })()",
+  );
+  assert.equal(describe("Kit de distribuição · FIC-01", "FIC-01"), "KIT DE DISTRIBUICAO");
+  assert.equal(describe("KIT DE DISTRIBUIÇÃO", "FIC-01"), "KIT DE DISTRIBUICAO");
+  assert.notEqual(describe("Kit de distribuição · FIC-02", "FIC-01"), "KIT DE DISTRIBUICAO");
+  assert.notEqual(describe("Correia de distribuição", "FIC-01"), "KIT DE DISTRIBUICAO");
+});

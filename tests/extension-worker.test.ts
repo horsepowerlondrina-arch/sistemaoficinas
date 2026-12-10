@@ -468,3 +468,12 @@ test("Rolemar opens its product search directly with the encoded manufacturer co
   assert.equal((await extension.send(request, app)).ok, true);
   assert.deepEqual(extension.navigations, [{ id: 101, url: "https://rolemarmaster.com/produtos?busca=FIC-01%2F2" }]);
 });
+
+test("a Sky capture without a brand requires a description, while Rolemar still requires a brand", async () => {
+  const extension = worker();
+  const request = { type: "HP_OPEN_SUPPLIER_CART", cart: { source: "sky", code: "FIC-01", brand: "", quantity: 1, description: "Peça fictícia" } };
+  assert.equal((await extension.send(request, app)).ok, true);
+  assert.equal((await extension.send({ ...request, cart: { ...request.cart, description: "" } }, app)).ok, false);
+  assert.equal((await extension.send({ ...request, cart: { ...request.cart, source: "rolemar" } }, app)).ok, false);
+  assert.equal(extension.tabs.length, 1);
+});
