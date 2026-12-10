@@ -50,7 +50,7 @@ try{
  for(const [name,width,height] of [['desktop',1440,1000],['mobile',390,844]]){
   await page.setViewportSize({width,height});
   await page.goto('http://127.0.0.1:5187/financial-fixture.html?mode=draft');
-  await page.getByLabel('Dividir entre formas de pagamento').check();
+  await page.getByText('Dividir entre formas de pagamento',{exact:true}).click();
   const remove = page.getByRole('button',{name:'Excluir forma de pagamento'});
   await expect(remove).toHaveCount(2);
   await page.screenshot({path:resolve(output,'remove-'+name+'.png'),fullPage:true,animations:'disabled'});
