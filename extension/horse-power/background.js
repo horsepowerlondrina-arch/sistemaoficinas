@@ -66,19 +66,23 @@ async function handle(msg, sender) {
   const isApp = appOrigins.has(origin) && sender.frameId === 0;
   const isPopup = sender.url === chrome.runtime.getURL("popup.html");
   if (msg.type === "HP_OPEN_SUPPLIER_CART" && isApp) {
-    const { source, code, brand, quantity } = msg.cart || {};
+    const { source, code, brand, quantity, description = "" } = msg.cart || {};
     const portal = Object.keys(sources).find(url => sources[url] === source);
     if (!portal || typeof code !== "string" || !/^[\w./-]{1,100}$/.test(code) ||
-        typeof brand !== "string" || !brand.trim() || brand.length > 120 ||
+        typeof brand !== "string" || brand.length > 120 ||
+        typeof description !== "string" || description.length > 250 ||
+        (!brand.trim() && (source !== "sky" || !description.trim())) ||
         !Number.isInteger(quantity) || quantity < 1 || quantity > 1000) {
       throw new Error("Confira código, marca e quantidade inteira da peça.");
     }
     const tab = await chrome.tabs.create({ url: "about:blank" });
     try {
       await chrome.storage.session.set({
-        ["supplierCart:" + tab.id]: { source, code, brand, quantity, expires: Date.now() + 600000 },
+        ["supplierCart:" + tab.id]: { source, code, brand, quantity, description, expires: Date.now() + 600000 },
       });
-      await chrome.tabs.update(tab.id, { url: portal + "/" });
+      const destination = new URL(source === "rolemar" ? "/produtos" : "/", portal);
+      if (source === "rolemar") destination.searchParams.set("busca", code);
+      await chrome.tabs.update(tab.id, { url: destination.href });
     } catch (error) {
       await chrome.storage.session.remove("supplierCart:" + tab.id);
       await chrome.tabs.remove(tab.id).catch(() => {});
