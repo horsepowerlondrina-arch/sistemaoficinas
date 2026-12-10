@@ -783,16 +783,18 @@ export async function transitionOrder(
           );
     }
 
+    const completedAt = status === "completed" ? new Date() : null;
     // Keep the old nullable-customer database constraint compatible; status is authoritative.
     const kind = ["quote", "awaiting_approval"].includes(status) || (status === "cancelled" && (!order.customer_id || !order.vehicle_id)) ? "quote" : "order";
     await db
       .prepare(
-        "UPDATE orders SET status=?,kind=?,completed_on=? WHERE tenant_id=? AND id=?",
+        "UPDATE orders SET status=?,kind=?,completed_on=?,due_on=COALESCE(?,due_on) WHERE tenant_id=? AND id=?",
       )
       .run(
         status,
         kind,
-        status === "completed" ? new Date().toISOString() : null,
+        completedAt?.toISOString() ?? null,
+        completedAt ? cashToday(completedAt) : null,
         ctx.tenantId,
         record,
       );
