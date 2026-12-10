@@ -183,11 +183,31 @@
 
   window.hpSupplierCartProducts = () => getProductContainers().map(item => {
     const { code, brand } = extractProduct(item);
-    const inputs = [...item.querySelectorAll('input[type=number], input[name*="quant" i], input[aria-label*="quant" i]')]
+    const inputs = [...item.querySelectorAll('input[type=number], input[name*="quant" i], input[id*="quant" i], input[name*="qtd" i], input[id*="qtd" i], input[aria-label*="quant" i]')]
       .filter(input => !input.disabled && !input.readOnly && input.getClientRects().length);
     return { item, code, brand, action: findCartAction(item),
       quantityInput: inputs.length === 1 ? inputs[0] : null, defaultQuantity: inputs.length ? null : 1 };
   });
+
+  window.hpSkyCartLine = code => {
+    const tables = [...document.querySelectorAll("table")].filter(table => {
+      const headers = [...table.querySelectorAll("th")].map(text).join(" ");
+      return table.getClientRects().length && /C[OÓ]D.*FAB/i.test(headers) && /(?:QTD|QUANT)/i.test(headers);
+    });
+    if (tables.length !== 1) return null;
+    const rows = [...tables[0].rows].filter(row => [...row.cells].some(cell => upper(text(cell)) === upper(code)));
+    if (!rows.length) return { quantity: 0 };
+    if (rows.length !== 1) return null;
+    const row = rows[0];
+    const quantities = [...row.querySelectorAll("input")].filter(input =>
+      input.getClientRects().length && /^\d+$/.test(input.value));
+    if (quantities.length !== 1) return null;
+    const increase = [...row.querySelectorAll("button, a, input[type=button], [role=button]")]
+      .filter(control => control.getClientRects().length &&
+        [text(control), control.value, control.title, control.getAttribute("aria-label")]
+          .some(value => /^(?:\+|AUMENTAR QUANTIDADE|INCREMENTAR QUANTIDADE)$/i.test(norm(value))));
+    return { quantity: Number(quantities[0].value), increase: increase.length === 1 ? increase[0] : null };
+  };
 
   function injectButtons() {
     const containers = getProductContainers();
