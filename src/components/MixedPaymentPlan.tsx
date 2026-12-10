@@ -63,6 +63,16 @@ export function MixedPaymentPlan({
   const [preview, setPreview] = useState<Entity | null>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
+  const isSplit = parts.length > 1;
+  const remove = (key: string) => {
+    setParts((current) => {
+      if (current.length <= 1) return current;
+      const remaining = current.filter((part) => part.key !== key);
+      return remaining.length === 1
+        ? [{ ...remaining[0], amount: receivable.amount }]
+        : remaining;
+    });
+  };
   const total = parts.reduce((s, p) => s + p.amount, 0);
   const change = (key: string, patch: Partial<Part>) =>
     setParts((old) => old.map((p) => (p.key === key ? { ...p, ...patch } : p)));
@@ -109,11 +119,11 @@ export function MixedPaymentPlan({
   }, [parts, receivable.id, receivable.amount, total, discount?.mode, discount?.value]);
   return (
     <div className="receipt-mixed-content">
-      <h3 className="receipt-subheading">Pagamento dividido</h3>
-      <p>
+      <h3 className="receipt-subheading">{isSplit ? "Pagamento dividido" : "Pagamento em uma forma"}</h3>
+      {isSplit && <p>
         Informe o valor da OS destinado a cada forma. As taxas e os juros são
         calculados separadamente.
-      </p>
+      </p>}
       <fieldset disabled={busy} className="product-batch-fields">
         {parts.map((p, index) => (
           <section
@@ -143,8 +153,9 @@ export function MixedPaymentPlan({
                     ))}
                 </select>
               </Field>
-              <Field label="Valor da OS nesta forma (R$)">
+              <Field label={isSplit ? "Valor da OS nesta forma (R$)" : "Valor da OS (R$)"}>
                 <NumericInput
+                  readOnly={!isSplit}
                   min={0.01}
                   step="0.01"
                   value={p.amount / 100}
@@ -241,15 +252,13 @@ export function MixedPaymentPlan({
                 <strong>{money(preview.plans[index].net)}</strong>
               </p>
             )}
-            {parts.length > 2 && (
+            {isSplit && (
               <button
                 type="button"
                 className="button small"
-                onClick={() =>
-                  setParts((old) => old.filter((i) => i.key !== p.key))
-                }
+                onClick={() => remove(p.key)}
               >
-                Remover forma
+                Excluir forma de pagamento
               </button>
             )}
           </section>
@@ -317,7 +326,7 @@ export function MixedPaymentPlan({
             }
           }}
         >
-          {busy ? "Salvando..." : "Salvar divisão do pagamento"}
+          {busy ? "Salvando..." : isSplit ? "Salvar divisão do pagamento" : "Salvar condições de pagamento"}
         </button>
       </div>
     </div>
