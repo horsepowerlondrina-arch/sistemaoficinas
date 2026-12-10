@@ -58,7 +58,7 @@ try{
   await remove.first().click();
   await expect(page.getByRole('heading',{name:'Pagamento em uma forma'})).toBeVisible();
   await expect(remove).toHaveCount(0);
-  await expect(page.getByLabel('Forma de pagamento',{exact:true})).toHaveValue('Dinheiro');
+  await expect(page.getByRole('region',{name:'Pagamento 1'}).getByRole('combobox')).toHaveValue('Dinheiro');
   await page.getByRole('button',{name:'Adicionar forma de pagamento'}).click();
   await expect(remove).toHaveCount(2);
   await remove.last().click();
