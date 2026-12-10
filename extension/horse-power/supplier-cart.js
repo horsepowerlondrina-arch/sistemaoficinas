@@ -90,6 +90,12 @@
     return false;
   }
 
+  function productDescription(value, code) {
+    const parts = label(value).split(" · ");
+    if (parts.length > 1 && parts.at(-1) === label(code)) parts.pop();
+    return parts.join(" ").replace(/[^A-Z0-9]+/g, " ").trim();
+  }
+
   function showStatus(job) {
     const panel = document.createElement("aside");
     panel.setAttribute("aria-label", "Carrinho Horse Power");
@@ -98,7 +104,7 @@
     const title = document.createElement("strong");
     title.textContent = "Horse Power · Fazer Pedido";
     const part = document.createElement("p");
-    part.textContent = job.code + " · " + job.brand + " · Quantidade: " + job.quantity;
+    part.textContent = [job.code, job.brand || job.description, "Quantidade: " + job.quantity].filter(Boolean).join(" · ");
     const close = document.createElement("button");
     close.type = "button";
     close.textContent = "Fechar aviso";
@@ -137,6 +143,7 @@
     let searchStarted = job.source === "rolemar" && location.pathname === "/produtos" &&
       new URLSearchParams(location.search).get("busca") === job.code;
     const attempt = { input: null, openedMode: false };
+    let beforeSearch = new Set();
     status.textContent = "Aguardando a busca do portal. Entre na sua conta se necessário.";
     const timer = setInterval(async () => {
       if (Date.now() >= waitUntil) {
@@ -145,13 +152,35 @@
         return;
       }
       const products = window.hpSupplierCartProducts?.() || [];
-      const matches = products.filter(part => label(part.code) === label(job.code) && label(part.brand) === label(job.brand));
+      const sameCode = products.filter(part => label(part.code) === label(job.code));
+      const needsDescription = job.source === "sky" && !label(job.brand);
+      if (needsDescription && !searchStarted) {
+        beforeSearch = new Set(sameCode.map(part => part.item));
+        searchStarted = fillSearch(job, attempt);
+        status.textContent = searchStarted
+          ? "Procurando a peça pelo código e pela descrição."
+          : "Aguardando o campo de código do Sky Peças.";
+        return;
+      }
+      if (needsDescription && sameCode.some(part => beforeSearch.has(part.item))) return;
+      const matches = needsDescription
+        ? sameCode
+        : sameCode.filter(part => label(part.brand) === label(job.brand));
       if (matches.length !== 1) {
         if (!searchStarted && !matches.length) searchStarted = fillSearch(job, attempt);
         if (matches.length > 1) status.textContent = "Há mais de um resultado com este código e marca. Confira a peça no portal.";
-        else if (searchStarted) status.textContent = "Procurando resultado exato por código e marca.";
+        else if (searchStarted) status.textContent = needsDescription
+          ? "Procurando a peça pelo código e pela descrição."
+          : "Procurando resultado exato por código e marca.";
         else if (attempt.input) status.textContent = "Código preenchido. Aguardando o controle de busca do portal.";
         return;
+      }
+      if (needsDescription) {
+        const expected = productDescription(job.description, job.code);
+        if (!expected || productDescription(matches[0].description, job.code) !== expected) {
+          status.textContent = "A descrição retornada pelo Sky Peças precisa ser conferida antes de adicionar.";
+          return;
+        }
       }
       const { item, action, quantityInput, defaultQuantity } = matches[0];
       const adjustInSkyCart = job.source === "sky" && !quantityInput && defaultQuantity === 1 &&

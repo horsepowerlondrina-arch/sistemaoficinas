@@ -182,10 +182,10 @@
   }
 
   window.hpSupplierCartProducts = () => getProductContainers().map(item => {
-    const { code, brand } = extractProduct(item);
+    const { code, brand, description } = extractProduct(item);
     const inputs = [...item.querySelectorAll('input[type=number], input[name*="quant" i], input[id*="quant" i], input[name*="qtd" i], input[id*="qtd" i], input[aria-label*="quant" i]')]
       .filter(input => !input.disabled && !input.readOnly && input.getClientRects().length);
-    return { item, code, brand, action: findCartAction(item),
+    return { item, code, brand, description, action: findCartAction(item),
       quantityInput: inputs.length === 1 ? inputs[0] : null, defaultQuantity: inputs.length ? null : 1 };
   });
 

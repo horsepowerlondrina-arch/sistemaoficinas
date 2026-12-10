@@ -10,10 +10,13 @@ export function SupplierCartButton({ item }: { item: Entity }) {
   if (item.kind !== "product" || (source !== "sky" && source !== "rolemar")) return null;
 
   const supplier = source === "sky" ? "Sky Peças" : "Rolemar";
-  const [code, brand, extra] = String(item.capture_external_key || "").split("|");
+  const [code, brand = "", extra] = String(item.capture_external_key || "").split("|");
   const quantity = Number(item.quantity);
-  const problem = extra !== undefined || !/^[\w./-]{1,100}$/.test(code) || !brand?.trim()
-    ? "A captura precisa de código e marca para localizar a peça."
+  const description = source === "sky" && !brand.trim() ? String(item.name || "").trim().slice(0, 250) : "";
+  const problem = extra !== undefined || !/^[\w./-]{1,100}$/.test(code)
+    ? "A captura precisa do código do fornecedor para localizar a peça."
+    : !brand.trim() && !description
+      ? "A captura precisa da marca ou da descrição da peça do Sky Peças."
     : !Number.isInteger(quantity) || quantity < 1 || quantity > 1000
       ? "Informe uma quantidade inteira entre 1 e 1.000."
       : "";
@@ -22,7 +25,7 @@ export function SupplierCartButton({ item }: { item: Entity }) {
     if (problem || opening) return;
     setOpening(true);
     try {
-      await extensionMessage("HP_OPEN_SUPPLIER_CART", { cart: { source, code, brand, quantity } });
+      await extensionMessage("HP_OPEN_SUPPLIER_CART", { cart: { source, code, brand, quantity, description } });
     } catch (error) {
       notify(error instanceof Error ? error.message : "Não foi possível abrir o fornecedor.");
     } finally {
