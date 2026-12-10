@@ -17,6 +17,7 @@ import {
   settleCredit,
   requireAdmin,
 } from "./payments.js";
+import { cashToday } from "./cashControl.js";
 export const id = () => randomUUID();
 async function hasOwnerTransfer(db: DB, tenant: string, vehicle: string, customer: string) {
   const transfers = await db.prepare("SELECT action FROM audit_events WHERE tenant_id=? AND entity_id=? AND action LIKE 'vehicles.owner_changed:%'").all(tenant,vehicle);
