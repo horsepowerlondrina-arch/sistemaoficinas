@@ -1,3 +1,5 @@
+import { horsePowerExtensionEnabled } from "../../shared/horsePowerExtension";
+import { SupplierCartButton } from "../components/SupplierCartButton";
 import { workshopIdentity } from "../../shared/workshopIdentity";
 import {can} from '../lib/userAccess';
 import { VehiclePlate } from "../components/VehiclePlate";
@@ -36,6 +38,7 @@ export function OrderView() {
     [receiptError, setReceiptError] = useState("");
   if (!order) return <Empty title="Atendimento não encontrado" />;
   const editable = ["quote", "awaiting_approval", "open", "working", "ready"].includes(order.status);
+  const canOrderParts = editable && can(session, "orders.edit") && horsePowerExtensionEnabled(session.tenant.id);
   const showMissingPrism = workshopIdentity(session.tenant).roof_prism_enabled && editable &&
     (order.status !== "quote" || Boolean(order.has_completed_checklist));
   const customer = data.customers.find((c) => c.id === order.customer_id);
@@ -305,6 +308,7 @@ export function OrderView() {
                       <small>{i.professional_name}</small>
                     )}
                   </div>
+                  {canOrderParts && <SupplierCartButton item={i} />}
                   {admin && <span>{money(i.quantity * i.price)}</span>}
                 </div>
               ))}

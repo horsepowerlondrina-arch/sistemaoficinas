@@ -2848,6 +2848,25 @@ body {
 .work-order-line > div {
   flex: 1;
 }
+.work-order-line > .button,
+.work-order-line > span {
+  flex-shrink: 0;
+}
+@media (max-width: 700px) {
+  .work-order-line:has(> .button) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .work-order-line > .button {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+  }
+  .work-order-line:has(> .button) > span {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
 .work-order-line small {
   display: block;
   margin-top: 6px;
