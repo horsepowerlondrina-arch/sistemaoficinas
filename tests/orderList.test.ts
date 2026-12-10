@@ -171,3 +171,12 @@ test("Kanban usa os filtros aplicados, mantém colunas selecionadas e abre os de
   const operator = board(renderOrders("operator", "/ordens?view=kanban&status=all"));
   assert.doesNotMatch(operator, /R\$|aria-label="A receber"/);
 });
+
+test("Kanban offers only allowed destinations that are visible on the board", () => {
+  const html = renderOrders("owner", "/ordens?view=kanban&status=open,working,awaiting_payment");
+  const picker = html.match(/<select aria-label="Mover OS #1".*?<\/select>/)?.[0];
+  assert.ok(picker);
+  assert.match(picker, /value="working"/);
+  assert.doesNotMatch(picker, /value="open"|value="awaiting_payment"|value="cancelled"/);
+  assert.doesNotMatch(renderOrders("owner", "/ordens?view=kanban&status=open"), /Mover OS #1/);
+});
