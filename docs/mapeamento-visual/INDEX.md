@@ -430,6 +430,22 @@ Identificação do Mecânico e anos de fabricação/modelo distintos; sem cadast
 
 Estado: capturada · mobile · captura 2026-11-14 · commit de origem: 10ab46c5db3eca34b8947849ab96439d55f650b5 · [arquivo completo](./capturas/07-ordens-servico/ops004-mechanic-order-mobile.png)
 
+### Fazer Pedido nos detalhes da OS em desktop
+
+Peças fictícias do Sky Peças e da Rolemar com ação na linha de produtos. A peça cadastrada manualmente é exibida na mesma lista.
+
+[![Fazer Pedido nos detalhes da OS em desktop](./capturas/07-ordens-servico/fazer-pedido-detalhes-desktop.png)](./capturas/07-ordens-servico/fazer-pedido-detalhes-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-09 · commit de origem: c9987d3e5f4504170a517f9281748068c548ff7b · [arquivo completo](./capturas/07-ordens-servico/fazer-pedido-detalhes-desktop.png)
+
+### Fazer Pedido nos detalhes da OS em celular
+
+Peças fictícias do Sky Peças e da Rolemar com ação na linha de produtos. A peça cadastrada manualmente é exibida na mesma lista.
+
+[![Fazer Pedido nos detalhes da OS em celular](./capturas/07-ordens-servico/fazer-pedido-detalhes-mobile.png)](./capturas/07-ordens-servico/fazer-pedido-detalhes-mobile.png)
+
+Estado: capturada · mobile · captura 2026-12-09 · commit de origem: c9987d3e5f4504170a517f9281748068c548ff7b · [arquivo completo](./capturas/07-ordens-servico/fazer-pedido-detalhes-mobile.png)
+
 ## 08 — Financeiro
 
 Contas, caixa, recebíveis e relatórios.

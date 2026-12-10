@@ -2989,6 +2989,38 @@
       "updatedAt": null,
       "commit": null,
       "reason": "Captura real programada no CI com PostgreSQL 17 temporário; incorporar o PNG após revisar o artefato."
+    },
+    {
+      "id": "fazer-pedido-detalhes-desktop",
+      "module": "07-ordens-servico",
+      "title": "Fazer Pedido nos detalhes da OS em desktop",
+      "description": "Peças fictícias do Sky Peças e da Rolemar com ação na linha de produtos. A peça cadastrada manualmente é exibida na mesma lista.",
+      "route": "/ordens/fixture",
+      "kind": "Detalhes",
+      "viewport": "desktop",
+      "status": "capturada",
+      "image": "docs/mapeamento-visual/capturas/07-ordens-servico/fazer-pedido-detalhes-desktop.png",
+      "updatedAt": "2026-12-09",
+      "commit": "c9987d3e5f4504170a517f9281748068c548ff7b",
+      "freshness": "atual",
+      "reason": "Tela Detalhes da OS renderizada com contexto fictício isolado e resposta simulada do conector.",
+      "driver": "supplier-order-details-interface"
+    },
+    {
+      "id": "fazer-pedido-detalhes-mobile",
+      "module": "07-ordens-servico",
+      "title": "Fazer Pedido nos detalhes da OS em celular",
+      "description": "Peças fictícias do Sky Peças e da Rolemar com ação na linha de produtos. A peça cadastrada manualmente é exibida na mesma lista.",
+      "route": "/ordens/fixture",
+      "kind": "Detalhes",
+      "viewport": "mobile",
+      "status": "capturada",
+      "image": "docs/mapeamento-visual/capturas/07-ordens-servico/fazer-pedido-detalhes-mobile.png",
+      "updatedAt": "2026-12-09",
+      "commit": "c9987d3e5f4504170a517f9281748068c548ff7b",
+      "freshness": "atual",
+      "reason": "Tela Detalhes da OS renderizada com contexto fictício isolado e resposta simulada do conector.",
+      "driver": "supplier-order-details-interface"
     }
   ],
   "flows": [
