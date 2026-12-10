@@ -2,7 +2,7 @@ import { can } from "./userAccess";
 import type { Session } from "./types";
 
 export function canChangeOrderStatus(session: Session, from: string, value: string) {
-  if (value === "awaiting_payment") return false;
+  if (!value || value === "awaiting_payment") return false;
     if (value === from) return false;
     if (value === "awaiting_approval" && from !== "quote") return false;
     if (from === "awaiting_approval" && !["quote", "open", "cancelled"].includes(value)) return false;

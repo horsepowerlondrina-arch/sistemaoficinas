@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, type TouchEvent as ReactTouchEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { money, statusLabel, type Order } from "../lib/types";
 import { isOrderOverdue, orderListDateLabel, sortOrderList } from "../lib/orderList";
@@ -16,6 +16,10 @@ export function OrderKanban({ orders, statuses, showValues }: {
 }) {
   const { session, refresh, notify } = useApp();
   const navigate = useNavigate();
+  const board = useRef<HTMLDivElement>(null);
+  const touch = useRef<{ order: Order; id: number; x: number; y: number; active: boolean; timer: number; frame: number } | null>(null);
+  const suppressClickUntil = useRef(0);
+  const [heldCard, setHeldCard] = useState("");
   const dragged = useRef<Order | null>(null);
   const [target, setTarget] = useState("");
   const [move, setMove] = useState<{ order: Order; status: string } | null>(null);
@@ -24,6 +28,11 @@ export function OrderKanban({ orders, statuses, showValues }: {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const financeEnabled = session.modules?.finance !== false;
+  let missingLink = "";
+  if (move && !["quote", "awaiting_approval", "cancelled"].includes(move.status)) {
+    if (!move.order.customer_id) missingLink = "A OS está sem cliente vinculado. Adicione um cliente para poder mudar o status.";
+    else if (!move.order.vehicle_id) missingLink = "A OS está sem veículo vinculado. Adicione um veículo para poder mudar o status.";
+  }
   const needsDate = Boolean(move && needsOrderApprovalDate(move.order.status, move.status));
   const needsReason = Boolean(move && !financeEnabled && move.order.status === "completed" && move.order.payment_status === "paid");
 
@@ -35,11 +44,101 @@ export function OrderKanban({ orders, statuses, showValues }: {
     setMove({ order, status });
   }
 
+  function stopTouch() {
+    const gesture = touch.current;
+    if (!gesture) return;
+    window.clearTimeout(gesture.timer);
+    window.cancelAnimationFrame(gesture.frame);
+    touch.current = null;
+  }
+
+  function columnAt(x: number, y: number) {
+    const column = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-kanban-status]");
+    return column && board.current?.contains(column) ? column.dataset.kanbanStatus ?? "" : "";
+  }
+
+  function startTouch(event: ReactTouchEvent, order: Order) {
+    stopTouch();
+    setHeldCard("");
+    setTarget("");
+    if (event.touches.length !== 1 || move) return;
+    const finger = event.changedTouches[0];
+    const gesture = { order, id: finger.identifier, x: finger.clientX, y: finger.clientY, active: false, timer: 0, frame: 0 };
+    gesture.timer = window.setTimeout(() => {
+      gesture.active = true;
+      setHeldCard(order.id);
+      function scrollAtEdge() {
+        const bounds = board.current?.getBoundingClientRect();
+        if (bounds && gesture.y >= bounds.top && gesture.y <= bounds.bottom &&
+          gesture.x >= bounds.left && gesture.x <= bounds.right) {
+          const step = gesture.x < bounds.left + 40 ? -9 : gesture.x > bounds.right - 40 ? 9 : 0;
+          if (step) {
+            board.current?.scrollBy({ left: step });
+            const status = columnAt(gesture.x, gesture.y);
+            setTarget(canChangeOrderStatus(session, order.status, status) ? status : "");
+          }
+        }
+        gesture.frame = window.requestAnimationFrame(scrollAtEdge);
+      }
+      gesture.frame = window.requestAnimationFrame(scrollAtEdge);
+    }, 425);
+    touch.current = gesture;
+  }
+
+  // A native non-passive listener lets the board scroll normally until the hold activates.
+  useEffect(() => {
+    const element = board.current;
+    if (!element) return;
+    function trackTouch(event: TouchEvent) {
+      const gesture = touch.current;
+      if (!gesture) return;
+      const finger = Array.from(event.touches).find((item) => item.identifier === gesture.id);
+      if (!finger || event.touches.length !== 1) {
+        if (gesture.active) suppressClickUntil.current = Date.now() + 500;
+        stopTouch();
+        setHeldCard("");
+        setTarget("");
+        return;
+      }
+      if (!gesture.active) {
+        if (Math.hypot(finger.clientX - gesture.x, finger.clientY - gesture.y) > 10) stopTouch();
+        return;
+      }
+      if (event.cancelable) event.preventDefault();
+      gesture.x = finger.clientX;
+      gesture.y = finger.clientY;
+      const status = columnAt(gesture.x, gesture.y);
+      setTarget(canChangeOrderStatus(session, gesture.order.status, status) ? status : "");
+    }
+    element.addEventListener("touchmove", trackTouch, { passive: false });
+    return () => {
+      element.removeEventListener("touchmove", trackTouch);
+      stopTouch();
+    };
+  }, [session]);
+
+  function endTouch(event: ReactTouchEvent, cancelled = false) {
+    const gesture = touch.current;
+    if (!gesture) return;
+    const finger = Array.from(event.changedTouches).find((item) => item.identifier === gesture.id);
+    if (!finger && !cancelled) return;
+    stopTouch();
+    setHeldCard("");
+    setTarget("");
+    if (!gesture.active) return;
+    suppressClickUntil.current = Date.now() + 500;
+    if (!cancelled && finger) {
+      const status = columnAt(finger.clientX, finger.clientY);
+      if (status) offerMove(gesture.order, status);
+    }
+  }
+
   async function confirmMove() {
     if (!move || busy) return;
     const { order, status } = move;
-    if (needsDate && (!order.customer_id || !order.vehicle_id)) {
-      setError("Vincule o cliente e o veículo nos detalhes da OS antes de aprová-la.");
+    if (missingLink) {
+      setMove(null);
+      navigate(`/ordens/${encodeURIComponent(order.id)}/editar`);
       return;
     }
     setBusy(true);
@@ -73,12 +172,13 @@ export function OrderKanban({ orders, statuses, showValues }: {
 
   return (
     <>
-    <div className="order-kanban" role="region" aria-label="Ordens de serviço em Kanban" tabIndex={0}>
+    <div ref={board} className="order-kanban" role="region" aria-label="Ordens de serviço em Kanban" tabIndex={0}>
       {[...groups].map(([status, cards]) => (
         <section
           key={status}
           className={`order-kanban-column${target === status ? " order-kanban-drop-target" : ""}`}
           aria-label={statusLabel[status]}
+          data-kanban-status={status}
           onDragOver={(event) => {
             if (!dragged.current || !canChangeOrderStatus(session, dragged.current.status, status)) return;
             event.preventDefault();
@@ -101,10 +201,17 @@ export function OrderKanban({ orders, statuses, showValues }: {
             const overdue = isOrderOverdue(order);
             const allowed = statuses.filter((status) => canChangeOrderStatus(session, order.status, status));
             return (
-              <div key={order.id} className="order-kanban-ticket">
-              <Link className="order-kanban-card" to={`/ordens/${encodeURIComponent(order.id)}`}
+              <Link key={order.id} className={`order-kanban-card${heldCard === order.id ? " order-kanban-card-held" : ""}`} to={`/ordens/${encodeURIComponent(order.id)}`}
                 draggable={allowed.length > 0}
+                onTouchStart={allowed.length ? (event) => startTouch(event, order) : undefined}
+                onTouchEnd={endTouch}
+                onTouchCancel={(event) => endTouch(event, true)}
+                onContextMenu={(event) => { if (touch.current) event.preventDefault(); }}
+                onClick={(event) => {
+                  if (Date.now() < suppressClickUntil.current && event.detail !== 0) event.preventDefault();
+                }}
                 onDragStart={(event) => {
+                  if (touch.current) { event.preventDefault(); return; }
                   dragged.current = order;
                   event.dataTransfer.effectAllowed = "move";
                   event.dataTransfer.setData("text/plain", order.id);
@@ -120,13 +227,6 @@ export function OrderKanban({ orders, statuses, showValues }: {
                 </span>}
                 {showValues && <strong>{money(order.total)}</strong>}
               </Link>
-              {allowed.length > 0 && (
-                <select aria-label={`Mover OS #${order.number}`} value="" onChange={(event) => offerMove(order, event.target.value)}>
-                  <option value="">Mover para…</option>
-                  {allowed.map((status) => <option key={status} value={status}>{statusLabel[status]}</option>)}
-                </select>
-              )}
-              </div>
             );
           })}
         </section>
@@ -134,17 +234,18 @@ export function OrderKanban({ orders, statuses, showValues }: {
     </div>
     {move && (
       <Modal
-        title={`Mudar status da OS #${move.order.number}?`}
+        title={missingLink ? `Não é possível mudar o status da OS #${move.order.number}` : `Mudar status da OS #${move.order.number}?`}
         description={`De ${statusLabel[displayStatus(move.order)]} para ${statusLabel[move.status]}.`}
         onClose={() => { if (!busy) setMove(null); }}
       >
         <div className="modal-body">
-          {move.status === "completed" && <p>A finalização baixa as peças do estoque e pode gerar cobrança.</p>}
-          {move.order.status === "completed" && <p>A reabertura pode estornar estoque e cobrança.</p>}
-          {needsDate && <Field label="Previsão de entrega">
+          {!missingLink && move.status === "completed" && <p>A finalização baixa as peças do estoque e pode gerar cobrança.</p>}
+          {!missingLink && move.order.status === "completed" && <p>A reabertura pode estornar estoque e cobrança.</p>}
+          {missingLink && <p role="alert">{missingLink}</p>}
+          {!missingLink && needsDate && <Field label="Previsão de entrega">
             <input type="date" min={move.order.entered_on} value={dueOn} onChange={(event) => setDueOn(event.target.value)} disabled={busy} />
           </Field>}
-          {needsReason && <Field label="Motivo do estorno">
+          {!missingLink && needsReason && <Field label="Motivo do estorno">
             <textarea maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} disabled={busy} />
           </Field>}
           {error && <p className="error-box" role="alert">{error}</p>}
@@ -152,8 +253,8 @@ export function OrderKanban({ orders, statuses, showValues }: {
         <div className="modal-footer">
           <button type="button" className="button" onClick={() => setMove(null)} disabled={busy}>Cancelar</button>
           <button type="button" className="button primary" onClick={confirmMove}
-            disabled={busy || (needsDate && (!dueOn || dueOn < move.order.entered_on)) || (needsReason && reason.trim().length < 10)}>
-            {busy ? "Mudando…" : "Mudar status"}
+            disabled={busy || (!missingLink && ((needsDate && (!dueOn || dueOn < move.order.entered_on)) || (needsReason && reason.trim().length < 10)))}>
+            {busy ? "Mudando…" : missingLink ? "Editar atendimento" : "Mudar status"}
           </button>
         </div>
       </Modal>
