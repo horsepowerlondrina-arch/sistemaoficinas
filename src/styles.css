@@ -5692,3 +5692,13 @@ body {
   outline: 2px solid currentColor;
   outline-offset: -2px;
 }
+
+.order-kanban-column.order-kanban-drop-target {
+  outline: 2px dashed currentColor;
+  outline-offset: -3px;
+}
+.order-kanban-ticket select {
+  width: 100%;
+  margin-top: 4px;
+}
+.order-kanban-card[draggable="true"] { cursor: grab; }
