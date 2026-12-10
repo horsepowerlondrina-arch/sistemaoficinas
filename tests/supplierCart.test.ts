@@ -25,7 +25,7 @@ async function fixture({
   const quantity = new Quantity();
   const action = { isConnected: true, getClientRects: () => [1], matches: () => false, click() { clicks++; } };
   vm.runInNewContext(script, {
-    document: { body, createElement: node, querySelectorAll: () => [] },
+    document: { body, createElement: node, querySelectorAll: () => [], getElementById: () => null },
     Date,
     HTMLInputElement: Quantity,
     Event,

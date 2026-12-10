@@ -22,6 +22,12 @@
   }
 
   function searchField(job) {
+    if (job.source === "sky") {
+      const field = document.getElementById("inpCodigo");
+      if (field instanceof HTMLInputElement && field.name === "codigo" && !field.readOnly && visible(field)) {
+        return field;
+      }
+    }
     const candidates = [...document.querySelectorAll("input")].flatMap(input => {
       if (!["text", "search"].includes(input.type) || input.readOnly || !visible(input) ||
           input.closest('[inert], [aria-hidden=true], #hp-supplier-cart')) return [];
@@ -69,7 +75,8 @@
       setValue(input, job.code);
       return false;
     }
-    const button = nearestSearchAction(input);
+    const nativeSkySearch = input.id === "inpCodigo" && document.getElementById("btnBuscar");
+    const button = (nativeSkySearch && visible(nativeSkySearch) ? nativeSkySearch : null) || nearestSearchAction(input);
     if (button) {
       button.click();
       return true;
@@ -127,7 +134,8 @@
     if (!job) return;
     const status = showStatus(job);
     const waitUntil = Math.min(job.expires, Date.now() + 600000);
-    let searchStarted = false;
+    let searchStarted = job.source === "rolemar" && location.pathname === "/produtos" &&
+      new URLSearchParams(location.search).get("busca") === job.code;
     const attempt = { input: null, openedMode: false };
     status.textContent = "Aguardando a busca do portal. Entre na sua conta se necessário.";
     const timer = setInterval(async () => {

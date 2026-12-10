@@ -78,7 +78,9 @@ async function handle(msg, sender) {
       await chrome.storage.session.set({
         ["supplierCart:" + tab.id]: { source, code, brand, quantity, expires: Date.now() + 600000 },
       });
-      await chrome.tabs.update(tab.id, { url: portal + "/" });
+      const destination = new URL(source === "rolemar" ? "/produtos" : "/", portal);
+      if (source === "rolemar") destination.searchParams.set("busca", code);
+      await chrome.tabs.update(tab.id, { url: destination.href });
     } catch (error) {
       await chrome.storage.session.remove("supplierCart:" + tab.id);
       await chrome.tabs.remove(tab.id).catch(() => {});

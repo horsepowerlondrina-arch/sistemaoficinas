@@ -8,6 +8,7 @@ function worker() {
   let fail = false;
   const calls: any[] = [];
   const tabs: any[] = [];
+  const navigations: any[] = [];
   const area = () => {
     const data: Record<string, any> = {};
     return {
@@ -35,7 +36,7 @@ function worker() {
     action: { async setBadgeText() {}, async setBadgeBackgroundColor() {} },
     tabs: {
       onRemoved: { addListener() {} },
-      async update() {},
+      async update(id: number, options: any) { navigations.push({ id, ...options }); },
       async remove() {},
       async create(tab: any) {
         tabs.push(tab);
@@ -63,6 +64,7 @@ function worker() {
     session,
     calls,
     tabs,
+    navigations,
     setFail: (v: boolean) => (fail = v),
   };
 }
@@ -457,4 +459,12 @@ test("supplier cart is bound to the new portal tab and can be claimed only once"
   assert.equal((await extension.send({ type: "HP_CLAIM_SUPPLIER_CART" }, tab)).job.code, "FIC-01");
   assert.equal((await extension.send({ type: "HP_CLAIM_SUPPLIER_CART" }, tab)).job, undefined);
   assert.equal(extension.calls.length, 0);
+});
+
+
+test("Rolemar opens its product search directly with the encoded manufacturer code", async () => {
+  const extension = worker();
+  const request = { type: "HP_OPEN_SUPPLIER_CART", cart: { source: "rolemar", code: "FIC-01/2", brand: "FICTÍCIA", quantity: 2 } };
+  assert.equal((await extension.send(request, app)).ok, true);
+  assert.deepEqual(extension.navigations, [{ id: 101, url: "https://rolemarmaster.com/produtos?busca=FIC-01%2F2" }]);
 });
