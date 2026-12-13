@@ -3021,6 +3021,36 @@
       "reason": "Captura real programada no CI com PostgreSQL 17 temporário; incorporar o PNG após revisar o artefato."
     },
     {
+      "id": "os-resumo-desktop",
+      "module": "07-ordens-servico",
+      "title": "Resultados de peças e mão de obra",
+      "description": "Resumo de OS fictícia com custos, resultados e horas equivalentes pela tarifa informada.",
+      "route": "/ordens",
+      "kind": "Relatório",
+      "viewport": "desktop",
+      "status": "capturada",
+      "image": "docs/mapeamento-visual/capturas/07-ordens-servico/os-resumo-desktop.png",
+      "updatedAt": "2026-12-13",
+      "commit": "b1c81651774055d592b5f99fc51983a3c2b669fe",
+      "freshness": "atual",
+      "driver": "financial-interface"
+    },
+    {
+      "id": "os-resumo-mobile",
+      "module": "07-ordens-servico",
+      "title": "Resultados de peças e mão de obra",
+      "description": "Resumo de OS fictícia com custos, resultados e horas equivalentes pela tarifa informada.",
+      "route": "/ordens",
+      "kind": "Relatório",
+      "viewport": "mobile",
+      "status": "capturada",
+      "image": "docs/mapeamento-visual/capturas/07-ordens-servico/os-resumo-mobile.png",
+      "updatedAt": "2026-12-13",
+      "commit": "b1c81651774055d592b5f99fc51983a3c2b669fe",
+      "freshness": "atual",
+      "driver": "financial-interface"
+    },
+    {
       "id": "fazer-pedido-detalhes-desktop",
       "module": "07-ordens-servico",
       "title": "Fazer Pedido nos detalhes da OS em desktop",

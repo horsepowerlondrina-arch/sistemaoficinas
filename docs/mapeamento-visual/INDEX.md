@@ -430,6 +430,22 @@ Identificação do Mecânico e anos de fabricação/modelo distintos; sem cadast
 
 Estado: capturada · mobile · captura 2026-11-14 · commit de origem: 10ab46c5db3eca34b8947849ab96439d55f650b5 · [arquivo completo](./capturas/07-ordens-servico/ops004-mechanic-order-mobile.png)
 
+### Resultados de peças e mão de obra
+
+Resumo de OS fictícia com custos, resultados e horas equivalentes pela tarifa informada.
+
+[![Resultados de peças e mão de obra](./capturas/07-ordens-servico/os-resumo-desktop.png)](./capturas/07-ordens-servico/os-resumo-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-13 · commit de origem: b1c81651774055d592b5f99fc51983a3c2b669fe · [arquivo completo](./capturas/07-ordens-servico/os-resumo-desktop.png)
+
+### Resultados de peças e mão de obra
+
+Resumo de OS fictícia com custos, resultados e horas equivalentes pela tarifa informada.
+
+[![Resultados de peças e mão de obra](./capturas/07-ordens-servico/os-resumo-mobile.png)](./capturas/07-ordens-servico/os-resumo-mobile.png)
+
+Estado: capturada · mobile · captura 2026-12-13 · commit de origem: b1c81651774055d592b5f99fc51983a3c2b669fe · [arquivo completo](./capturas/07-ordens-servico/os-resumo-mobile.png)
+
 ### Fazer Pedido nos detalhes da OS em desktop
 
 Peças fictícias do Sky Peças e da Rolemar com ação na linha de produtos. A peça cadastrada manualmente é exibida na mesma lista.
