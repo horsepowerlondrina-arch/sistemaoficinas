@@ -140,6 +140,16 @@ export function reportTotals(results: OrderResult[]) {
     { total: 0, cost: 0, fees: 0, result: 0 },
   );
 }
+export function categoryTotals(results: OrderResult[], hourlyRate: number) {
+  const productCost = results.reduce((sum, r) => sum + r.productCost, 0);
+  const productResult = results.some((r) => r.missingCost)
+    ? null
+    : results.reduce((sum, r) => sum + r.productSale, 0) - productCost;
+  const serviceCost = results.reduce((sum, r) => sum + r.serviceCost, 0);
+  const serviceResult = results.reduce((sum, r) => sum + r.serviceSale, 0) - serviceCost;
+  const hours = hourlyRate > 0 ? Math.round(serviceResult * 100 / hourlyRate) / 100 : null;
+  return { productCost, productResult, serviceCost, serviceResult, hours };
+}
 export const reportDate = (day: string) =>
   day ? date(day).split("-").reverse().join("/") : "—";
 export const durationLabel = (seconds: number | undefined) =>

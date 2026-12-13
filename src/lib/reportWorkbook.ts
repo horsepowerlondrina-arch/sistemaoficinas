@@ -1,6 +1,7 @@
 import { statusLabel } from "./types";
 import { displayStatus } from "./workflow";
 import {
+  categoryTotals,
   dateBasisLabel,
   durationLabel,
   reportDate,
@@ -21,17 +22,30 @@ export function resultWorkbook(
   search: string,
   company: string,
   mode: "detailed" | "compact" = "detailed",
+  hourlyRate = 0,
 ) {
   const totals = reportTotals(results);
+  const categories = categoryTotals(results, hourlyRate);
+  const summary: Cell[][] = [
+    heading(["Resultados antes de descontos e taxas"]),
+    ["Custo de peças", currency(categories.productCost)],
+    ["Resultado estimado das peças", currency(categories.productResult)],
+    ["Custo de mão de obra de terceiros", currency(categories.serviceCost)],
+    ["Resultado estimado da mão de obra", currency(categories.serviceResult)],
+    ["Valor da hora (R$)", hourlyRate > 0 ? currency(hourlyRate) : "Não informado"],
+    ["Horas equivalentes de mão de obra", categories.hours ?? "Tarifa não informada"],
+  ];
   if (mode === "compact") {
     return createWorkbook([{
       name: "Totais por OS",
-      widths: [12, 18, 20, 20, 20, 20],
+      widths: [42, 24, 20, 20, 20, 20],
       rows: [
         heading(["Totais das OS", company]),
         [dateBasisLabel[filters.basis], `De ${reportDate(filters.from)} até ${reportDate(filters.to)}`],
         ["Situações", filters.statuses.map((s) => statusLabel[s]).join(", ") || "Todas"],
         ["Pesquisa", search || "Todas"],
+        [],
+        ...summary,
         [],
         heading(["OS", "Valor da OS", "Custos conhecidos", "Taxas realizadas", "Resultado estimado", "Margem (%)"]),
         ...results.map((r) => [
@@ -47,7 +61,7 @@ export function resultWorkbook(
   const sheets: Sheet[] = [
     {
       name: "Resumo",
-      widths: [12, 32, 14, 22, ...Array(11).fill(20)],
+      widths: [42, 32, 14, 22, ...Array(11).fill(20)],
       rows: [
         heading(["Resultado estimado da OS", company]),
         [
@@ -59,6 +73,8 @@ export function resultWorkbook(
           filters.statuses.map((s) => statusLabel[s]).join(", ") || "Todas",
         ],
         ["Pesquisa", search || "Todas"],
+        [],
+        ...summary,
         [],
         heading([
           "OS",
@@ -186,8 +202,9 @@ export function downloadResults(
   search: string,
   company: string,
   mode: "detailed" | "compact" = "detailed",
+  hourlyRate = 0,
 ) {
-  const bytes = resultWorkbook(results, filters, search, company, mode);
+  const bytes = resultWorkbook(results, filters, search, company, mode, hourlyRate);
   const url = URL.createObjectURL(
     new Blob([bytes as BlobPart], {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

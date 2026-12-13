@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { NumericInput } from "./NumericInput";
 import { Modal } from "./ui";
 import { money, statusLabel } from "../lib/types";
 import { displayStatus } from "../lib/workflow";
 import {
+  categoryTotals,
   dateBasisLabel,
   durationLabel,
   reportDate,
@@ -18,14 +20,17 @@ function ReportContent({
   search,
   company,
   mode,
+  hourlyRate,
 }: {
   results: OrderResult[];
   filters: OrderFilters;
   search: string;
   company: string;
+  hourlyRate: number;
   mode: "detailed" | "compact";
 }) {
   const totals = reportTotals(results);
+  const categories = categoryTotals(results, hourlyRate);
   const missing = results.filter((r) => r.missingCost).length;
   return (
     <div className="os-result-content">
@@ -54,6 +59,17 @@ function ReportContent({
           Resultado estimado <b>{money(totals.result)}</b>
         </span>
       </div>
+      <div className="report-summary">
+        <span>Custo de peças <b>{money(categories.productCost)}</b></span>
+        <span>Resultado estimado das peças <b>{categories.productResult === null ? "Custo não informado" : money(categories.productResult)}</b></span>
+        <span>Custo de mão de obra de terceiros <b>{money(categories.serviceCost)}</b></span>
+        <span>Resultado estimado da mão de obra <b>{money(categories.serviceResult)}</b></span>
+        <span>Horas equivalentes <b>{categories.hours === null ? "Tarifa não informada" : categories.hours.toLocaleString("pt-BR", { minimumFractionDigits: 2 }) + " h"}</b></span>
+      </div>
+      <p>
+        Resultados por categoria antes de descontos e taxas.
+        {hourlyRate > 0 && ` Horas equivalentes = resultado da mão de obra ÷ ${money(hourlyRate)}/h.`}
+      </p>
       {mode === "compact" ? (
         <div className="report-table-scroll">
           <table>
@@ -211,9 +227,11 @@ export function OrderResultReport(props: {
   search: string;
   company: string;
   onClose: () => void;
-  onExcel: (mode: "detailed" | "compact") => void;
+  initialHourlyRate: number;
+  onExcel: (mode: "detailed" | "compact", hourlyRate: number) => void;
   exporting: boolean;
 }) {
+  const [hourlyRate, setHourlyRate] = useState(props.initialHourlyRate);
   const [mode, setMode] = useState<"detailed" | "compact">("detailed");
   useEffect(() => {
     document.body.classList.add("printing-os-results");
@@ -231,23 +249,27 @@ export function OrderResultReport(props: {
           <div className="report-actions">
             <label><input type="radio" name="report-mode" checked={mode === "detailed"} onChange={() => setMode("detailed")} /> Detalhado</label>
             <label><input type="radio" name="report-mode" checked={mode === "compact"} onChange={() => setMode("compact")} /> Compacto</label>
+            <label>Valor da hora (R$)
+              <NumericInput min={0} step="0.01" value={hourlyRate / 100}
+                onChange={(event) => setHourlyRate(Math.max(0, Math.round(Number(event.target.value) * 100)))} />
+            </label>
             <button className="button primary" onClick={() => window.print()}>
               Imprimir / salvar PDF
             </button>
             <button
               className="button"
-              onClick={() => props.onExcel(mode)}
+              onClick={() => props.onExcel(mode, hourlyRate)}
               disabled={props.exporting}
             >
               {props.exporting ? "Gerando Excel..." : "Baixar Excel (.xlsx)"}
             </button>
           </div>
-          <ReportContent {...props} mode={mode} />
+          <ReportContent {...props} mode={mode} hourlyRate={hourlyRate} />
         </div>
       </Modal>
       {createPortal(
         <div className="os-results-print">
-          <ReportContent {...props} mode={mode} />
+          <ReportContent {...props} mode={mode} hourlyRate={hourlyRate} />
         </div>,
         document.body,
       )}
