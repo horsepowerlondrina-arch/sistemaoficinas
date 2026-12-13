@@ -44,30 +44,21 @@ function ReportContent({
         {search && ` Pesquisa: ${search}.`}
       </p>
       {missing > 0 && <p>{missing} OS com custo de peças não informado, excluídas do total de resultado. Custos apresentados são parciais.</p>}
-      <div className="report-summary">
-        <span>{results.length} OS</span>
-        <span>
-          Valor das OS <b>{money(totals.total)}</b>
-        </span>
-        <span>
-          Custos <b>{money(totals.cost)}</b>
-        </span>
-        <span>
-          Taxas realizadas <b>{money(totals.fees)}</b>
-        </span>
-        <span>
-          Resultado estimado <b>{money(totals.result)}</b>
-        </span>
-      </div>
-      <div className="report-summary">
+      <div className="report-summary os-category-summary">
+        <span>Número de OS <b>{results.length}</b></span>
+        <span>Valor das OS <b>{money(totals.total)}</b></span>
         <span>Custo de peças <b>{money(categories.productCost)}</b></span>
-        <span>Resultado estimado das peças <b>{categories.productResult === null ? "Custo não informado" : money(categories.productResult)}</b></span>
-        <span>Custo de mão de obra de terceiros <b>{money(categories.serviceCost)}</b></span>
-        <span>Resultado estimado da mão de obra <b>{money(categories.serviceResult)}</b></span>
-        <span>Horas equivalentes <b>{categories.hours === null ? "Tarifa não informada" : categories.hours.toLocaleString("pt-BR", { minimumFractionDigits: 2 }) + " h"}</b></span>
+        <span>Custo terceiros <b>{money(categories.serviceCost)}</b></span>
+        <span>Resultado peças <b>{categories.productResult === null ? "Custo não informado" : money(categories.productResult)}</b></span>
+        <span>Resultado mão de obra / horas
+          <b>{money(categories.serviceResult)} / {categories.hours === null ? "Tarifa não informada" : categories.hours.toLocaleString("pt-BR", { minimumFractionDigits: 2 }) + "\u00a0h"}</b>
+        </span>
+        <span>Custos totais <b>{money(totals.cost)}</b></span>
+        <span>Taxas realizadas <b>{money(totals.fees)}</b></span>
+        <span>Resultado total <b>{money(totals.result)}</b></span>
       </div>
       <p>
-        Resultados por categoria antes de descontos e taxas.
+        Resultados por categoria antes de descontos e taxas. A taxa do cartão entra na venda confirmada, mesmo antes do crédito em conta.
         {hourlyRate > 0 && ` Horas equivalentes = resultado da mão de obra ÷ ${money(hourlyRate)}/h.`}
       </p>
       {mode === "compact" ? (
