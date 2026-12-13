@@ -3031,7 +3031,7 @@
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/07-ordens-servico/os-resumo-desktop.png",
       "updatedAt": "2026-12-13",
-      "commit": "b1c81651774055d592b5f99fc51983a3c2b669fe",
+      "commit": "ac31f6833842125cb59d44c36e98be9f79828ce4",
       "freshness": "atual",
       "driver": "financial-interface"
     },
@@ -3046,7 +3046,7 @@
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/07-ordens-servico/os-resumo-mobile.png",
       "updatedAt": "2026-12-13",
-      "commit": "b1c81651774055d592b5f99fc51983a3c2b669fe",
+      "commit": "ac31f6833842125cb59d44c36e98be9f79828ce4",
       "freshness": "atual",
       "driver": "financial-interface"
     },

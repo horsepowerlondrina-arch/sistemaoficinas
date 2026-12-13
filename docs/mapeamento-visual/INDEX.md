@@ -436,7 +436,7 @@ Resumo de OS fictícia com custos, resultados e horas equivalentes pela tarifa i
 
 [![Resultados de peças e mão de obra](./capturas/07-ordens-servico/os-resumo-desktop.png)](./capturas/07-ordens-servico/os-resumo-desktop.png)
 
-Estado: capturada · desktop · captura 2026-12-13 · commit de origem: b1c81651774055d592b5f99fc51983a3c2b669fe · [arquivo completo](./capturas/07-ordens-servico/os-resumo-desktop.png)
+Estado: capturada · desktop · captura 2026-12-13 · commit de origem: ac31f6833842125cb59d44c36e98be9f79828ce4 · [arquivo completo](./capturas/07-ordens-servico/os-resumo-desktop.png)
 
 ### Resultados de peças e mão de obra
 
@@ -444,7 +444,7 @@ Resumo de OS fictícia com custos, resultados e horas equivalentes pela tarifa i
 
 [![Resultados de peças e mão de obra](./capturas/07-ordens-servico/os-resumo-mobile.png)](./capturas/07-ordens-servico/os-resumo-mobile.png)
 
-Estado: capturada · mobile · captura 2026-12-13 · commit de origem: b1c81651774055d592b5f99fc51983a3c2b669fe · [arquivo completo](./capturas/07-ordens-servico/os-resumo-mobile.png)
+Estado: capturada · mobile · captura 2026-12-13 · commit de origem: ac31f6833842125cb59d44c36e98be9f79828ce4 · [arquivo completo](./capturas/07-ordens-servico/os-resumo-mobile.png)
 
 ### Fazer Pedido nos detalhes da OS em desktop
 

@@ -19,24 +19,37 @@ const date = (value: string) =>
   /^\d{4}-\d{2}-\d{2}$/.test(value || "") ? value : workshopDate(value || "");
 
 /** The cash ledger is authoritative for realized fees; installments supply the actual payment date. */
-export function orderPayments(
+function reportEntries(
   order: Order,
   data: Pick<Workspace, "receivables" | "cash" | "installments">,
 ) {
-  const receipts = new Set(
-    data.receivables.filter((r) => r.order_id === order.id).map((r) => r.id),
+  const receipts = new Map(
+    data.receivables.filter((r) => r.order_id === order.id).map((r) => [r.id, r]),
   );
   const installments = new Map(data.installments.map((i) => [i.id, i]));
+  const currentDay = today();
   return data.cash
-    .filter((c) => receipts.has(c.receivable_id) && date(installments.get(c.installment_id)?.paid_at || c.created_at) <= today())
+    .filter((c) => receipts.has(c.receivable_id))
     .map((c) => ({
       ...c,
       method: String(c.method || "—"),
       day: date(installments.get(c.installment_id)?.paid_at || c.created_at),
+      cardSale: c.method === "Cartão de crédito" && installments.get(c.installment_id)?.status === "paid"
+        ? receipts.get(c.receivable_id)?.card_sale_on
+        : undefined,
       gross: number(c.gross_amount ?? c.amount),
       fee: number(c.fee_amount),
       net: number(c.amount),
-    }));
+    }))
+    .filter((entry) => entry.day <= currentDay || (entry.cardSale && entry.cardSale <= currentDay));
+}
+
+export function orderPayments(
+  order: Order,
+  data: Pick<Workspace, "receivables" | "cash" | "installments">,
+) {
+  const currentDay = today();
+  return reportEntries(order, data).filter((entry) => entry.day <= currentDay);
 }
 
 export function selectReportOrders(
@@ -103,12 +116,15 @@ export function orderResult(
     items: ReturnType<typeof resultItem>[],
     key: "sale" | "totalCost",
   ) => items.reduce((s, i) => s + i[key], 0);
-  const payments = orderPayments(order, data);
+  // The confirmed sale incurs the fee before the bank credits the account.
+  const entries = reportEntries(order, data);
+  const currentDay = today();
+  const payments = entries.filter((entry) => entry.day <= currentDay);
   const productSale = sum(products, "sale"),
     serviceSale = sum(services, "sale");
   const productCost = number(order.product_cost_total) > 0 ? number(order.product_cost_total) : sum(products, "totalCost"),
     serviceCost = sum(services, "totalCost");
-  const fees = payments.reduce((s, p) => s + p.fee, 0);
+  const fees = entries.reduce((s, p) => s + p.fee, 0);
   const total = number(order.total),
     result = hasMissingProductCost(order) ? null : total - productCost - serviceCost - fees;
   return {
