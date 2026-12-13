@@ -272,3 +272,27 @@ test("category results use registered costs and convert the aggregate labor resu
     assert.match(xml, /<v>280<\/v>/);
   }
 });
+
+test("confirmed credit fees count once before settlement without anticipating cash or payment filters", () => {
+  const future = "2099-12-14";
+  const credit = {
+    receivables: [{ id: "r", order_id: order.id, card_sale_on: "2024-12-11" }],
+    installments: [
+      { id: "card", status: "paid", paid_at: future, fee: 500 },
+      { id: "second", status: "paid", paid_at: future, fee: 500 },
+    ],
+    cash: [{ id: "entry", receivable_id: "r", installment_id: "card", method: "Cartão de crédito",
+      gross_amount: 90000, amount: 89000, fee_amount: 1000, created_at: future }],
+  };
+  const result = orderResult(order, credit);
+  assert.equal(result.fees, 1000);
+  assert.equal(result.result, 47000);
+  assert.equal(result.payments.length, 0);
+  assert.equal(selectReportOrders([order], { ...filters, basis: "payment", from: future, to: future }, credit).length, 0);
+  assert.equal(orderResult(order, { ...credit, cash: [] }).fees, 0);
+  credit.installments[0].status = "open";
+  assert.equal(orderResult(order, credit).fees, 0);
+  credit.installments[0].status = "paid";
+  credit.installments[0].paid_at = "2024-12-12";
+  assert.equal(orderResult(order, credit).fees, 1000);
+});

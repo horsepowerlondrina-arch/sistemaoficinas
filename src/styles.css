@@ -4635,6 +4635,15 @@ body {
 .os-result-content th, .os-result-content td { padding: 8px; white-space: normal; }
 .report-summary { display: flex; flex-wrap: wrap; gap: 12px 24px; padding: 14px; background: #f4f6f8; border-radius: 8px; }
 .report-summary span { display: grid; gap: 4px; }
+.report-summary.os-category-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  overflow-wrap: anywhere;
+}
+@media screen and (max-width: 700px) {
+  .report-summary.os-category-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 /* Ganhos por período: mesma margem para filtros, ações e resultado. */
 .gains-report-panel .order-report-filters { padding: 20px 24px; }
 .gains-report-panel .report-filter-dates {
