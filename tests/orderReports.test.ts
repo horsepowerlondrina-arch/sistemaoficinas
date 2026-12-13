@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import {
+  categoryTotals,
   orderResult,
   reportTotals,
   reportDate,
@@ -253,4 +254,21 @@ test("unified attendance list includes anonymous quotes by status without adding
   assert.equal(selectReportOrders([quote], all, data).length, 0);
   assert.equal(selectReportOrders([quote], { ...all, basis: "completion" }, data, "", true).length, 0);
   assert.equal(selectReportOrders([quote], { ...all, basis: "payment" }, data, "", true).length, 0);
+});
+
+test("category results use registered costs and convert the aggregate labor result by hourly rate", () => {
+  const result = orderResult(order, data);
+  assert.deepEqual(categoryTotals([result], 17000), {
+    productCost: 30000, productResult: 30000, serviceCost: 12000,
+    serviceResult: 28000, hours: 1.65,
+  });
+  assert.equal(categoryTotals([result, result], 17000).hours, 3.29);
+  assert.equal(categoryTotals([result], 0).hours, null);
+  assert.equal(categoryTotals([{ ...result, missingCost: true }], 17000).productResult, null);
+  for (const mode of ["compact", "detailed"] as const) {
+    const xml = new TextDecoder().decode(resultWorkbook([result], filters, "", "Oficina", mode, 17000));
+    assert.match(xml, /Resultado estimado das peças/);
+    assert.match(xml, /<v>1.65<\/v>/);
+    assert.match(xml, /<v>280<\/v>/);
+  }
 });

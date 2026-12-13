@@ -1,3 +1,4 @@
+import { HORSE_POWER_EXTENSION_TENANT_ID } from "../../shared/horsePowerExtension";
 import {can} from '../lib/userAccess';
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -76,7 +77,7 @@ export function Orders() {
     Number(!!filters.from || !!filters.to) +
     Number(filters.basis !== "opening");
   const results = showReport ? financialRows.map((o) => orderResult(o, data)) : [];
-  const exportExcel = async (mode: "detailed" | "compact") => {
+  const exportExcel = async (mode: "detailed" | "compact", hourlyRate: number) => {
     setExporting(true);
     try {
       const { downloadResults } = await import("../lib/reportWorkbook");
@@ -86,6 +87,7 @@ export function Orders() {
         search,
         session.tenant.name,
         mode,
+        hourlyRate,
       );
       notify("Relatório exportado em Excel.");
     } catch {
@@ -279,8 +281,9 @@ export function Orders() {
           search={search}
           company={session.tenant.name}
           onClose={() => setShowReport(false)}
-          onExcel={(mode) => {
-            if (!exporting) void exportExcel(mode);
+          initialHourlyRate={session.tenant.id === HORSE_POWER_EXTENSION_TENANT_ID ? 17000 : 0}
+          onExcel={(mode, hourlyRate) => {
+            if (!exporting) void exportExcel(mode, hourlyRate);
           }}
           exporting={exporting}
         />
