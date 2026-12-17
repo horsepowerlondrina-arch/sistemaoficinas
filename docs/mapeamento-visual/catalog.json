@@ -3081,6 +3081,38 @@
       "freshness": "atual",
       "reason": "Tela Detalhes da OS renderizada com contexto fictício isolado e resposta simulada do conector.",
       "driver": "supplier-order-details-interface"
+    },
+    {
+      "id": "kanban-whatsapp-desktop",
+      "module": "07-ordens-servico",
+      "title": "WhatsApp no Kanban (desktop)",
+      "description": "Cartões de OS fictícias com e sem telefone de cliente. O atalho abre a conversa em outra aba.",
+      "route": "/ordens?view=kanban",
+      "kind": "Kanban",
+      "viewport": "desktop",
+      "status": "capturada",
+      "image": "docs/mapeamento-visual/capturas/07-ordens-servico/kanban-whatsapp-desktop.png",
+      "updatedAt": "2026-12-17",
+      "commit": "2a0122f764d869aba9f4a644a57019616c2ce786",
+      "freshness": "atual",
+      "reason": "Componente real renderizado em Chromium com contexto fictício. A abertura da conversa foi interceptada no teste.",
+      "driver": "kanban-whatsapp-interface"
+    },
+    {
+      "id": "kanban-whatsapp-mobile",
+      "module": "07-ordens-servico",
+      "title": "WhatsApp no Kanban (mobile)",
+      "description": "Cartões de OS fictícias com e sem telefone de cliente. O atalho abre a conversa em outra aba.",
+      "route": "/ordens?view=kanban",
+      "kind": "Kanban",
+      "viewport": "mobile",
+      "status": "capturada",
+      "image": "docs/mapeamento-visual/capturas/07-ordens-servico/kanban-whatsapp-mobile.png",
+      "updatedAt": "2026-12-17",
+      "commit": "2a0122f764d869aba9f4a644a57019616c2ce786",
+      "freshness": "atual",
+      "reason": "Componente real renderizado em Chromium com contexto fictício. A abertura da conversa foi interceptada no teste.",
+      "driver": "kanban-whatsapp-interface"
     }
   ],
   "flows": [
