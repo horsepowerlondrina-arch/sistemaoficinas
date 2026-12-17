@@ -113,7 +113,7 @@ export function Orders() {
       />
       <section className="panel">
         <div className="table-toolbar">
-          <SearchBox value={search} onChange={setSearch} placeholder="Buscar cliente, placa ou número..." />
+          <SearchBox value={search} onChange={setSearch} placeholder="Buscar cliente, placa, OS, peça, serviço ou observação..." />
           <label className="order-view-picker">
             Exibir como
             <select value={view} onChange={(event) => {

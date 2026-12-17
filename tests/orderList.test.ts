@@ -77,7 +77,7 @@ function renderOrders(role = "owner", path = "/ordens", phone?: string) {
 
 test("orders search stays visible and all filter controls are in one closed-by-default details panel", () => {
   const html = renderOrders();
-  const searchIndex = html.indexOf('placeholder="Buscar cliente, placa ou número..."');
+  const searchIndex = html.indexOf('placeholder="Buscar cliente, placa, OS, peça, serviço ou observação..."');
   const panelIndex = html.indexOf('<details class="order-filter-panel">');
   assert.ok(searchIndex >= 0 && searchIndex < panelIndex);
   assert.ok(html.slice(panelIndex).includes("Filtros da consulta"));
