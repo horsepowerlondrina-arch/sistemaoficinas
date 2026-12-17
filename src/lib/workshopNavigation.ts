@@ -62,10 +62,6 @@ const settingsItem: WorkshopNavItem = {
   Icon: Settings,
 };
 
-export function canOpenAttendancePreview(session: Session) {
-  return session.role === "owner";
-}
-
 export function visibleWorkshopNavigation(session: Session) {
   const admin = session.role === "owner" || !!session.access;
   const available = (path: string) => {
