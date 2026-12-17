@@ -9,8 +9,6 @@ export function ShareOrder({ order, shopName, customerPhone, onOpenWhatsApp, sho
   const customer = data.customers.find((c) => c.id === order.customer_id);
   const [open, setOpen] = useState(false),
     [busy, setBusy] = useState(false),
-    [openingLink, setOpeningLink] = useState(false),
-    [linkError, setLinkError] = useState(""),
     [error, setError] = useState(""),
     [url, setUrl] = useState(""),
     [expiresAt, setExpiresAt] = useState(""),
@@ -30,38 +28,12 @@ export function ShareOrder({ order, shopName, customerPhone, onOpenWhatsApp, sho
     [message, setMessage] = useState("");
   const text = (link: string, type: string) =>
     `Olá${order.customer_name && order.customer_name !== "Cliente não informado" ? ", " + order.customer_name.split(" ")[0] : ""}! Aqui é da ${shopName || session.tenant.name}.\n\n${type === "quote" ? `Sua OS #${order.number} está em orçamento. Total: ${money(order.total)}.` : type === "completed" ? `Sua OS #${order.number}${order.plate ? `, referente ao veículo ${order.plate},` : ""} foi finalizada. Agradecemos pela confiança!` : type === "ready" ? `O serviço do seu veículo ${order.plate} foi concluído. Entre em contato para combinar a retirada.` : `Confira a atualização do atendimento #${order.number} do seu veículo ${order.plate}.`}\n\n${type === "completed" ? "Confira os detalhes da OS e os pagamentos registrados" : "Veja os serviços, peças e valores"}: ${link}\n\nQualquer dúvida, estamos à disposição!`;
-  async function getLink() {
-    const share = await send(`/orders/${order.id}/share`, { reuse_active: true });
-    const base = share.public_origin || window.location.origin;
-    const url = new URL(share.path, base);
-    url.searchParams.set("preview", "2");
-    return { share, base, link: url.toString() };
-  }
-  async function openCustomerLink() {
-    setLinkError("");
-    const tab = window.open("about:blank", "_blank");
-    if (!tab) {
-      setLinkError("Permita a abertura de novas abas para consultar o link do cliente.");
-      return;
-    }
-    tab.opener = null;
-    setOpeningLink(true);
-    try {
-      const { link } = await getLink();
-      tab.location.replace(link);
-    } catch (e) {
-      tab.close();
-      setLinkError((e as Error).message);
-    } finally {
-      setOpeningLink(false);
-    }
-  }
   async function prepare() {
     setOpen(true);
     setBusy(true);
     setError("");
     try {
-      const { share: s, base, link } = await getLink();
+      const { share: s, base, link } = await getCustomerOrderLink(order.id);
       setUrl(link);
       setExpiresAt(s.expires_at || "");
       setPublicReady(
@@ -80,17 +52,11 @@ export function ShareOrder({ order, shopName, customerPhone, onOpenWhatsApp, sho
   const valid = /^55\d{10,11}$/.test(digits);
   return (
     <>
-      <button className="button" onClick={() => void prepare()} disabled={busy || openingLink}>
+      <button className="button" onClick={() => void prepare()} disabled={busy}>
         <MessageCircle size={17} />
         WhatsApp
       </button>
-      {showCustomerLink && (
-        <button className="button" onClick={() => void openCustomerLink()} disabled={busy || openingLink}>
-          <ExternalLink size={17} />
-          {openingLink ? "Abrindo link…" : "Ver link do cliente"}
-        </button>
-      )}
-      {showCustomerLink && linkError && <div role="alert">{linkError}</div>}
+      {showCustomerLink && <CustomerOrderLink orderId={order.id} disabled={busy} />}
       {open && (
         <Modal
           title="Compartilhar com o cliente"
@@ -194,5 +160,53 @@ export function ShareOrder({ order, shopName, customerPhone, onOpenWhatsApp, sho
         </Modal>
       )}
     </>
+  );
+}
+
+async function getCustomerOrderLink(orderId: string) {
+  const share = await send(`/orders/${encodeURIComponent(orderId)}/share`, { reuse_active: true });
+  const base = share.public_origin || window.location.origin;
+  const url = new URL(share.path, base);
+  url.searchParams.set("preview", "2");
+  return { share, base, link: url.toString() };
+}
+
+export function CustomerOrderLink({ orderId, orderNumber, disabled }: {
+  orderId: string;
+  orderNumber?: number;
+  disabled?: boolean;
+}) {
+  const [opening, setOpening] = useState(false);
+  const [error, setError] = useState("");
+
+  async function openLink() {
+    setError("");
+    const tab = window.open("about:blank", "_blank");
+    if (!tab) {
+      setError("Permita a abertura de novas abas para consultar o link do cliente.");
+      return;
+    }
+    tab.opener = null;
+    setOpening(true);
+    try {
+      const { link } = await getCustomerOrderLink(orderId);
+      tab.location.replace(link);
+    } catch (error) {
+      tab.close();
+      setError((error as Error).message);
+    } finally {
+      setOpening(false);
+    }
+  }
+
+  return (
+    <div>
+      <button type="button" className="button small" onClick={() => void openLink()} disabled={disabled || opening}
+        aria-label={orderNumber === undefined ? undefined : `Ver link do cliente da OS #${orderNumber}`}>
+        <ExternalLink size={16} aria-hidden="true" />
+        {opening ? "Abrindo link…" : "Ver link do cliente"}
+      </button>
+      {error && <div role="alert">{error}</div>}
+    </div>
   );
 }
