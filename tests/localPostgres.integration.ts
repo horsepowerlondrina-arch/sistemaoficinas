@@ -10,6 +10,24 @@ const expectedCatalogModels = process.env.CATALOG_EXPECT_FULL === "1" ? 7534 : 1
 test("PostgreSQL local: autenticação, oficinas, transações e RLS do catálogo", async t => {
   const db = await createLocalDatabase();
   t.after(()=>db.close());
+  await t.test("Fornecedor e parceiro mantêm segmentos separados por oficina", async () => {
+    const { saveSupplier, listSuppliers, listPartners } = await import("../server/services/suppliers");
+    const a = { tenantId: "local-a", userId: "local-owner-a", role: "owner" };
+    const b = { tenantId: "local-b", userId: "local-owner-b", role: "owner" };
+    const stop = new Error("rollback contatos fictícios");
+    await assert.rejects(db.transaction(async () => {
+      await db.prepare("SELECT set_config('app.user_id',?,true)").get(a.userId);
+      const supplier = await saveSupplier(db, a, { name: "Fornecedor fictício", segment: "Peças Motor" });
+      const partner = await saveSupplier(db, a, { name: "Parceiro fictício", segment: "Retífica" }, undefined, "partners");
+      await saveSupplier(db, a, { name: "Fornecedor fictício atualizado" }, supplier);
+      assert.equal((await listSuppliers(db, a)).find(row => row.id === supplier)?.segment, "Peças Motor");
+      assert.equal((await listPartners(db, a)).find(row => row.id === partner)?.segment, "Retífica");
+      assert.equal((await listSuppliers(db, a)).some(row => row.id === partner), false);
+      assert.equal((await listPartners(db, b)).some(row => row.id === partner), false);
+      await assert.rejects(saveSupplier(db, b, { name: "Alteração indevida" }, partner, "partners"), /não encontrado/);
+      throw stop;
+    }), error => error === stop);
+  });
   await t.test("OS-008: restrição PostgreSQL aceita aguardando aprovação sem vínculos nem cobrança", async () => {
     const { adminClient } = await import("../scripts/local-admin");
     const admin = adminClient(); await admin.connect();
