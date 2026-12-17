@@ -1,7 +1,7 @@
 import { useApp } from "../lib/context";
 import { productLabel, productDetails } from "../../shared/productIdentity";
 import { NumericInput } from "./NumericInput";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api, send } from "../lib/api";
 import { extensionMessage } from "../lib/extension";
 import { Modal } from "./ui";
@@ -12,14 +12,18 @@ export function CapturePanel({
   source,
   onClose,
   catalog = false,
+  autoConnect = false,
 }: {
   orderId?: string;
   catalog?: boolean;
+  autoConnect?: boolean;
   source: "sky";
   onClose: (items: Entity[], committed: boolean) => Promise<void>;
 }) {
   const { data } = useApp();
   const [categoryBusy, setCategoryBusy] = useState(false);
+  const [autoConnecting, setAutoConnecting] = useState(autoConnect);
+  const autoAttempted = useRef(false);
   const [catalogId] = useState(() => crypto.randomUUID());
   const [batchId] = useState(() => crypto.randomUUID());
   const freightEditing = useRef(false);
@@ -38,6 +42,7 @@ export function CapturePanel({
   const [freight, setFreight] = useState(0);
   const [freightBusy, setFreightBusy] = useState(false);
   useEffect(() => {
+    if (autoConnecting) return;
     let current = true;
     async function load() {
       try {
@@ -66,12 +71,21 @@ export function CapturePanel({
       current = false;
       clearInterval(timer);
     };
-  }, [stateUrl]);
-  async function connect() {
+  }, [stateUrl, autoConnecting]);
+  const connect = useCallback(async (automatic = false) => {
     setBusy(true);
     setError("");
     try {
       const extension = await extensionMessage("HP_STATUS");
+      if (automatic && extension.connected) {
+        if (extension.orderId !== targetId) {
+          throw new Error("Conclua a captura do outro destino antes de conectar esta OS.");
+        }
+        setNumber(extension.number);
+        if (Number.isInteger(extension.freightTotal)) setFreight(extension.freightTotal);
+        setConnected(true);
+        return;
+      }
       if (catalog && !extension.catalogCapture)
         throw new Error(
           "Atualize a extensão Horse Power pela Chrome Web Store e recarregue a página.",
@@ -97,8 +111,15 @@ export function CapturePanel({
       setError((e as Error).message);
     } finally {
       setBusy(false);
+      if (automatic) setAutoConnecting(false);
     }
-  }
+  }, [batchId, catalog, freight, source, targetId]);
+  useEffect(() => {
+    if (!autoConnect || autoAttempted.current) return;
+    autoAttempted.current = true;
+    void connect(true);
+  }, [autoConnect, connect]);
+
   async function saveFreight() {
     if (!connected || source !== "sky" || freightBusy) return;
     setFreightBusy(true);
@@ -199,6 +220,8 @@ export function CapturePanel({
     }
   }
 
+  if (autoConnecting) return null;
+
   return (
     <Modal
       title={
@@ -219,12 +242,13 @@ export function CapturePanel({
         </p>
         {connected && (
           <p className="muted">
-            Conexão válida até{" "}
-            {new Date(expires).toLocaleTimeString("pt-BR", {
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
-            . Ao terminar, revise os itens e clique em Concluir captura. Fechar no X descarta os itens ainda em espera.
+            {expires > 0 && (
+              <>Conexão válida até {new Date(expires).toLocaleTimeString("pt-BR", {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}. </>
+            )}
+            Ao terminar, revise os itens e clique em Concluir captura. Fechar no X descarta os itens ainda em espera.
           </p>
         )}
         {source === "sky" && (
