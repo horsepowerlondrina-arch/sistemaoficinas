@@ -5675,6 +5675,12 @@ body {
   gap: 22px 12px;
   padding: 12px;
 }
+@container (width >= 1720px) {
+  .order-kanban { --kanban-columns: 7; }
+}
+@container (width >= 1960px) {
+  .order-kanban { --kanban-columns: 8; }
+}
 @container (width < 1480px) {
   .order-kanban { --kanban-columns: 3; }
 }
