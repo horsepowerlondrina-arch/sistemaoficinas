@@ -139,7 +139,12 @@ try {
       await page.setViewportSize({width,height:844});
       await expect.poll(()=>region.evaluate(el=>el.getBoundingClientRect().right<=innerWidth+1)).toBe(true);
       await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
-      if(width<=390)await expect.poll(()=>region.evaluate(el=>el.scrollWidth>el.clientWidth)).toBe(true);
+      if(label==="veículos"){
+        await expect.poll(()=>region.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+        await expect(region.getByRole("button",{name:/^Histórico de /}).first()).toBeInViewport();
+      }else if(width<=390){
+        await expect.poll(()=>region.evaluate(el=>el.scrollWidth>el.clientWidth)).toBe(true);
+      }
       const edit=region.getByRole("button",{name:/^Editar /}).first();
       await edit.scrollIntoViewIfNeeded();
       await expect(edit).toBeInViewport();

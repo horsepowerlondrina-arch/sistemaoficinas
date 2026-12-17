@@ -202,8 +202,8 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
           </div>
         </div>
         {rows.length ? (
-          <div className="table-scroll register-table-scroll" tabIndex={0} role="region" aria-label={kind === "catalog" ? "Tabela de produtos" : kind === "customers" ? "Tabela de clientes" : kind === "vehicles" ? "Tabela de veículos" : "Tabela de profissionais"}>
-            <table className={kind === "catalog" ? "products-register-table" : kind === "customers" || kind === "vehicles" ? "people-register-table" : undefined}>
+          <div className={`table-scroll register-table-scroll${kind === "vehicles" ? " vehicle-register-scroll" : ""}`} tabIndex={0} role="region" aria-label={kind === "catalog" ? "Tabela de produtos" : kind === "customers" ? "Tabela de clientes" : kind === "vehicles" ? "Tabela de veículos" : "Tabela de profissionais"}>
+            <table className={kind === "catalog" ? "products-register-table" : kind === "vehicles" ? "people-register-table vehicle-register-table" : kind === "customers" ? "people-register-table" : undefined}>
               {kind === "catalog" && <colgroup><col className="product-col-description" /><col className="product-col-reference" /><col className="product-col-cost" /><col className="product-col-price" /><col className="product-col-stock" /><col className="product-col-edit" /></colgroup>}
               <thead>
                 <tr>
@@ -236,7 +236,7 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
                     <th key={x}>{x}</th>
                   ))}
                   <th>
-                    <span className="sr-only">Ações</span>
+                    {kind === "vehicles" ? "Ações" : <span className="sr-only">Ações</span>}
                   </th>
                 </tr>
               </thead>
@@ -298,8 +298,8 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
                         <td>
                           <VehiclePlate value={r.plate} compact />
                         </td>
-                        <td>{r.customer_name}</td>
-                        <td>{r.km.toLocaleString("pt-BR")} km</td>
+                        <td><span className="vehicle-mobile-label">Proprietário</span>{r.customer_name || "—"}</td>
+                        <td><span className="vehicle-mobile-label">Quilometragem</span>{r.km.toLocaleString("pt-BR")} km</td>
                         <td>
                           <Active active={r.active} />
                         </td>
@@ -381,9 +381,10 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
                         {kind === "vehicles" && maySeeHistory && (
                           <VehicleHistoryButton vehicle={r} onHistory={setHistoryVehicle} />
                         )}
-                        <button type="button" className="icon-button"
+                        <button type="button" className={kind === "vehicles" ? "button small" : "icon-button"}
                           aria-label={`Editar ${r.name || r.plate}`} onClick={() => setEditing(r)}>
-                          <Pencil size={16} />
+                          <Pencil size={15} aria-hidden="true" />
+                          {kind === "vehicles" && "Editar"}
                         </button>
                       </div>
                     </td>
