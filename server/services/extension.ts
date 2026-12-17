@@ -626,9 +626,12 @@ export async function importCapture(db: DB, token: string, input: unknown) {
     if (order) {
       const same = await db
         .prepare(
-          `SELECT id,item_id,source FROM external_captures
-           WHERE tenant_id=? AND order_id=? AND (catalog_id=? OR (source=? AND external_key=?))
-             AND (item_id IS NOT NULL OR batch_id=?)`,
+          `SELECT e.id,e.item_id,e.source FROM external_captures e
+           WHERE e.tenant_id=? AND e.order_id=? AND (e.catalog_id=? OR (e.source=? AND e.external_key=?))
+             AND ((e.item_id IS NULL AND e.batch_id=?) OR EXISTS (
+               SELECT 1 FROM order_items i
+               WHERE i.tenant_id=e.tenant_id AND i.order_id=e.order_id AND i.id=e.item_id
+             ))`,
         )
         .get(ctx.tenantId, order.id, catalog.id, v.source, key, s.batch_id ?? "");
       if (same) {

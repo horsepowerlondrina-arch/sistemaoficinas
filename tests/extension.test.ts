@@ -532,3 +532,29 @@ test("capture reuses an existing catalog product across suppliers by code and br
     db.close();
   }
 });
+
+test("Sky recaptures a part removed from the OS while still guarding live duplicates", async () => {
+  const db = fixture();
+  try {
+    const first = await beginCapture(db, ctx, "o", "session");
+    await importCapture(db, first.token, product());
+    await finishCapture(db, ctx, "o");
+
+    const second = await beginCapture(db, ctx, "o", "session");
+    assert.equal((await importCapture(db, second.token, product())).duplicate, true);
+
+    // The historical receipt keeps its item ID after the OS item is deleted.
+    await db.prepare("DELETE FROM order_items WHERE tenant_id=? AND order_id=?").run(ctx.tenantId, "o");
+    assert.equal((await captureState(db, ctx, "o")).staged_items.length, 0);
+
+    assert.equal((await importCapture(db, second.token, product())).duplicate, false);
+    const state = await captureState(db, ctx, "o");
+    assert.equal(state.staged_items.length, 1);
+    assert.equal((await importCapture(db, second.token, product())).duplicate, true);
+    assert.equal((await captureState(db, ctx, "o")).staged_items.length, 1);
+    const count = await db.prepare("SELECT COUNT(*) AS n FROM catalog WHERE tenant_id=?").get(ctx.tenantId);
+    assert.equal(Number(count?.n), 1);
+  } finally {
+    db.close();
+  }
+});

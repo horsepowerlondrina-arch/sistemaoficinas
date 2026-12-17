@@ -676,7 +676,7 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
                     <button
                       type="button"
                       className="button"
-                      disabled={busy}
+                      disabled={busy || captureSource !== null}
                       onClick={() => void startCapture("sky")}
                     >
                       <Package size={17} />
@@ -1036,8 +1036,10 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
       </div>
       {captureSource && savedId && horsePowerExtensionEnabled(session.tenant.id) && (
         <CapturePanel
+          key={savedId}
           orderId={savedId}
           source={captureSource}
+          autoConnect
           onClose={async (items, committed) => {
             setForm((f) => ({ ...f, items }));
             await refresh();
