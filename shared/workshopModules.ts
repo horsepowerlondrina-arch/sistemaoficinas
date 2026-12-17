@@ -45,7 +45,7 @@ const moduleForUiPath = (path: string): WorkshopModuleKey | null => {
   if (["/cadastros", "/clientes", "/veiculos"].some((prefix) => path.startsWith(prefix))) return "customers_vehicles";
   if (["/catalogo", "/servicos", "/tempos"].some((prefix) => path.startsWith(prefix))) return "catalog";
   if (path.startsWith("/profissionais")) return "professionals";
-  if (path.startsWith("/fornecedores")) return "suppliers";
+  if (path.startsWith("/fornecedores") || path.startsWith("/parceiros")) return "suppliers";
   if (path.startsWith("/estoque")) return "inventory";
   if (path.startsWith("/financeiro")) return "finance";
   if (path.startsWith("/configuracoes")) return "settings";
@@ -79,7 +79,7 @@ export function moduleForApiRequest(path: string, method = "GET"): WorkshopModul
   if (/^\/repair-services(?:\/|$)/.test(p)) return ["technical_catalog"];
   if (/^\/(?:catalog|product-categories|catalog-batch|workshop-services|workshop-service-categories)(?:\/|$)/.test(p)) return ["catalog"];
   if (/^\/professionals(?:\/|$)/.test(p)) return ["professionals"];
-  if (/^\/suppliers(?:\/|$)/.test(p)) return ["suppliers"];
+  if (/^\/(suppliers|partners)(?:\/|$)/.test(p)) return ["suppliers"];
   if (/^\/stock-invoices(?:\/|$)/.test(p)) return ["inventory","catalog","suppliers"];
   if (/^\/stock(?:\/|$)/.test(p)) return ["inventory"];
   if (/^\/(?:expenses|payables|expense-templates|cash-control|cash-accounts|cash-adjustments|receivables|installments|payment-settings)(?:\/|$)/.test(p)) return ["finance"];
