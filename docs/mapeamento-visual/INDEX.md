@@ -534,6 +534,22 @@ Quadro com dez OS fictícias em Orçamento e dez em A receber, com rolagem indep
 
 Estado: capturada · mobile · captura 2026-12-17 · commit de origem: 61040d3778ccbb5f2cf4a2d8e40f659634c82f09 · [arquivo completo](./capturas/07-ordens-servico/kanban-altura-mobile.png)
 
+### Pesquisa por palavra-chave na OS (Lista)
+
+Pesquisa por pastilha combinada com o período de finalização e o status em ordens fictícias.
+
+[![Pesquisa por palavra-chave na OS (Lista)](./capturas/07-ordens-servico/os-keyword-list.png)](./capturas/07-ordens-servico/os-keyword-list.png)
+
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: cc230c96edba369da5816604fa400eaf01558e65 · [arquivo completo](./capturas/07-ordens-servico/os-keyword-list.png)
+
+### Pesquisa por palavra-chave na OS (Kanban)
+
+Pesquisa por pastilha combinada com o período de finalização e o status em ordens fictícias.
+
+[![Pesquisa por palavra-chave na OS (Kanban)](./capturas/07-ordens-servico/os-keyword-kanban.png)](./capturas/07-ordens-servico/os-keyword-kanban.png)
+
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: cc230c96edba369da5816604fa400eaf01558e65 · [arquivo completo](./capturas/07-ordens-servico/os-keyword-kanban.png)
+
 ## 08 — Financeiro
 
 Contas, caixa, recebíveis e relatórios.
