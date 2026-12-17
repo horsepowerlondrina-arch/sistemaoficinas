@@ -478,6 +478,38 @@ Cartões de OS fictícias com e sem telefone de cliente. O atalho abre a convers
 
 Estado: capturada · mobile · captura 2026-12-17 · commit de origem: 2a0122f764d869aba9f4a644a57019616c2ce786 · [arquivo completo](./capturas/07-ordens-servico/kanban-whatsapp-mobile.png)
 
+### Aba Produtos na edição da OS (desktop)
+
+Acesso direto pela barra principal do editor de uma OS fictícia com peças e serviços.
+
+[![Aba Produtos na edição da OS (desktop)](./capturas/07-ordens-servico/os-tabs-products-desktop.png)](./capturas/07-ordens-servico/os-tabs-products-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: 752111ac472d2c48cf4da229a96b3ec0efccb52f · [arquivo completo](./capturas/07-ordens-servico/os-tabs-products-desktop.png)
+
+### Aba Produtos na edição da OS (celular)
+
+Acesso direto pela barra principal do editor de uma OS fictícia com peças e serviços.
+
+[![Aba Produtos na edição da OS (celular)](./capturas/07-ordens-servico/os-tabs-products-mobile.png)](./capturas/07-ordens-servico/os-tabs-products-mobile.png)
+
+Estado: capturada · mobile · captura 2026-12-17 · commit de origem: 752111ac472d2c48cf4da229a96b3ec0efccb52f · [arquivo completo](./capturas/07-ordens-servico/os-tabs-products-mobile.png)
+
+### Aba Serviços na edição da OS (desktop)
+
+Acesso direto pela barra principal do editor de uma OS fictícia com peças e serviços.
+
+[![Aba Serviços na edição da OS (desktop)](./capturas/07-ordens-servico/os-tabs-services-desktop.png)](./capturas/07-ordens-servico/os-tabs-services-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: 752111ac472d2c48cf4da229a96b3ec0efccb52f · [arquivo completo](./capturas/07-ordens-servico/os-tabs-services-desktop.png)
+
+### Aba Serviços na edição da OS (celular)
+
+Acesso direto pela barra principal do editor de uma OS fictícia com peças e serviços.
+
+[![Aba Serviços na edição da OS (celular)](./capturas/07-ordens-servico/os-tabs-services-mobile.png)](./capturas/07-ordens-servico/os-tabs-services-mobile.png)
+
+Estado: capturada · mobile · captura 2026-12-17 · commit de origem: 752111ac472d2c48cf4da229a96b3ec0efccb52f · [arquivo completo](./capturas/07-ordens-servico/os-tabs-services-mobile.png)
+
 ## 08 — Financeiro
 
 Contas, caixa, recebíveis e relatórios.
