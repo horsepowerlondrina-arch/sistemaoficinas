@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type TouchEvent as ReactTouchEvent } from "react";
+import { MessageCircle } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { money, statusLabel, type Order } from "../lib/types";
 import { isOrderOverdue, orderListDateLabel, sortOrderList } from "../lib/orderList";
@@ -8,13 +9,18 @@ import { useApp } from "../lib/context";
 import { send } from "../lib/api";
 import { canChangeOrderStatus, needsOrderApprovalDate } from "../lib/orderStatusActions";
 import { VehiclePlate } from "./VehiclePlate";
+import { customerPhoneDigits } from "../../shared/customerIdentity";
+import { can } from "../lib/userAccess";
 
 export function OrderKanban({ orders, statuses, showValues }: {
   orders: Order[];
   statuses: string[];
   showValues: boolean;
 }) {
-  const { session, refresh, notify } = useApp();
+  const { data, session, refresh, notify } = useApp();
+  const customerPhones = new Map(
+    can(session, "orders.prices") ? data.customers.map((customer) => [customer.id, customer.phone]) : [],
+  );
   const navigate = useNavigate();
   const board = useRef<HTMLDivElement>(null);
   const touch = useRef<{ order: Order; id: number; x: number; y: number; active: boolean; timer: number; frame: number } | null>(null);
@@ -200,33 +206,44 @@ export function OrderKanban({ orders, statuses, showValues }: {
           {cards.map((order) => {
             const overdue = isOrderOverdue(order);
             const allowed = statuses.filter((status) => canChangeOrderStatus(session, order.status, status));
+            const phone = customerPhoneDigits((customerPhones.get(order.customer_id ?? "") ?? "").split("/")[0]);
+            const whatsappUrl = /^\d{10,11}$/.test(phone) ? `https://wa.me/55${phone}` : null;
             return (
-              <Link key={order.id} className={`order-kanban-card${heldCard === order.id ? " order-kanban-card-held" : ""}`} to={`/ordens/${encodeURIComponent(order.id)}`}
-                draggable={allowed.length > 0}
-                onTouchStart={allowed.length ? (event) => startTouch(event, order) : undefined}
-                onTouchEnd={endTouch}
-                onTouchCancel={(event) => endTouch(event, true)}
-                onContextMenu={(event) => { if (touch.current) event.preventDefault(); }}
-                onClick={(event) => {
-                  if (Date.now() < suppressClickUntil.current && event.detail !== 0) event.preventDefault();
-                }}
-                onDragStart={(event) => {
-                  if (touch.current) { event.preventDefault(); return; }
-                  dragged.current = order;
-                  event.dataTransfer.effectAllowed = "move";
-                  event.dataTransfer.setData("text/plain", order.id);
-                }}
-                onDragEnd={() => { dragged.current = null; setTarget(""); }}
-              >
-                <strong>OS #{order.number} · {order.customer_name || "Cliente não informado"}</strong>
-                <span>{[order.brand, order.model].filter(Boolean).join(" ") || "Veículo não informado"}</span>
-                <VehiclePlate value={order.plate} compact />
-                <span>Abertura {orderListDateLabel(order.entered_on)}</span>
-                {order.due_on && <span className={overdue ? "order-overdue-label" : undefined}>
-                  Entrega {orderListDateLabel(order.due_on)}{overdue ? " · Vencida" : ""}
-                </span>}
-                {showValues && <strong>{money(order.total)}</strong>}
-              </Link>
+              <div key={order.id} className="order-kanban-card-frame">
+                <Link className={`order-kanban-card${heldCard === order.id ? " order-kanban-card-held" : ""}`} to={`/ordens/${encodeURIComponent(order.id)}`}
+                  draggable={allowed.length > 0}
+                  onTouchStart={allowed.length ? (event) => startTouch(event, order) : undefined}
+                  onTouchEnd={endTouch}
+                  onTouchCancel={(event) => endTouch(event, true)}
+                  onContextMenu={(event) => { if (touch.current) event.preventDefault(); }}
+                  onClick={(event) => {
+                    if (Date.now() < suppressClickUntil.current && event.detail !== 0) event.preventDefault();
+                  }}
+                  onDragStart={(event) => {
+                    if (touch.current) { event.preventDefault(); return; }
+                    dragged.current = order;
+                    event.dataTransfer.effectAllowed = "move";
+                    event.dataTransfer.setData("text/plain", order.id);
+                  }}
+                  onDragEnd={() => { dragged.current = null; setTarget(""); }}
+                >
+                  <strong>OS #{order.number} · {order.customer_name || "Cliente não informado"}</strong>
+                  <span>{[order.brand, order.model].filter(Boolean).join(" ") || "Veículo não informado"}</span>
+                  <VehiclePlate value={order.plate} compact />
+                  <span>Abertura {orderListDateLabel(order.entered_on)}</span>
+                  {order.due_on && <span className={overdue ? "order-overdue-label" : undefined}>
+                    Entrega {orderListDateLabel(order.due_on)}{overdue ? " · Vencida" : ""}
+                  </span>}
+                  {showValues && <strong>{money(order.total)}</strong>}
+                </Link>
+                {whatsappUrl && (
+                  <a className="order-kanban-whatsapp" href={whatsappUrl} target="_blank"
+                    rel="noopener noreferrer" draggable={false} aria-label={`Abrir WhatsApp do cliente da OS #${order.number}`}>
+                    <MessageCircle size={15} aria-hidden="true" />
+                    WhatsApp
+                  </a>
+                )}
+              </div>
             );
           })}
         </section>
