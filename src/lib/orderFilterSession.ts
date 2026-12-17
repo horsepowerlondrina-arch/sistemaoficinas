@@ -1,5 +1,5 @@
 const prefix = "order-list-filters:";
-const fields = ["status", "basis", "from", "to", "view"] as const;
+const fields = ["status", "basis", "from", "to", "view", "keyword"] as const;
 
 export function orderFilterStorageKey(tenantId: string, userId: string) {
   return `${prefix}${tenantId}:${userId}`;
@@ -14,7 +14,6 @@ export function readOrderFilterSearch(storage: Pick<Storage, "getItem">, key: st
 }
 
 export function saveOrderFilterSearch(storage: Pick<Storage, "setItem">, key: string, search: string) {
-  if (!search) return;
   const incoming = new URLSearchParams(search);
   const saved = new URLSearchParams();
   for (const field of fields) {

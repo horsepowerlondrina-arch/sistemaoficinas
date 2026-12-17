@@ -536,19 +536,19 @@ Estado: capturada · mobile · captura 2026-12-17 · commit de origem: 61040d377
 
 ### Pesquisa por palavra-chave na OS (Lista)
 
-Pesquisa por pastilha combinada com o período de finalização e o status em ordens fictícias.
+Pesquisa por pastilha restaurada ao voltar dos detalhes de uma OS fictícia, com período e status aplicados.
 
 [![Pesquisa por palavra-chave na OS (Lista)](./capturas/07-ordens-servico/os-keyword-list.png)](./capturas/07-ordens-servico/os-keyword-list.png)
 
-Estado: capturada · desktop · captura 2026-12-17 · commit de origem: cc230c96edba369da5816604fa400eaf01558e65 · [arquivo completo](./capturas/07-ordens-servico/os-keyword-list.png)
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: 7646354877ae22faf82834aa5f792a51416f525c · [arquivo completo](./capturas/07-ordens-servico/os-keyword-list.png)
 
 ### Pesquisa por palavra-chave na OS (Kanban)
 
-Pesquisa por pastilha combinada com o período de finalização e o status em ordens fictícias.
+Pesquisa por pastilha restaurada ao voltar dos detalhes de uma OS fictícia, com período e status aplicados.
 
 [![Pesquisa por palavra-chave na OS (Kanban)](./capturas/07-ordens-servico/os-keyword-kanban.png)](./capturas/07-ordens-servico/os-keyword-kanban.png)
 
-Estado: capturada · desktop · captura 2026-12-17 · commit de origem: cc230c96edba369da5816604fa400eaf01558e65 · [arquivo completo](./capturas/07-ordens-servico/os-keyword-kanban.png)
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: 7646354877ae22faf82834aa5f792a51416f525c · [arquivo completo](./capturas/07-ordens-servico/os-keyword-kanban.png)
 
 ## 08 — Financeiro
 
