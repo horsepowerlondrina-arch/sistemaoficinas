@@ -68,7 +68,8 @@ async function handle(msg, sender) {
   if (msg.type === "HP_OPEN_SUPPLIER_CART" && isApp) {
     const { source, code, brand, quantity, description = "" } = msg.cart || {};
     const portal = Object.keys(sources).find(url => sources[url] === source);
-    if (!portal || typeof code !== "string" || !/^[\w./-]{1,100}$/.test(code) ||
+    const codePattern = source === "rolemar" ? /^[\w./-]+(?: [\w./-]+)*$/ : /^[\w./-]+$/;
+    if (!portal || typeof code !== "string" || code.length > 100 || !codePattern.test(code) ||
         typeof brand !== "string" || brand.length > 120 ||
         typeof description !== "string" || description.length > 250 ||
         (!brand.trim() && (source !== "sky" || !description.trim())) ||

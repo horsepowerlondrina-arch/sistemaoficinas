@@ -462,3 +462,31 @@ test("one capture freight defaults to zero and is shared by Sky and Rolemar", as
     assert.equal(final.items.find(item => item.capture_source === "sky")!.cost, 4341);
   } finally { db.close(); }
 });
+
+test("Sky reuses the original catalog item when recaptured with a brand", async () => {
+  const db = fixture();
+  try {
+    const session = await beginCapture(db, ctx, "o", "session");
+    const original = { ...product(), brand: "" };
+    await importCapture(db, session.token, original);
+    const current = { ...product(), brand: "WEGA" };
+    const result = await importCapture(db, session.token, current);
+    assert.equal(result.duplicate, true);
+    const products = await db.prepare("SELECT id,brand FROM catalog WHERE tenant_id=? AND manufacturer_code=?")
+      .all(ctx.tenantId, original.code);
+    assert.equal(products.length, 1);
+    assert.equal(products[0].brand, "WEGA");
+    const aliases = await db.prepare("SELECT external_key,catalog_id FROM external_catalog_links WHERE tenant_id=? AND source=?")
+      .all(ctx.tenantId, "sky");
+    assert.deepEqual(aliases.map(a => a.external_key).sort(), ["CT100|", "CT100|WEGA"]);
+    assert.ok(aliases.every(a => a.catalog_id === products[0].id));
+
+    const differentBrand = await importCapture(db, session.token, { ...product(), brand: "Outra marca" });
+    assert.equal(differentBrand.duplicate, false);
+    const distinct = await db.prepare("SELECT COUNT(*) AS n FROM catalog WHERE tenant_id=? AND manufacturer_code=?")
+      .get(ctx.tenantId, original.code);
+    assert.equal(Number(distinct?.n), 2);
+  } finally {
+    db.close();
+  }
+});

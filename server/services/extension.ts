@@ -528,17 +528,27 @@ export async function importCapture(db: DB, token: string, input: unknown) {
       );
     const key = `${v.code.toUpperCase()}|${v.brand.toUpperCase()}`;
     if (!key) throw new Error("Identificação do item inválida.");
-    const linked = await db
-      .prepare(
-        "SELECT catalog_id FROM external_catalog_links WHERE tenant_id=? AND source=? AND external_key=?",
-      )
-      .get(ctx.tenantId, v.source, key);
-    let catalog = linked
-      ? await scoped(db, "catalog", ctx.tenantId, linked.catalog_id)
-      : undefined;
-    if (catalog?.merged_into)
-      catalog = await scoped(db, "catalog", ctx.tenantId, catalog.merged_into);
-    if (catalog?.archived_at) catalog = undefined;
+    const lookupCatalog = async (externalKey: string) => {
+      const linked = await db
+        .prepare(
+          "SELECT catalog_id FROM external_catalog_links WHERE tenant_id=? AND source=? AND external_key=?",
+        )
+        .get(ctx.tenantId, v.source, externalKey);
+      if (!linked) return undefined;
+      let product = await scoped(db, "catalog", ctx.tenantId, linked.catalog_id);
+      if (product?.merged_into)
+        product = await scoped(db, "catalog", ctx.tenantId, product.merged_into);
+      return product?.archived_at ? undefined : product;
+    };
+    let catalog = await lookupCatalog(key);
+    if (!catalog && v.source === "sky" && v.code && v.brand) {
+      // Older Sky captures recorded the same supplier code without a brand.
+      const legacy = await lookupCatalog(v.code.toUpperCase() + "|");
+      const legacyBrand = String(legacy?.brand ?? "").trim().toUpperCase();
+      if (legacy && (!legacyBrand || legacyBrand === v.brand.toUpperCase())) {
+        catalog = legacy;
+      }
+    }
     if (catalog && !catalog.active)
       throw new Error(
         "Este item está inativo no catálogo. Reative-o antes de importar.",
@@ -597,10 +607,10 @@ export async function importCapture(db: DB, token: string, input: unknown) {
       const same = await db
         .prepare(
           `SELECT id FROM external_captures
-           WHERE tenant_id=? AND order_id=? AND source=? AND external_key=?
+           WHERE tenant_id=? AND order_id=? AND source=? AND (external_key=? OR catalog_id=?)
              AND (item_id IS NOT NULL OR batch_id=?)`,
         )
-        .get(ctx.tenantId, order.id, v.source, key, s.batch_id ?? "");
+        .get(ctx.tenantId, order.id, v.source, key, catalog.id, s.batch_id ?? "");
       if (same)
         return {
           ok: true,
@@ -761,3 +771,4 @@ export async function discardExtensionCapture(db: DB, token: string) {
     return { ok: true };
   });
 }
+
