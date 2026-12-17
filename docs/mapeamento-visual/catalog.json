@@ -204,7 +204,7 @@
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/03-clientes/clientes-lista-oficina-a.png",
       "updatedAt": "2026-12-17",
-      "commit": "a625ad71d6553e38d05ff5bc4b749b57f8a8bfc0",
+      "commit": "1fe7cc567bc0687551bf258bba001747acb1ab56",
       "freshness": "revisar",
       "reason": "Captura anterior ao AUD-04; consulte a nova evidência responsiva do CI no mesmo módulo."
     },
@@ -715,7 +715,7 @@
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/03-clientes/clientes-lista-oficina-a-desktop.png",
       "updatedAt": "2026-12-17",
-      "commit": "a625ad71d6553e38d05ff5bc4b749b57f8a8bfc0",
+      "commit": "1fe7cc567bc0687551bf258bba001747acb1ab56",
       "freshness": "revisar",
       "reason": "Captura anterior ao AUD-04; consulte a nova evidência responsiva do CI no mesmo módulo."
     },

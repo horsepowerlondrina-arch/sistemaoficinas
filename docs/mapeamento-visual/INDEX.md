@@ -140,7 +140,7 @@ Lista de clientes com abas abaixo do cabeçalho.
 
 [![Clientes da Oficina Fictícia A](./capturas/03-clientes/clientes-lista-oficina-a.png)](./capturas/03-clientes/clientes-lista-oficina-a.png)
 
-Estado: capturada · mobile · captura 2026-12-17 · commit de origem: a625ad71d6553e38d05ff5bc4b749b57f8a8bfc0 · [arquivo completo](./capturas/03-clientes/clientes-lista-oficina-a.png)
+Estado: capturada · mobile · captura 2026-12-17 · commit de origem: 1fe7cc567bc0687551bf258bba001747acb1ab56 · [arquivo completo](./capturas/03-clientes/clientes-lista-oficina-a.png)
 
 ### Clientes da Oficina Fictícia B
 
@@ -156,7 +156,7 @@ Lista de clientes com abas abaixo do cabeçalho.
 
 [![Clientes da Oficina Fictícia A](./capturas/03-clientes/clientes-lista-oficina-a-desktop.png)](./capturas/03-clientes/clientes-lista-oficina-a-desktop.png)
 
-Estado: capturada · desktop · captura 2026-12-17 · commit de origem: a625ad71d6553e38d05ff5bc4b749b57f8a8bfc0 · [arquivo completo](./capturas/03-clientes/clientes-lista-oficina-a-desktop.png)
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: 1fe7cc567bc0687551bf258bba001747acb1ab56 · [arquivo completo](./capturas/03-clientes/clientes-lista-oficina-a-desktop.png)
 
 ### Clientes — tabela responsiva
 
