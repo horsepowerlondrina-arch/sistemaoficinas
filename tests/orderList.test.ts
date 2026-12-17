@@ -164,6 +164,7 @@ test("Kanban usa os filtros aplicados, mantém colunas selecionadas e abre os de
   const html = board(renderOrders("owner", "/ordens?view=kanban&status=open,working&from=2026-10-01&to=2026-10-31"));
   assert.match(html, /href="\/ordens\/os-1"/);
   assert.match(html, /aria-label="Em execução"/);
+  assert.match(html, /class="order-kanban-stack" role="group" aria-label="Cartões: Aberta" tabindex="0"/);
   assert.doesNotMatch(html, /aria-label="Cancelada"/);
   const outOfRange = board(renderOrders("owner", "/ordens?view=kanban&status=open&from=2026-10-11"));
   assert.match(outOfRange, /Nenhuma OS/);
