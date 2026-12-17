@@ -603,7 +603,7 @@ export async function importCapture(db: DB, token: string, input: unknown) {
       const categories = await db.prepare("SELECT * FROM product_categories WHERE tenant_id=? AND active=1").all(ctx.tenantId);
       const matches = categories.filter(category => categoryKey(category.name) === categoryKey(v.department!));
       if (matches.length === 1)
-        await db.prepare("UPDATE catalog SET category=? WHERE tenant_id=? AND id=?")
+        await db.prepare("UPDATE catalog SET category=? WHERE tenant_id=? AND id=? AND category_confirmed=0")
           .run(matches[0].name, ctx.tenantId, catalog.id);
     }
     catalog = await scoped(db, "catalog", ctx.tenantId, catalog.id);
