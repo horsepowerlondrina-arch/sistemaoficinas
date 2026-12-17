@@ -166,6 +166,22 @@ Registros fictícios com texto longo, tabela com rolagem interna e ações acess
 
 Estado: capturada · mobile · captura 2026-11-28 · commit de origem: b395e7ac06f91bb1649ce474e757c029fd96bece · [arquivo completo](./capturas/03-clientes/aud04-clientes-mobile.png)
 
+### Histórico do veículo
+
+Prévia das ordens, link do cliente e acesso à lista filtrada.
+
+[![Histórico do veículo](./capturas/03-clientes/historico-veiculo-clientes-desktop.png)](./capturas/03-clientes/historico-veiculo-clientes-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: cd27820814c8b54962136ebb91c142dfe74604c0 · [arquivo completo](./capturas/03-clientes/historico-veiculo-clientes-desktop.png)
+
+### Histórico do veículo
+
+Prévia das ordens, link do cliente e acesso à lista filtrada.
+
+[![Histórico do veículo](./capturas/03-clientes/historico-veiculo-clientes-mobile.png)](./capturas/03-clientes/historico-veiculo-clientes-mobile.png)
+
+Estado: capturada · mobile · captura 2026-12-17 · commit de origem: cd27820814c8b54962136ebb91c142dfe74604c0 · [arquivo completo](./capturas/03-clientes/historico-veiculo-clientes-mobile.png)
+
 ## 04 — Veículos
 
 Lista, pesquisa, seleção e edição de veículos.
@@ -265,6 +281,22 @@ Registros fictícios com texto longo, tabela com rolagem interna e ações acess
 [![Veículos — tabela responsiva](./capturas/04-veiculos/aud04-veiculos-mobile.png)](./capturas/04-veiculos/aud04-veiculos-mobile.png)
 
 Estado: capturada · mobile · captura 2026-11-28 · commit de origem: b395e7ac06f91bb1649ce474e757c029fd96bece · [arquivo completo](./capturas/04-veiculos/aud04-veiculos-mobile.png)
+
+### Histórico do veículo
+
+Prévia das ordens, link do cliente e acesso à lista filtrada.
+
+[![Histórico do veículo](./capturas/04-veiculos/historico-veiculo-veiculos-desktop.png)](./capturas/04-veiculos/historico-veiculo-veiculos-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: cd27820814c8b54962136ebb91c142dfe74604c0 · [arquivo completo](./capturas/04-veiculos/historico-veiculo-veiculos-desktop.png)
+
+### Histórico do veículo
+
+Prévia das ordens, link do cliente e acesso à lista filtrada.
+
+[![Histórico do veículo](./capturas/04-veiculos/historico-veiculo-veiculos-mobile.png)](./capturas/04-veiculos/historico-veiculo-veiculos-mobile.png)
+
+Estado: capturada · mobile · captura 2026-12-17 · commit de origem: cd27820814c8b54962136ebb91c142dfe74604c0 · [arquivo completo](./capturas/04-veiculos/historico-veiculo-veiculos-mobile.png)
 
 ## 05 — Checklist
 
