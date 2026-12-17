@@ -45,7 +45,7 @@ const moduleForUiPath = (path: string): WorkshopModuleKey | null => {
   if (["/cadastros", "/clientes", "/veiculos"].some((prefix) => path.startsWith(prefix))) return "customers_vehicles";
   if (["/catalogo", "/servicos", "/tempos"].some((prefix) => path.startsWith(prefix))) return "catalog";
   if (path.startsWith("/profissionais")) return "professionals";
-  if (path.startsWith("/fornecedores")) return "suppliers";
+  if (path.startsWith("/fornecedores") || path.startsWith("/parceiros")) return "suppliers";
   if (path.startsWith("/estoque")) return "inventory";
   if (path.startsWith("/financeiro")) return "finance";
   if (path.startsWith("/configuracoes")) return "settings";
