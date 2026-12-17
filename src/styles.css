@@ -5810,3 +5810,25 @@ body {
   outline: 2px solid currentColor;
   outline-offset: -2px;
 }
+
+.register-row-actions,
+.vehicle-history-order-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vehicle-history-order {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 8px 0;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+
+.vehicle-history-order p {
+  margin: 6px 0 0;
+}

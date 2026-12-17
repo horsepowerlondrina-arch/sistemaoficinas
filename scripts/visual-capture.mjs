@@ -76,6 +76,23 @@ for (const viewport of ['desktop','mobile']) for(const [key,module,title,route] 
  ['machine-editor','14-configuracoes','Máquina e taxas por parcela','/configuracoes?aba=geral'],
  ['receipt','08-financeiro','Recebimento com máquina e repasse','/financeiro/receber'],
 ]) {if(selectedModules&&!selectedModules.has(module))continue;const id=`ops002-${key}-${viewport}`;if(!candidates.some(e=>e.id===id)){const entry={id,module,title,description:'Máquinas e taxas com dados fictícios em ambiente isolado.',route,kind:key==='receipt'?'Recebimento':'Configuração',viewport,image:`docs/mapeamento-visual/capturas/${module}/${id}.png`};candidates.push(entry);catalog.entries.push(entry);}}
+for (const viewport of ["desktop", "mobile"]) {
+  for (const [module, tab] of [["03-clientes", "clientes"], ["04-veiculos", "veiculos"]]) {
+    if (selectedModules && !selectedModules.has(module)) continue;
+    const id = `historico-veiculo-${tab}-${viewport}`;
+    if (candidates.some((entry) => entry.id === id)) continue;
+    const entry = {
+      id, module, viewport,
+      title: "Histórico do veículo",
+      description: "Prévia das ordens, link do cliente e acesso à lista filtrada.",
+      route: `/cadastros?aba=${tab}`,
+      kind: "Histórico",
+      image: `docs/mapeamento-visual/capturas/${module}/${id}.png`,
+    };
+    candidates.push(entry);
+    if (!catalog.entries.some((existing) => existing.id === id)) catalog.entries.push(entry);
+  }
+}
 if (!candidates.length) throw new Error("Nenhuma interação com rota automatizável corresponde ao filtro.");
 if (!/^[a-z0-9-]+$/.test(fixtureTenant)) throw new Error("VISUAL_TEST_TENANT inválido.");
 if (!noWrite) {
@@ -219,6 +236,61 @@ try {
       await expect(list).toBeVisible();
       await list.getByRole("button", { name: "Fechar", exact: true }).last().click();
       await expect(list).toHaveCount(0);
+    }
+    if (entry.id.startsWith("historico-veiculo-")) {
+      const workspace = await page.request.get(new URL("/api/workspace", baseUrl).toString());
+      expect(workspace.ok()).toBeTruthy();
+      const { vehicles } = await workspace.json();
+      const [vehicle, otherVehicle] = vehicles.filter((item) => item.active && item.plate);
+      expect(vehicle).toBeDefined();
+      expect(otherVehicle).toBeDefined();
+      async function createOrder(item, label) {
+        const response = await page.request.post(new URL("/api/orders", baseUrl).toString(), { data: {
+          status: "quote", customer_id: item.customer_id, vehicle_id: item.id,
+          entered_on: "2026-01-15", due_on: "", km: Number(item.km) || 0,
+          problem: label, notes: "", discount: 0, items: [],
+        } });
+        expect(response.status()).toBe(201);
+        const { id } = await response.json();
+        const history = await page.request.get(new URL(`/api/vehicles/${item.id}/history`, baseUrl).toString());
+        expect(history.ok()).toBeTruthy();
+        const { entries } = await history.json();
+        return entries.find((entry) => entry.id === id).number;
+      }
+      const order = await createOrder(vehicle, "Revisão fictícia de freios");
+      const otherOrder = await createOrder(otherVehicle, "Atendimento de outro veículo");
+      const fromCustomer = entry.id.includes("-clientes-");
+      if (fromCustomer) {
+        await page.getByRole("button", { name: /^Visualizar veículos de / }).filter({ hasText: /^[1-9]/ }).first().click();
+      }
+      await page.getByRole("button", { name: `Histórico de ${vehicle.plate}`, exact: true }).click();
+      const dialog = page.getByRole("dialog", { name: "Histórico do veículo" });
+      await expect(dialog.getByText(`OS #${order}`, { exact: true })).toBeVisible();
+      await expect(dialog.getByText(`OS #${otherOrder}`, { exact: true })).toHaveCount(0);
+      const [publicTab] = await Promise.all([
+        page.waitForEvent("popup"),
+        dialog.getByRole("button", { name: `Ver link do cliente da OS #${order}`, exact: true }).click(),
+      ]);
+      await publicTab.waitForURL(/\/p\/[a-f0-9]{64}\?preview=2$/);
+      await publicTab.close();
+      await expect(dialog).toBeVisible();
+
+      const [ordersTab] = await Promise.all([
+        page.waitForEvent("popup"),
+        dialog.getByRole("link", { name: "Ver OS do veículo" }).click(),
+      ]);
+      await expect(ordersTab.getByRole("button", { name: "Remover filtro de veículo" })).toBeVisible();
+      await expect(ordersTab.locator(".order-list-table")).toContainText(vehicle.plate);
+      await expect(ordersTab.locator(".order-list-table")).not.toContainText(otherVehicle.plate);
+      await ordersTab.close();
+      await expect(dialog).toBeVisible();
+      if (fromCustomer) {
+        await dialog.getByRole("button", { name: "Fechar", exact: true }).last().click();
+        const list = page.getByRole("dialog", { name: /^Veículos de / });
+        await expect(list).toBeVisible();
+        await list.getByRole("button", { name: `Histórico de ${vehicle.plate}`, exact: true }).click();
+        await expect(dialog).toBeVisible();
+      }
     }
     if (entry.route === "/catalogo") await captureProducts(page, entry);
     let stockRoute;
