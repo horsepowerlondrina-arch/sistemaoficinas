@@ -20,7 +20,7 @@ const paths = (value: ReturnType<typeof visibleWorkshopNavigation>) => [
 test("Início e menu compartilham todos os destinos disponíveis ao proprietário", () => {
   assert.deepEqual(paths(visibleWorkshopNavigation(session())), [
     "/dashboard", "/checklists", "/ordens",
-    "/cadastros", "/catalogo", "/servicos", "/profissionais", "/fornecedores",
+    "/cadastros", "/catalogo", "/servicos", "/profissionais", "/fornecedores", "/parceiros",
     "/agenda", "/estoque", "/financeiro", "/suporte", "/configuracoes",
   ]);
 });
@@ -34,10 +34,10 @@ test("oficina sem acesso administrativo vê apenas os mesmos destinos operaciona
 test("módulos desligados não aparecem nos atalhos nem no menu", () => {
   const visible = visibleWorkshopNavigation(session({
     support_available: false,
-    modules: { orders: false, catalog: false, inventory: false, agenda: false },
+    modules: { orders: false, catalog: false, inventory: false, agenda: false, suppliers: false },
   }));
   const links = paths(visible);
-  for (const path of ["/ordens", "/catalogo", "/servicos", "/agenda", "/estoque", "/suporte"])
+  for (const path of ["/ordens", "/catalogo", "/servicos", "/agenda", "/estoque", "/suporte", "/fornecedores", "/parceiros"])
     assert.equal(links.includes(path), false, path);
   assert.equal(links.includes("/configuracoes"), true);
 });
