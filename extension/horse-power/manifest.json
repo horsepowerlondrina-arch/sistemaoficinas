@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Horse Power \u00b7 Conector",
-  "version": "1.5.7",
-  "description": "Envie pe\u00e7as do Sky Pe\u00e7as e Rolemar aos or\u00e7amentos da Horse Power.",
+  "name": "Horse Power · Conector",
+  "version": "1.5.8",
+  "description": "Envie peças do Sky Peças e Rolemar aos orçamentos da Horse Power.",
   "permissions": [
     "storage"
   ],
@@ -14,7 +14,11 @@
     "service_worker": "background.js"
   },
   "action": {
-    "default_popup": "popup.html"
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
   },
   "content_scripts": [
     {
@@ -57,5 +61,11 @@
       ],
       "run_at": "document_idle"
     }
-  ]
+  ],
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  }
 }
