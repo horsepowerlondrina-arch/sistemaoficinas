@@ -206,6 +206,20 @@ try {
     await captureCardMachines(page, entry);
     await captureSettings(page, entry);
     await captureCad005(page, entry);
+    if (entry.id === "clientes-lista-a" || entry.id === "clientes-lista-a-desktop") {
+      const button = page.getByRole("button", { name: /^Visualizar veículos de / }).filter({ hasText: /^[1-9]/ }).first();
+      await expect(button).toBeVisible();
+      await button.click();
+      const list = page.getByRole("dialog", { name: /^Veículos de / });
+      await expect(list).toBeVisible();
+      await list.getByRole("button", { name: "Editar veículo", exact: true }).first().click();
+      const editor = page.getByRole("dialog", { name: "Editar veículo", exact: true });
+      await expect(editor).toBeVisible();
+      await editor.getByRole("button", { name: "Cancelar", exact: true }).click();
+      await expect(list).toBeVisible();
+      await list.getByRole("button", { name: "Fechar", exact: true }).last().click();
+      await expect(list).toHaveCount(0);
+    }
     if (entry.route === "/catalogo") await captureProducts(page, entry);
     let stockRoute;
     if (entry.module === "10-estoque" && entry.image) {
