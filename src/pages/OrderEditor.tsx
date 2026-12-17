@@ -123,8 +123,10 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
     model: !order?.vehicle_id && !order?.guest_plate ? order?.guest_vehicle || "" : "",
   });
   const [plateCandidates, setPlateCandidates] = useState<FipeCandidate[]>([]);
-  const [tab, setTab] = useState(initialCapture && order ? "items" : "details");
-  const [itemKind, setItemKind] = useState("product");
+  const [tab, setTab] = useState<"details" | "product" | "service" | "notes">(
+    initialCapture && order ? "product" : "details",
+  );
+  const itemKind = tab === "service" ? "service" : "product";
   const [serviceModelId,setServiceModelId]=useState(data.vehicles.find(v=>v.id===order?.vehicle_id)?.service_model_id||'');
   const [serviceModelTouched,setServiceModelTouched]=useState(false);
   const handleServiceModelChange=(id:string)=>{setServiceModelId(id);setServiceModelTouched(true);};
@@ -437,11 +439,25 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
               Cliente e veículo
             </button>
             <button
-              className={tab === "items" ? "active" : ""}
-              onClick={() => setTab("items")}
+              type="button"
+              className={tab === "product" ? "active" : ""}
+              aria-pressed={tab === "product"}
+              onClick={() => setTab("product")}
+            >
+              <Package size={16} />
+              Produtos<span aria-hidden="true">{form.items.filter((item) => item.kind === "product").length}</span>
+            </button>
+            <button
+              type="button"
+              className={tab === "service" ? "active" : ""}
+              aria-pressed={tab === "service"}
+              onClick={() => {
+                setTab("service");
+                setPick("");
+              }}
             >
               <Wrench size={16} />
-              Produtos e serviços<span>{form.items.length}</span>
+              Serviços<span aria-hidden="true">{form.items.filter((item) => item.kind === "service").length}</span>
             </button>
             <button
               className={tab === "notes" ? "active" : ""}
@@ -637,33 +653,9 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
                       <textarea rows={4} maxLength={500} placeholder="Descreva o que precisa ser verificado no veículo..." value={form.problem} onChange={(e) => set("problem", e.target.value)} />
                     </Field>
                   </div>
-                  {!locked && (
-                    <button type="button" className="button next-step" onClick={() => setTab("items")}>
-                      Adicionar produtos e serviços
-                      <ArrowRight size={16} />
-                    </button>
-                  )}
                 </>
-              ) : tab === "items" ? (
+              ) : tab === "product" || tab === "service" ? (
                 <>
-                  <div className="tabs">
-                    {[
-                      ["product", "Produtos"],
-                      ["service", "Serviços"],
-                    ].map(([value, label]) => (
-                      <button
-                        type="button"
-                        key={value}
-                        className={itemKind === value ? "active" : ""}
-                        onClick={() => {
-                          setItemKind(value);
-                          setPick("");
-                        }}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
                   <h3>
                     {itemKind === "product"
                       ? "Peças e produtos"
@@ -1112,7 +1104,7 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
             quickCreate === "vehicles"
               ? { ...(form.vehicle_id ? {} : lookedUp), customer_id: form.customer_id }
               : quickCreate === "catalog"
-                ? { kind: itemKind }
+                ? { kind: "product" }
                 : undefined
           }
           onClose={() => setQuickCreate(null)}
