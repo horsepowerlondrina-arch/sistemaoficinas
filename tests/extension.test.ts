@@ -541,7 +541,14 @@ test("Sky recaptures a part removed from the OS while still guarding live duplic
     await finishCapture(db, ctx, "o");
 
     const second = await beginCapture(db, ctx, "o", "session");
-    assert.equal((await importCapture(db, second.token, product())).duplicate, true);
+    const refreshed = await importCapture(db, second.token, { ...product(), quantity: 1, cost: 12345 });
+    assert.equal(refreshed.duplicate, false);
+    assert.equal("updated_existing" in refreshed && refreshed.updated_existing, true);
+    assert.match(refreshed.label, /cadastro atualizado/);
+    const retained = await captureState(db, ctx, "o");
+    assert.equal(retained.items.length, 1);
+    assert.equal(retained.items[0].quantity, 2);
+    assert.equal(retained.staged_items.length, 0);
 
     // The historical receipt keeps its item ID after the OS item is deleted.
     await db.prepare("DELETE FROM order_items WHERE tenant_id=? AND order_id=?").run(ctx.tenantId, "o");
@@ -559,12 +566,14 @@ test("Sky recaptures a part removed from the OS while still guarding live duplic
   }
 });
 
-test("Sky does not add a second OS line when the same code already exists without a brand", async () => {
+test("Sky updates the catalog row linked to the OS even when a different supplier alias exists", async () => {
   const db = fixture();
   try {
     const first = await beginCapture(db, ctx, "o", "session");
     await importCapture(db, first.token, { ...product(), code: "SK863S", brand: "" });
     await finishCapture(db, ctx, "o");
+    const baseline = await captureState(db, ctx, "o");
+    const originalCatalogId = baseline.items[0].catalog_id;
     await db.prepare(
       "INSERT INTO catalog(id,tenant_id,kind,name,sku,manufacturer_code,brand,stock,cost,price) VALUES(?,?,'product',?,'HIST-01',?,?,0,0,0)",
     ).run("historical-branded", ctx.tenantId, "Kit teste", "SK863S", "SAMPEL");
@@ -573,8 +582,17 @@ test("Sky does not add a second OS line when the same code already exists withou
     ).run(ctx.tenantId, "sky", "SK863S|SAMPEL", "historical-branded");
 
     const next = await beginCapture(db, ctx, "o", "session");
-    const result = await importCapture(db, next.token, { ...product(), code: "SK863S", brand: "SAMPEL", quantity: 1 });
-    assert.equal(result.duplicate, true);
+    const result = await importCapture(db, next.token, { ...product(), code: "SK863S", brand: "SAMPEL", quantity: 1, cost: 17250 });
+    assert.equal(result.duplicate, false);
+    assert.equal("updated_existing" in result && result.updated_existing, true);
+    const updated = await db.prepare("SELECT brand,cost FROM catalog WHERE tenant_id=? AND id=?")
+      .get(ctx.tenantId, originalCatalogId);
+    assert.deepEqual({ ...updated }, { brand: "SAMPEL", cost: 17250 });
+    const alternate = await db.prepare("SELECT cost FROM catalog WHERE tenant_id=? AND id=?")
+      .get(ctx.tenantId, "historical-branded");
+    assert.equal(alternate?.cost, 0);
+    const count = await db.prepare("SELECT COUNT(*) AS n FROM catalog WHERE tenant_id=?").get(ctx.tenantId);
+    assert.equal(Number(count?.n), 2);
     const state = await captureState(db, ctx, "o");
     assert.equal(state.staged_items.length, 0);
     assert.equal(state.items.length, 1);
