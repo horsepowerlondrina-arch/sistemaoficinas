@@ -257,10 +257,11 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
                         <td>{r.phone || "—"}</td>
                         <td>{r.email || "—"}</td>
                         <td>
-                          <button type="button" className="cell-link"
+                          <button type="button" className="button small"
                             aria-label={`Visualizar veículos de ${r.name}`}
                             aria-haspopup="dialog"
                             onClick={() => setVehicleOwner(r)}>
+                            <CarFront size={14} aria-hidden="true" />
                             {vehicleCountLabel(vehiclesByCustomer.get(String(r.id))?.length ?? 0)}
                           </button>
                         </td>
