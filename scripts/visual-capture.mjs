@@ -117,7 +117,6 @@ try {
     if (!status?.ok()) throw new Error(`A tela ${entry.id} respondeu HTTP ${status?.status() || "sem resposta"}.`);
     await assertCapturePage(page, entry, expect);
     if (entry.id.startsWith("est009-os-private-")) {
-      await page.getByRole("button", { name: "Adicionar produtos e serviços" }).click();
       await page.getByRole("button", { name: "Serviços", exact: true }).click();
       await page.getByRole("button", { name: "Serviços Próprios" }).click();
       const search = page.getByRole("combobox", { name: "Pesquisar serviços próprios" });
