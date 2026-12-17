@@ -13,7 +13,18 @@ CREATE TABLE horse_power.partners (
 );
 CREATE INDEX idx_partners_tenant_name ON horse_power.partners(tenant_id,name);
 ALTER TABLE horse_power.partners ENABLE ROW LEVEL SECURITY;
-CREATE POLICY backend_access ON horse_power.partners FOR ALL TO horse_power_app USING(true) WITH CHECK(true);
+CREATE POLICY tenant_scope ON horse_power.partners FOR ALL TO horse_power_app
+  USING (tenant_id = NULLIF(current_setting('app.tenant_id',true),''))
+  WITH CHECK (tenant_id = NULLIF(current_setting('app.tenant_id',true),''));
 REVOKE ALL ON horse_power.partners FROM PUBLIC,anon,authenticated;
-GRANT SELECT,INSERT,UPDATE ON horse_power.partners TO horse_power_app;
+GRANT SELECT,INSERT,UPDATE,DELETE ON horse_power.partners TO horse_power_app;
 INSERT INTO horse_power.migrations(version) VALUES(40) ON CONFLICT DO NOTHING;
+DO $retention$
+DECLARE definition text; marker text:='''horse_power.audit_events'',''horse_power.capture_sessions''';
+BEGIN
+  SELECT pg_get_functiondef('platform_admin.retention_delete_workshop(text,date)'::regprocedure) INTO definition;
+  IF definition IS NULL OR position(marker IN definition)=0 THEN
+    RAISE EXCEPTION 'Revise a rotina de retenção antes de incluir parceiros.';
+  END IF;
+  EXECUTE replace(definition,marker,chr(39)||'horse_power.partners'||chr(39)||','||marker);
+END $retention$;

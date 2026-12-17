@@ -16,7 +16,7 @@ test("PostgreSQL local: autenticação, oficinas, transações e RLS do catálog
     const b = { tenantId: "local-b", userId: "local-owner-b", role: "owner" };
     const stop = new Error("rollback contatos fictícios");
     await assert.rejects(db.transaction(async () => {
-      await db.prepare("SELECT set_config('app.user_id',?,true)").get(a.userId);
+      await db.prepare("SELECT set_config('app.user_id',?,true),set_config('app.tenant_id',?,true)").get(a.userId,a.tenantId);
       const supplier = await saveSupplier(db, a, { name: "Fornecedor fictício", segment: "Peças Motor" });
       const partner = await saveSupplier(db, a, { name: "Parceiro fictício", segment: "Retífica" }, undefined, "partners");
       await saveSupplier(db, a, { name: "Fornecedor fictício atualizado" }, supplier);
