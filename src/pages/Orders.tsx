@@ -21,15 +21,23 @@ export function Orders() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const filterStorageKey = orderFilterStorageKey(session.tenant.id, session.user.id);
-  const filterSearch = params.toString();
-  const storedSearch = typeof sessionStorage === "undefined" ? "" : readOrderFilterSearch(sessionStorage, filterStorageKey);
-  const appliedParams = filterSearch ? params : new URLSearchParams(storedSearch);
+  const storedParams = new URLSearchParams(
+    typeof sessionStorage === "undefined" ? "" : readOrderFilterSearch(sessionStorage, filterStorageKey),
+  );
+  const storedKeyword = storedParams.get("keyword") ?? "";
+  storedParams.delete("keyword");
+  const appliedParams = params.size ? params : storedParams;
+  const appliedSearch = appliedParams.toString();
+  const [keyword, setKeyword] = useState<{ key: string; value: string } | null>(null);
+  const search = keyword?.key === filterStorageKey ? keyword.value : storedKeyword;
+  const setSearch = (value: string) => setKeyword({ key: filterStorageKey, value });
+
   useEffect(() => {
-    if (filterSearch && typeof sessionStorage !== "undefined") {
-      saveOrderFilterSearch(sessionStorage, filterStorageKey, filterSearch);
-    }
-  }, [filterStorageKey, filterSearch]);
-  const [search, setSearch] = useState("");
+    if (typeof sessionStorage === "undefined") return;
+    const saved = new URLSearchParams(appliedSearch);
+    if (search) saved.set("keyword", search);
+    saveOrderFilterSearch(sessionStorage, filterStorageKey, saved.toString());
+  }, [filterStorageKey, appliedSearch, search]);
   const canListQuotes = session.role === "owner" || session.access?.profile === "mechanic";
   const view = appliedParams.get("view") === "kanban" ? "kanban" : "list";
   const statusOptions = [
@@ -152,7 +160,6 @@ export function Orders() {
                 from: draft.from,
                 to: draft.to,
               });
-              saveOrderFilterSearch(sessionStorage, filterStorageKey, next.toString());
               setParams(next);
             }}
           >
