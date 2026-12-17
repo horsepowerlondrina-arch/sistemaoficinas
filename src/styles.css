@@ -5686,12 +5686,15 @@ body {
   margin: 0;
   font-size: 14px;
 }
+.order-kanban-card-frame {
+  border: 1px solid var(--border, #e4e8ee);
+  border-radius: 8px;
+}
 .order-kanban-card {
   display: grid;
   justify-items: start;
   gap: 4px;
   padding: 10px;
-  border: 1px solid var(--border, #e4e8ee);
   border-radius: 8px;
   color: inherit;
   text-decoration: none;
@@ -5700,6 +5703,23 @@ body {
 .order-kanban-card:hover, .order-kanban-card:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -2px;
+}
+
+.order-kanban-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 8px;
+  margin: 0 10px 8px;
+  border: 1px solid var(--border, #e4e8ee);
+  border-radius: 6px;
+  color: inherit;
+  font-size: 13px;
+  text-decoration: none;
+}
+.order-kanban-whatsapp:hover {
+  text-decoration: underline;
 }
 
 .order-kanban-column.order-kanban-drop-target {
