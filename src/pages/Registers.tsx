@@ -70,6 +70,17 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
   const [search, setSearch] = useState(params.get("q") || "");
   const [filter, setFilter] = useState("active");
   const [editing, setEditing] = useState<Entity | null | undefined>();
+  const [vehicleOwner, setVehicleOwner] = useState<Entity | null>(null);
+  const [editingCustomerVehicle, setEditingCustomerVehicle] = useState<Entity | null>(null);
+  const vehiclesByCustomer = new Map<string, Entity[]>();
+  if (kind === "customers") {
+    for (const vehicle of data.vehicles) {
+      const customerId = String(vehicle.customer_id);
+      const group = vehiclesByCustomer.get(customerId);
+      if (group) group.push(vehicle);
+      else vehiclesByCustomer.set(customerId, [vehicle]);
+    }
+  }
   const c = config[kind];
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [batchOpen, setBatchOpen] = useState(false);
@@ -246,11 +257,13 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
                         <td>{r.phone || "—"}</td>
                         <td>{r.email || "—"}</td>
                         <td>
-                          {
-                            data.vehicles.filter((v) => v.customer_id === r.id)
-                              .length
-                          }{" "}
-                          veículos
+                          <button type="button" className="button small"
+                            aria-label={`Visualizar veículos de ${r.name}`}
+                            aria-haspopup="dialog"
+                            onClick={() => setVehicleOwner(r)}>
+                            <CarFront size={14} aria-hidden="true" />
+                            {vehicleCountLabel(vehiclesByCustomer.get(String(r.id))?.length ?? 0)}
+                          </button>
                         </td>
                         <td>
                           <Active active={r.active} />
@@ -394,6 +407,18 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
           <span>Dados de {session.tenant.name}</span>
         </div>
       </section>
+      {vehicleOwner && !editingCustomerVehicle && (
+        <CustomerVehicles
+          customer={vehicleOwner}
+          vehicles={vehiclesByCustomer.get(String(vehicleOwner.id)) ?? []}
+          onClose={() => setVehicleOwner(null)}
+          onEdit={setEditingCustomerVehicle}
+        />
+      )}
+      {editingCustomerVehicle && (
+        <RegisterModal kind="vehicles" record={editingCustomerVehicle}
+          onClose={() => setEditingCustomerVehicle(null)} />
+      )}
       {editing !== undefined && (
         <RegisterModal
           kind={kind}
@@ -409,6 +434,47 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
     </>
   );
 }
+function vehicleCountLabel(count: number) {
+  return `${count} ${count === 1 ? "veículo" : "veículos"}`;
+}
+
+function CustomerVehicles({ customer, vehicles, onClose, onEdit }: {
+  customer: Entity;
+  vehicles: Entity[];
+  onClose: () => void;
+  onEdit: (vehicle: Entity) => void;
+}) {
+  return <Modal title={`Veículos de ${customer.name}`}
+    description={`${vehicleCountLabel(vehicles.length)} ${vehicles.length === 1 ? "cadastrado" : "cadastrados"}`}
+    onClose={onClose} wide>
+    <div className="modal-body">
+      {vehicles.length === 0 && <Empty title="Nenhum veículo vinculado a este cliente" />}
+      {vehicles.map(vehicle => {
+        const modelYear = vehicle.model_year || String(vehicle.fipe_year_id || "").match(/^\d{4}/)?.[0];
+        return <article key={vehicle.id} className="panel" style={{ padding: "1rem", marginBottom: ".75rem" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: ".75rem" }}>
+            <div style={{ minWidth: 0, overflowWrap: "anywhere" }}>
+              <strong>{vehicle.brand} {vehicleDisplayModel(vehicle)}</strong>
+              <div className="capture-actions">
+                <VehiclePlate value={vehicle.plate} compact />
+                <span className="muted">Fabricação {vehicle.year || "—"} / Modelo {modelYear || "—"}</span>
+              </div>
+              <div className="capture-actions">
+                <span className="muted">{vehicle.color || "Cor não informada"} · {Number(vehicle.km || 0).toLocaleString("pt-BR")} km</span>
+                <Active active={vehicle.active} />
+              </div>
+            </div>
+            <button type="button" className="button" onClick={() => onEdit(vehicle)}>
+              <Pencil size={16} /> Editar veículo
+            </button>
+          </div>
+        </article>;
+      })}
+    </div>
+    <div className="modal-footer"><button type="button" className="button" onClick={onClose}>Fechar</button></div>
+  </Modal>;
+}
+
 function Active({ active }: { active: number }) {
   return (
     <span className={`badge ${active ? "completed" : "cancelled"}`}>
