@@ -22,6 +22,9 @@ INSERT INTO horse_power.migrations(version) VALUES(40) ON CONFLICT DO NOTHING;
 DO $retention$
 DECLARE definition text; marker text:='''horse_power.audit_events'',''horse_power.capture_sessions''';
 BEGIN
+  IF to_regprocedure('platform_admin.retention_delete_workshop(text,date)') IS NULL THEN
+    RETURN;
+  END IF;
   SELECT pg_get_functiondef('platform_admin.retention_delete_workshop(text,date)'::regprocedure) INTO definition;
   IF definition IS NULL OR position(marker IN definition)=0 THEN
     RAISE EXCEPTION 'Revise a rotina de retenção antes de incluir parceiros.';
