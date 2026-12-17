@@ -558,3 +558,49 @@ test("Sky recaptures a part removed from the OS while still guarding live duplic
     db.close();
   }
 });
+
+test("Sky does not add a second OS line when the same code already exists without a brand", async () => {
+  const db = fixture();
+  try {
+    const first = await beginCapture(db, ctx, "o", "session");
+    await importCapture(db, first.token, { ...product(), code: "SK863S", brand: "" });
+    await finishCapture(db, ctx, "o");
+    await db.prepare(
+      "INSERT INTO catalog(id,tenant_id,kind,name,sku,manufacturer_code,brand,stock,cost,price) VALUES(?,?,'product',?,'HIST-01',?,?,0,0,0)",
+    ).run("historical-branded", ctx.tenantId, "Kit teste", "SK863S", "SAMPEL");
+    await db.prepare(
+      "INSERT INTO external_catalog_links(tenant_id,source,external_key,catalog_id) VALUES(?,?,?,?)",
+    ).run(ctx.tenantId, "sky", "SK863S|SAMPEL", "historical-branded");
+
+    const next = await beginCapture(db, ctx, "o", "session");
+    const result = await importCapture(db, next.token, { ...product(), code: "SK863S", brand: "SAMPEL", quantity: 1 });
+    assert.equal(result.duplicate, true);
+    const state = await captureState(db, ctx, "o");
+    assert.equal(state.staged_items.length, 0);
+    assert.equal(state.items.length, 1);
+    assert.equal(state.items[0].quantity, 2);
+  } finally {
+    db.close();
+  }
+});
+
+test("concluding a capture skips a matching product added to the OS while the capture was open", async () => {
+  const db = fixture();
+  try {
+    const started = await beginCapture(db, ctx, "o", "session");
+    await importCapture(db, started.token, { ...product(), code: "SK863S", brand: "SAMPEL" });
+    await db.prepare(
+      "INSERT INTO catalog(id,tenant_id,kind,name,sku,manufacturer_code,brand,stock,cost,price) VALUES(?,?,'product',?,'MANUAL-01',?,'',0,0,0)",
+    ).run("legacy-manual", ctx.tenantId, "Kit manual", "SK 863S");
+    await db.prepare(
+      "INSERT INTO order_items(id,tenant_id,order_id,catalog_id,kind,name,quantity,price,cost) VALUES(?,?,?,?,'product',?,3,6000,4000)",
+    ).run("manual-item", ctx.tenantId, "o", "legacy-manual", "Kit manual");
+
+    const state = await finishCapture(db, ctx, "o");
+    assert.equal(state.items.length, 1);
+    assert.equal(state.items[0].id, "manual-item");
+    assert.equal(state.items[0].quantity, 3);
+  } finally {
+    db.close();
+  }
+});
