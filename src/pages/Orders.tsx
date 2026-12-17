@@ -24,20 +24,23 @@ export function Orders() {
   const storedParams = new URLSearchParams(
     typeof sessionStorage === "undefined" ? "" : readOrderFilterSearch(sessionStorage, filterStorageKey),
   );
+  const vehicleId = params.get("vehicle");
+  const vehicle = vehicleId ? data.vehicles.find((entry) => entry.id === vehicleId) : undefined;
+  const searchScope = vehicleId ? `${filterStorageKey}:vehicle:${vehicleId}` : filterStorageKey;
   const storedKeyword = storedParams.get("keyword") ?? "";
   storedParams.delete("keyword");
   const appliedParams = params.size ? params : storedParams;
   const appliedSearch = appliedParams.toString();
   const [keyword, setKeyword] = useState<{ key: string; value: string } | null>(null);
-  const search = keyword?.key === filterStorageKey ? keyword.value : storedKeyword;
-  const setSearch = (value: string) => setKeyword({ key: filterStorageKey, value });
+  const search = keyword?.key === searchScope ? keyword.value : vehicleId ? "" : storedKeyword;
+  const setSearch = (value: string) => setKeyword({ key: searchScope, value });
 
   useEffect(() => {
-    if (typeof sessionStorage === "undefined") return;
+    if (typeof sessionStorage === "undefined" || vehicleId) return;
     const saved = new URLSearchParams(appliedSearch);
     if (search) saved.set("keyword", search);
     saveOrderFilterSearch(sessionStorage, filterStorageKey, saved.toString());
-  }, [filterStorageKey, appliedSearch, search]);
+  }, [filterStorageKey, appliedSearch, search, vehicleId]);
   const canListQuotes = session.role === "owner" || session.access?.profile === "mechanic";
   const view = appliedParams.get("view") === "kanban" ? "kanban" : "list";
   const statusOptions = [
@@ -78,12 +81,13 @@ export function Orders() {
   }, [filterKey]);
   const [showReport, setShowReport] = useState(false);
   const [exporting, setExporting] = useState(false);
-  const rows = selectReportOrders(data.orders, filters, data, search, canListQuotes);
+  const orders = vehicleId ? data.orders.filter((order) => order.vehicle_id === vehicleId) : data.orders;
+  const rows = selectReportOrders(orders, filters, data, search, canListQuotes);
   const financialRows = rows.filter((o) => !["quote", "awaiting_approval"].includes(o.status));
   const appliedFiltersCount =
     Number(filters.statuses.length > 0) +
     Number(!!filters.from || !!filters.to) +
-    Number(filters.basis !== "opening");
+    Number(filters.basis !== "opening") + Number(!!vehicleId);
   const results = showReport ? financialRows.map((o) => orderResult(o, data)) : [];
   const exportExcel = async (mode: "detailed" | "compact", hourlyRate: number) => {
     setExporting(true);
@@ -120,6 +124,17 @@ export function Orders() {
         </> : undefined}
       />
       <section className="panel">
+        {vehicleId && (
+          <div className="table-toolbar">
+            <strong>Veículo: {vehicle?.plate || vehicle?.model || "Cadastro vinculado"}</strong>
+            <button type="button" className="button small" onClick={() => {
+              const next = new URLSearchParams(appliedParams);
+              next.delete("vehicle");
+              if (vehicleId) next.set("vehicle", vehicleId);
+              setParams(next);
+            }}>Remover filtro de veículo</button>
+          </div>
+        )}
         <div className="table-toolbar">
           <SearchBox value={search} onChange={setSearch} placeholder="Buscar cliente, placa, OS, peça, serviço ou observação..." />
           <label className="order-view-picker">
