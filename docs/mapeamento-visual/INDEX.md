@@ -192,7 +192,7 @@ Lista de veículos com abas abaixo do cabeçalho.
 
 [![Veículos da Oficina Fictícia A](./capturas/04-veiculos/veiculos-lista-oficina-a.png)](./capturas/04-veiculos/veiculos-lista-oficina-a.png)
 
-Estado: capturada · mobile · captura 2026-11-02 · commit de origem: 1ff8b23afa9003fed6f1135c110aeb02920c9a8e · [arquivo completo](./capturas/04-veiculos/veiculos-lista-oficina-a.png)
+Estado: capturada · mobile · captura 2026-12-17 · commit de origem: 1fa5a1bfa40ae2bbe7e7bdaf477a5b26c67d213c · [arquivo completo](./capturas/04-veiculos/veiculos-lista-oficina-a.png)
 
 ### Veículos da Oficina Fictícia B
 
@@ -208,7 +208,7 @@ Lista de veículos com abas abaixo do cabeçalho.
 
 [![Veículos da Oficina Fictícia A](./capturas/04-veiculos/veiculos-lista-oficina-a-desktop.png)](./capturas/04-veiculos/veiculos-lista-oficina-a-desktop.png)
 
-Estado: capturada · desktop · captura 2026-11-02 · commit de origem: 1ff8b23afa9003fed6f1135c110aeb02920c9a8e · [arquivo completo](./capturas/04-veiculos/veiculos-lista-oficina-a-desktop.png)
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: 1fa5a1bfa40ae2bbe7e7bdaf477a5b26c67d213c · [arquivo completo](./capturas/04-veiculos/veiculos-lista-oficina-a-desktop.png)
 
 ### CAD-005 — Novo veículo (desktop)
 
