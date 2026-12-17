@@ -52,6 +52,9 @@ export function orderPayments(
   return reportEntries(order, data).filter((entry) => entry.day <= currentDay);
 }
 
+const normalizeOrderSearch = (value: string) =>
+  value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+
 export function selectReportOrders(
   orders: Order[],
   filters: OrderFilters,
@@ -59,6 +62,7 @@ export function selectReportOrders(
   search = "",
   includeQuotes = false,
 ) {
+  const keyword = normalizeOrderSearch(search);
   const inRange = (day: string) =>
     Boolean(day) &&
     (!filters.from || day >= filters.from) &&
@@ -69,12 +73,12 @@ export function selectReportOrders(
       (filters.statuses.length && !filters.statuses.includes(displayStatus(o)))
     )
       return false;
-    if (
-      !`${o.number} ${o.customer_name} ${o.plate} ${o.brand} ${o.model}`
-        .toLowerCase()
-        .includes(search.toLowerCase())
-    )
-      return false;
+    if (keyword) {
+      const identity = `${o.number} ${o.customer_name} ${o.plate} ${o.brand} ${o.model}`;
+      const matches = (value: string) => normalizeOrderSearch(value).includes(keyword);
+      if (!matches(identity) && !matches(o.notes || "") &&
+        !o.items.some((item) => matches(String(item.name ?? "")))) return false;
+    }
     return filters.basis === "payment"
       ? orderPayments(o, data).some((p) => inRange(p.day))
       : inRange(
