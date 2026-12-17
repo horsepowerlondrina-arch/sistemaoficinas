@@ -135,7 +135,7 @@ try {
     const saved=(await workspace()).orders.find(o=>o.id===s.ids.order);
     if(saved.total!==19000 || saved.items.length!==2 || saved.discount!==1000 || order.status!=='quote')throw Error('QUOTE_TOTAL_MISMATCH');
     await page.goto(HOMOLOGATION+`/ordens/${s.ids.order}/editar`);
-    await page.getByRole('button',{name:'Adicionar produtos e serviços',exact:true}).click();
+    await page.getByRole('button',{name:'Produtos',exact:true}).click();
     await check(page.locator('.order-item')).toHaveCount(1);
     await page.getByRole('button',{name:'Serviços',exact:true}).click();
     await check(page.locator('.order-item')).toHaveCount(1);await shot('orcamento-itens');
