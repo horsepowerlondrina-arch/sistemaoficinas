@@ -375,6 +375,33 @@ export async function discardCapture(db: DB, ctx: Context, orderId: string) {
   });
 }
 
+// Old imports can have different catalog IDs for the same manufacturer code.
+const compatibleCaptureProduct = `
+  c.manufacturer_code <> '' AND UPPER(REPLACE(c.manufacturer_code, ' ', '')) = ?
+  AND (TRIM(COALESCE(c.brand, '')) = '' OR ? = '' OR UPPER(TRIM(c.brand)) = ?)
+`;
+
+const manufacturerCodeKey = (code: string) => code.replace(/\s+/g, "").toUpperCase();
+
+function existingOrderProduct(
+  db: DB,
+  tenantId: string,
+  orderId: string,
+  catalogId: string,
+  code: string,
+  brand: string,
+) {
+  const brandKey = brand.trim().toUpperCase();
+  return db.prepare(
+    `SELECT i.id AS item_id
+     FROM order_items i
+     LEFT JOIN catalog c ON c.tenant_id=i.tenant_id AND c.id=i.catalog_id
+     WHERE i.tenant_id=? AND i.order_id=? AND i.kind='product'
+       AND (i.catalog_id=? OR (${compatibleCaptureProduct}))
+     LIMIT 1`,
+  ).get(tenantId, orderId, catalogId, manufacturerCodeKey(code), brandKey, brandKey);
+}
+
 export async function finishCapture(db: DB, ctx: Context, orderId: string) {
   requireAdmin(ctx);
   return transaction(db, async () => {
@@ -401,7 +428,17 @@ export async function finishCapture(db: DB, ctx: Context, orderId: string) {
         .get(ctx.tenantId, orderId);
       if (Number(count?.n) + staged.length > 200)
         throw new Error("O orçamento atingiu o limite de 200 itens.");
+      let discardedDuplicate = false;
       for (const capture of staged) {
+        if (capture.kind === "product" && await existingOrderProduct(
+          db, ctx.tenantId, orderId, capture.catalog_id,
+          String(capture.manufacturer_code || ""), String(capture.brand || ""),
+        )) {
+          await db.prepare("DELETE FROM external_captures WHERE tenant_id=? AND order_id=? AND id=? AND item_id IS NULL")
+            .run(ctx.tenantId, orderId, capture.id);
+          discardedDuplicate = true;
+          continue;
+        }
         const quantity =
           ["sky", "rolemar"].includes(capture.source)
             ? Math.max(1, Number(capture.source_quantity || 1))
@@ -449,6 +486,7 @@ export async function finishCapture(db: DB, ctx: Context, orderId: string) {
           )
           .run(itemId, ctx.tenantId, capture.id);
       }
+      if (discardedDuplicate) await redistributeCaptureFreight(db, ctx, session);
       const subtotal = Number(
         (
           await db
@@ -624,16 +662,19 @@ export async function importCapture(db: DB, token: string, input: unknown) {
     // until the user explicitly concludes the capture.
     let itemId: string | null = null;
     if (order) {
-      const same = await db
+      const existingItem = await existingOrderProduct(db, ctx.tenantId, order.id, catalog.id, v.code, v.brand);
+      const brandKey = v.brand.toUpperCase();
+      const same = existingItem || await db
         .prepare(
           `SELECT e.id,e.item_id,e.source FROM external_captures e
-           WHERE e.tenant_id=? AND e.order_id=? AND (e.catalog_id=? OR (e.source=? AND e.external_key=?))
+           LEFT JOIN catalog c ON c.tenant_id=e.tenant_id AND c.id=e.catalog_id
+           WHERE e.tenant_id=? AND e.order_id=? AND (e.catalog_id=? OR (e.source=? AND e.external_key=?) OR (${compatibleCaptureProduct}))
              AND ((e.item_id IS NULL AND e.batch_id=?) OR EXISTS (
                SELECT 1 FROM order_items i
                WHERE i.tenant_id=e.tenant_id AND i.order_id=e.order_id AND i.id=e.item_id
              ))`,
         )
-        .get(ctx.tenantId, order.id, catalog.id, v.source, key, s.batch_id ?? "");
+        .get(ctx.tenantId, order.id, catalog.id, v.source, key, manufacturerCodeKey(v.code), brandKey, brandKey, s.batch_id ?? "");
       if (same) {
         if (!same.item_id && same.source === v.source) {
           await db.prepare("UPDATE external_captures SET source_cost=? WHERE tenant_id=? AND id=?")
