@@ -510,6 +510,30 @@ Acesso direto pela barra principal do editor de uma OS fictícia com peças e se
 
 Estado: capturada · mobile · captura 2026-12-17 · commit de origem: 752111ac472d2c48cf4da229a96b3ec0efccb52f · [arquivo completo](./capturas/07-ordens-servico/os-tabs-services-mobile.png)
 
+### Kanban com rolagem por coluna em 1920 × 900
+
+Quadro com dez OS fictícias em Orçamento e dez em A receber, com rolagem independente por status.
+
+[![Kanban com rolagem por coluna em 1920 × 900](./capturas/07-ordens-servico/kanban-altura-desktop.png)](./capturas/07-ordens-servico/kanban-altura-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: 61040d3778ccbb5f2cf4a2d8e40f659634c82f09 · [arquivo completo](./capturas/07-ordens-servico/kanban-altura-desktop.png)
+
+### Kanban com rolagem por coluna em 1366 × 768
+
+Quadro com dez OS fictícias em Orçamento e dez em A receber, com rolagem independente por status.
+
+[![Kanban com rolagem por coluna em 1366 × 768](./capturas/07-ordens-servico/kanban-altura-notebook.png)](./capturas/07-ordens-servico/kanban-altura-notebook.png)
+
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: 61040d3778ccbb5f2cf4a2d8e40f659634c82f09 · [arquivo completo](./capturas/07-ordens-servico/kanban-altura-notebook.png)
+
+### Kanban com rolagem por coluna em 390 × 844
+
+Quadro com dez OS fictícias em Orçamento e dez em A receber, com rolagem independente por status.
+
+[![Kanban com rolagem por coluna em 390 × 844](./capturas/07-ordens-servico/kanban-altura-mobile.png)](./capturas/07-ordens-servico/kanban-altura-mobile.png)
+
+Estado: capturada · mobile · captura 2026-12-17 · commit de origem: 61040d3778ccbb5f2cf4a2d8e40f659634c82f09 · [arquivo completo](./capturas/07-ordens-servico/kanban-altura-mobile.png)
+
 ## 08 — Financeiro
 
 Contas, caixa, recebíveis e relatórios.
