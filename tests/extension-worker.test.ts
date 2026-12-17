@@ -299,7 +299,7 @@ test("Sky parser rejects ambiguous fallback prices instead of guessing the large
     src.indexOf("function getProductContainers"),
   );
   const parser = src.slice(
-    src.indexOf("function extractProduct"),
+    src.indexOf("function labeledBrand"),
     src.indexOf("async function addItem"),
   );
   runInNewContext(
@@ -418,7 +418,7 @@ test("Sky captures explicit application and only an unambiguous selected departm
  const source=readFileSync("extension/horse-power/sky.js","utf8");
  const scope:any={crypto:{randomUUID},location:{href:"https://cliente.skypecas.com.br/"},document:{querySelectorAll:()=>[{options:[{textContent:"Departamentos"},{textContent:"FILTRO"}],selectedIndex:1,multiple:false}]}};
  const helpers=source.slice(source.search(/const norm\s*=/),source.indexOf("function getProductContainers"));
- const parser=source.slice(source.indexOf("function extractProduct"),source.indexOf("async function addItem"));
+ const parser=source.slice(source.indexOf("function labeledBrand"),source.indexOf("async function addItem"));
  runInNewContext(helpers+parser+";this.parseProduct=extractProduct;",scope);
  const raw="Cód. Fáb: OC506\nFiltro de óleo\nMahle\nAplicação: Cobalt 1.8 2013 a 2016\nEstoque: 5\nR$ 30,00/UN";
  const item=scope.parseProduct({innerText:raw});

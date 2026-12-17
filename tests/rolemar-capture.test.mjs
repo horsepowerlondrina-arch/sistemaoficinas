@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const script = readFileSync(new URL("../extension/horse-power/rolemar.js", import.meta.url), "utf8");
-const parser = vm.runInNewContext(script.slice(0, script.indexOf("  const panel =")) + "return extract; })()", { window: {} });
+const parser = vm.runInNewContext(script.slice(0, script.indexOf("  const panel =")) + "return extract; })()", { window: {}, getComputedStyle: node => node.style ?? { color: "rgb(0, 0, 0)", textDecorationLine: "none" } });
 const card = (innerText, qty) => ({ innerText, querySelectorAll: () => qty ? [{ value: String(qty) }] : [] });
 
 test("Rolemar search captures the final price with ST", () => {
@@ -21,8 +21,8 @@ test("Rolemar cart rows are not captured after removing bulk send", () => {
 });
 
 test("Rolemar rejects uncertain totals and truncated data", () => {
-  assert.equal(parser(card("TDI1003 | PERFE...\nTERMINAL DE DIRECAO LD\nR$ 30,70\nR$ 5,21\nR$ 35,91", 1), false), null);
-  assert.equal(parser(card("TDI1003 | PERFECT\nTERMINAL DE DIRECAO LD\nR$ 30,70\nR$ 5,21\nR$ 30,70", 1), false), null);
+  assert.equal(parser(card("TDI1003 | PERFE...\nTERMINAL DE DIRECAO LD\nR$ 30,70\nR$ 5,21\nR$ 35,91\nAdicionar", 1), false), null);
+  assert.equal(parser(card("TDI1003 | PERFECT\nTERMINAL DE DIRECAO LD\nR$ 30,70\nR$ 5,21\nR$ 30,70\nAdicionar", 1), false), null);
 });
 
 test("Rolemar plate filling targets the visible POR PLACA field only", () => {
@@ -97,4 +97,58 @@ test("Rolemar shows the Sky notice for success, duplicates and errors", async ()
   assert.equal(notice.textContent, "Conexão expirada.");
   assert.equal(button.textContent, "Enviar à Horse Power");
   assert.ok(!button.classList.contains("hp-added"));
+});
+
+
+test("Rolemar prefers the green price over a crossed-out price and ST", () => {
+  const element = card("TEST01 | WEGA\nFILTRO\nR$ 47,00\nR$ 15,18\nR$ 2,58\nR$ 17,76\nAdicionar", 1);
+  const price = (innerText, color, textDecorationLine = "none") => ({
+    innerText, style: { color, textDecorationLine }, getClientRects: () => [1], children: [], parentElement: element,
+  });
+  const amounts = [
+    price("R$ 47,00", "rgb(164, 193, 26)", "line-through"),
+    price("R$ 15,18", "rgb(0, 0, 0)"),
+    price("R$ 2,58", "rgb(0, 0, 0)"),
+    price("R$ 17,76", "rgb(164, 193, 26)"),
+  ];
+  element.querySelectorAll = selector => selector === "*" ? amounts : [{ value: "1" }];
+  assert.equal(parser(element).cost, 1776);
+});
+
+test("Rolemar captures a single price with full identity from the tooltip", () => {
+  const element = card("TEST/01... SIMILARES\nÓLEO SINTÉTICO\nR$ 43,73\nAdicionar", 12);
+  element.querySelectorAll = selector => selector === "[title], [aria-label]"
+    ? [{ getAttribute: key => key === "title" ? "TEST/01ABC | MAXON" : null }]
+    : selector === "input" ? [{ value: "12" }] : [];
+  const result = parser(element);
+  assert.equal(result.code, "TEST/01ABC");
+  assert.equal(result.brand, "MAXON");
+  assert.equal(result.cost, 4373);
+  assert.equal(result.quantity, 12);
+  element.innerText = element.innerText.replace("Adicionar", "Sem Estoque\nSolicitar Reposição");
+  assert.equal(parser(element), null);
+});
+
+test("Rolemar uses the portal's final-price field for the four available search cards", () => {
+  const products = [
+    ["JFO0H00 | WEGA", "17,76", 1776],
+    ["MX0344/LAMOAT2368 | MAXON OIL", "43,73", 4373],
+    ["85400 | INDISA", "1.506,60", 150660],
+    ["26739 | FLORIO", "26,80", 2680],
+  ];
+  for (const [id, finalPrice, expected] of products) {
+    const element = card(id + "\nPRODUTO\nR$ 99,99\nR$ " + finalPrice + "\nAdicionar", 1);
+    element.querySelectorAll = selector => selector === ".final-price"
+      ? [{ innerText: "R$ " + finalPrice, getClientRects: () => [1] }]
+      : selector === "input" ? [{ value: "1" }] : [];
+    assert.equal(parser(element).cost, expected);
+  }
+});
+
+test("Rolemar captures spaced manufacturer codes such as the HIPPER disc", () => {
+  const item = parser(card("HF 325J | HIPPER\nDISCO DE FREIO DIANTEIRO VENTILADO\nR$ 101,81\nST\nR$ 17,27\nR$ 119,08\nAdicionar", 2));
+  assert.equal(item.code, "HF 325J");
+  assert.equal(item.brand, "HIPPER");
+  assert.equal(item.cost, 11908);
+  assert.equal(item.quantity, 2);
 });

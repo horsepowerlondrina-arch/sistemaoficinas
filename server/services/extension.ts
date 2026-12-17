@@ -528,17 +528,40 @@ export async function importCapture(db: DB, token: string, input: unknown) {
       );
     const key = `${v.code.toUpperCase()}|${v.brand.toUpperCase()}`;
     if (!key) throw new Error("Identificação do item inválida.");
-    const linked = await db
-      .prepare(
-        "SELECT catalog_id FROM external_catalog_links WHERE tenant_id=? AND source=? AND external_key=?",
-      )
-      .get(ctx.tenantId, v.source, key);
-    let catalog = linked
-      ? await scoped(db, "catalog", ctx.tenantId, linked.catalog_id)
-      : undefined;
-    if (catalog?.merged_into)
-      catalog = await scoped(db, "catalog", ctx.tenantId, catalog.merged_into);
-    if (catalog?.archived_at) catalog = undefined;
+    const lookupCatalog = async (externalKey: string) => {
+      const linked = await db
+        .prepare(
+          "SELECT catalog_id FROM external_catalog_links WHERE tenant_id=? AND source=? AND external_key=?",
+        )
+        .get(ctx.tenantId, v.source, externalKey);
+      if (!linked) return undefined;
+      let product = await scoped(db, "catalog", ctx.tenantId, linked.catalog_id);
+      if (product?.merged_into)
+        product = await scoped(db, "catalog", ctx.tenantId, product.merged_into);
+      return product?.archived_at ? undefined : product;
+    };
+    let catalog = await lookupCatalog(key);
+    if (!catalog && v.source === "sky" && v.code && v.brand) {
+      // Older Sky captures recorded the same supplier code without a brand.
+      const legacy = await lookupCatalog(v.code.toUpperCase() + "|");
+      const legacyBrand = String(legacy?.brand ?? "").trim().toUpperCase();
+      if (legacy && (!legacyBrand || legacyBrand === v.brand.toUpperCase())) {
+        catalog = legacy;
+      }
+    }
+    if (!catalog && v.code) {
+      const code = v.code.replace(/\s+/g, "").toUpperCase();
+      const brand = v.brand.toUpperCase();
+      const candidates = await db.prepare(
+        "SELECT * FROM catalog WHERE tenant_id=? AND kind='product' AND archived_at IS NULL AND (merged_into IS NULL OR merged_into='') AND UPPER(REPLACE(manufacturer_code, ' ', ''))=?",
+      ).all(ctx.tenantId, code);
+      const exact = brand ? candidates.filter(product => String(product.brand || "").trim().toUpperCase() === brand) : candidates;
+      const unspecified = candidates.filter(product => !String(product.brand || "").trim());
+      const matches = exact.length ? exact : unspecified;
+      if (matches.length > 1)
+        throw new Error("Há mais de um cadastro possível para esse código de fabricante. Confira os produtos antes de importar.");
+      catalog = matches[0];
+    }
     if (catalog && !catalog.active)
       throw new Error(
         "Este item está inativo no catálogo. Reative-o antes de importar.",
@@ -566,17 +589,24 @@ export async function importCapture(db: DB, token: string, input: unknown) {
         );
       catalog = await scoped(db, "catalog", ctx.tenantId, catalogId);
     }
-    if (["sky", "rolemar"].includes(v.source)) {
-      const contextVehicle = vehicle ? [vehicle.brand,vehicle.model,vehicle.year].filter(Boolean).join(" · ") : String(order?.guest_vehicle || "");
-      const usage = [...new Set([...(String(catalog.usage_vehicles || "").split("\n").filter(Boolean)),...(contextVehicle ? [contextVehicle] : [])])].slice(-20).join("\n");
-      await db.prepare("UPDATE catalog SET brand=CASE WHEN brand='' THEN ? ELSE brand END,manufacturer_code=CASE WHEN manufacturer_code='' THEN ? ELSE manufacturer_code END,application=CASE WHEN application='' THEN ? ELSE application END,usage_vehicles=? WHERE tenant_id=? AND id=?")
-        .run(v.brand,v.code,v.application || "",usage,ctx.tenantId,catalog.id);
-      if (v.department) {
-        const matches = (await db.prepare("SELECT * FROM product_categories WHERE tenant_id=? AND active=1").all(ctx.tenantId)).filter((c) => categoryKey(c.name)===categoryKey(v.department!));
-        if (matches.length===1) await db.prepare("UPDATE catalog SET category=? WHERE tenant_id=? AND id=? AND category_confirmed=0").run(matches[0].name,ctx.tenantId,catalog.id);
-      }
-      catalog = await scoped(db,"catalog",ctx.tenantId,catalog.id);
+    const contextVehicle = vehicle
+      ? [vehicle.brand, vehicle.model, vehicle.year].filter(Boolean).join(" · ")
+      : String(order?.guest_vehicle || "");
+    const usage = [...new Set([
+      ...String(catalog.usage_vehicles || "").split("\n").filter(Boolean),
+      ...(contextVehicle ? [contextVehicle] : []),
+    ])].slice(-20).join("\n");
+    await db.prepare(
+      "UPDATE catalog SET name=?,brand=CASE WHEN ?<>'' THEN ? ELSE brand END,manufacturer_code=CASE WHEN ?<>'' THEN ? ELSE manufacturer_code END,application=CASE WHEN ?<>'' THEN ? ELSE application END,usage_vehicles=? WHERE tenant_id=? AND id=?",
+    ).run(v.name, v.brand, v.brand, v.code, v.code, v.application || "", v.application || "", usage, ctx.tenantId, catalog.id);
+    if (v.department) {
+      const categories = await db.prepare("SELECT * FROM product_categories WHERE tenant_id=? AND active=1").all(ctx.tenantId);
+      const matches = categories.filter(category => categoryKey(category.name) === categoryKey(v.department!));
+      if (matches.length === 1)
+        await db.prepare("UPDATE catalog SET category=? WHERE tenant_id=? AND id=? AND category_confirmed=0")
+          .run(matches[0].name, ctx.tenantId, catalog.id);
     }
+    catalog = await scoped(db, "catalog", ctx.tenantId, catalog.id);
     if (["sky", "rolemar"].includes(v.source) && !order) {
       await db
         .prepare(
@@ -596,18 +626,28 @@ export async function importCapture(db: DB, token: string, input: unknown) {
     if (order) {
       const same = await db
         .prepare(
-          `SELECT id FROM external_captures
-           WHERE tenant_id=? AND order_id=? AND source=? AND external_key=?
+          `SELECT id,item_id,source FROM external_captures
+           WHERE tenant_id=? AND order_id=? AND (catalog_id=? OR (source=? AND external_key=?))
              AND (item_id IS NOT NULL OR batch_id=?)`,
         )
-        .get(ctx.tenantId, order.id, v.source, key, s.batch_id ?? "");
-      if (same)
+        .get(ctx.tenantId, order.id, catalog.id, v.source, key, s.batch_id ?? "");
+      if (same) {
+        if (!same.item_id && same.source === v.source) {
+          await db.prepare("UPDATE external_captures SET source_cost=? WHERE tenant_id=? AND id=?")
+            .run(v.cost, ctx.tenantId, same.id);
+          await redistributeCaptureFreight(db, ctx, s);
+        }
+        const updatedCost = landedCost + Number(catalog.freight_unit || 0);
+        if (updatedCost > 100000000) throw new Error("Custo com frete acima do limite.");
+        await db.prepare("UPDATE catalog SET cost=?,price=?,cost_known=1 WHERE tenant_id=? AND id=?")
+          .run(updatedCost, await workshopPrice(db, ctx.tenantId, updatedCost), ctx.tenantId, catalog.id);
         return {
           ok: true,
           duplicate: true,
           number: order?.number,
           label: labelText,
         };
+      }
       const count = await db
         .prepare(
           "SELECT COUNT(*) n FROM order_items WHERE tenant_id=? AND order_id=?",
@@ -761,3 +801,4 @@ export async function discardExtensionCapture(db: DB, token: string) {
     return { ok: true };
   });
 }
+

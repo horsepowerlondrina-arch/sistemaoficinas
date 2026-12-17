@@ -60,6 +60,25 @@
     return containers;
   }
 
+  function labeledBrand(value) {
+    return norm(value).match(/^(?:Marca|Fabricante)\s*:\s*(.{1,120})$/i)?.[1] || "";
+  }
+
+  function productBrand(container, lines) {
+    const supplier = text(container.querySelector?.(".fornecedor"));
+    if (supplier && supplier.length <= 120) return supplier;
+    const brands = new Set(lines.map(line =>
+      labeledBrand(line) || line.match(/\s(?:Marca|Fabricante)\s*:\s*(.{1,120})$/i)?.[1]
+    ).filter(Boolean));
+    for (const node of container.querySelectorAll?.('[data-brand], [data-marca], [itemprop="brand"], [title], img[alt]') || []) {
+      const value = norm(node.getAttribute("data-brand") || node.getAttribute("data-marca") ||
+        (node.getAttribute("itemprop") === "brand" ? text(node) : "") ||
+        labeledBrand(node.getAttribute("title")) || labeledBrand(node.getAttribute("alt")));
+      if (value && value.length <= 120) brands.add(value);
+    }
+    return brands.size === 1 ? [...brands][0] : "";
+  }
+
   function extractProduct(container) {
     const raw = (container.innerText || container.textContent || "").replace(
       /\u00a0/g,
@@ -89,14 +108,14 @@
     const stockm = raw.match(/Estoque\s*:\s*([\d.]+)/i);
     const stock = stockm ? stockm[1] : "";
 
-    let description = "",
-      brand = "";
+    let description = text(container.querySelector?.(".nome")),
+      brand = productBrand(container, lines);
     const codeIdx = lines.findIndex((x) => /C[oó]d\.?\s*F[aá]b\s*:/i.test(x));
     if (codeIdx >= 0) {
       for (let i = codeIdx + 1; i < Math.min(lines.length, codeIdx + 7); i++) {
         const l = lines[i];
         if (
-          /^(N\/N|C[oó]d\.?\s*Aux|R\$|Estoque|Departamento|Aplicação|Similar|Informações|\+?\s*Adicionar)/i.test(
+          /^(N\/N|C[oó]d\.?\s*Aux|(?:Marca|Fabricante)\s*:|R\$|Estoque|Departamento|Aplicação|Similar|Informações|\+?\s*Adicionar)/i.test(
             l,
           )
         )
@@ -110,6 +129,10 @@
           break;
         }
       }
+    }
+    description = description.replace(/\s+(?:Marca|Fabricante)\s*:\s*.+$/i, "");
+    if (brand && description.toUpperCase().endsWith(" " + brand.toUpperCase())) {
+      description = description.slice(0, -brand.length).trimEnd();
     }
 
     // Main price displayed by Sky: prefer values followed by the item's
@@ -331,3 +354,4 @@
   obs.observe(document.documentElement, { subtree: true, childList: true });
   setInterval(updateFloat, 5000);
 })();
+
