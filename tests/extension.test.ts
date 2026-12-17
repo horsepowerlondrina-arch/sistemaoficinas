@@ -462,3 +462,73 @@ test("one capture freight defaults to zero and is shared by Sky and Rolemar", as
     assert.equal(final.items.find(item => item.capture_source === "sky")!.cost, 4341);
   } finally { db.close(); }
 });
+
+test("Sky reuses the original catalog item when recaptured with a brand", async () => {
+  const db = fixture();
+  try {
+    const session = await beginCapture(db, ctx, "o", "session");
+    const original = { ...product(), brand: "" };
+    await importCapture(db, session.token, original);
+    const current = { ...product(), brand: "WEGA" };
+    const result = await importCapture(db, session.token, current);
+    assert.equal(result.duplicate, true);
+    const products = await db.prepare("SELECT id,brand FROM catalog WHERE tenant_id=? AND manufacturer_code=?")
+      .all(ctx.tenantId, original.code);
+    assert.equal(products.length, 1);
+    assert.equal(products[0].brand, "WEGA");
+    const aliases = await db.prepare("SELECT external_key,catalog_id FROM external_catalog_links WHERE tenant_id=? AND source=?")
+      .all(ctx.tenantId, "sky");
+    assert.deepEqual(aliases.map(a => a.external_key).sort(), ["CT100|", "CT100|WEGA"]);
+    assert.ok(aliases.every(a => a.catalog_id === products[0].id));
+
+    const differentBrand = await importCapture(db, session.token, { ...product(), brand: "Outra marca" });
+    assert.equal(differentBrand.duplicate, false);
+    const distinct = await db.prepare("SELECT COUNT(*) AS n FROM catalog WHERE tenant_id=? AND manufacturer_code=?")
+      .get(ctx.tenantId, original.code);
+    assert.equal(Number(distinct?.n), 2);
+  } finally {
+    db.close();
+  }
+});
+
+test("recapture refreshes supplied data and preserves stock and missing fields", async () => {
+  const db = fixture();
+  try {
+    const { token } = await beginCapture(db, ctx, "o", "session");
+    await importCapture(db, token, { ...product(), brand: "" });
+    await db.prepare(
+      "UPDATE catalog SET name=?,category=?,application=?,stock=? WHERE tenant_id=? AND manufacturer_code=?",
+    ).run("Nome salvo", "Categoria salva", "Aplicação salva", 7, ctx.tenantId, "CT100");
+    const before = await db.prepare("SELECT * FROM catalog WHERE tenant_id=? AND manufacturer_code=?")
+      .get(ctx.tenantId, "CT100");
+    const result = await importCapture(db, token, {
+      ...product(), brand: "WEGA", cost: 15800, name: "Nome do portal", application: "Aplicação do portal",
+    });
+    const after = await db.prepare("SELECT * FROM catalog WHERE tenant_id=? AND manufacturer_code=?")
+      .get(ctx.tenantId, "CT100");
+    assert.equal(result.duplicate, true);
+    assert.deepEqual({ ...after }, { ...before, name: "Nome do portal", application: "Aplicação do portal", brand: "WEGA", cost: 15800, price: after?.price });
+    assert.ok(Number(after?.price) > 15800);
+    await finishCapture(db, ctx, "o");
+    const finalized = await db.prepare("SELECT cost FROM catalog WHERE tenant_id=? AND manufacturer_code=?")
+      .get(ctx.tenantId, "CT100");
+    assert.equal(finalized?.cost, 15800);
+  } finally {
+    db.close();
+  }
+});
+
+test("capture reuses an existing catalog product across suppliers by code and brand", async () => {
+  const db = fixture();
+  try {
+    const { token } = await beginCapture(db, ctx, "o", "session");
+    await db.prepare("INSERT INTO catalog(id,tenant_id,kind,name,sku,manufacturer_code,brand,stock,cost,price) VALUES(?,?,'product',?,'OLD-001',?,?,?,0,0)")
+      .run("old-part",ctx.tenantId,"Cadastro manual","HF325J","HIPPER",9);
+    await importCapture(db, token, { ...product(), source: "rolemar", code: "HF 325J", brand: "HIPPER", cost: 11908 });
+    await finishCapture(db, ctx, "o");
+    const rows = await db.prepare("SELECT id,manufacturer_code,stock,cost FROM catalog WHERE tenant_id=?").all(ctx.tenantId);
+    assert.deepEqual(rows.map(row => ({ ...row })), [{ id: "old-part", manufacturer_code: "HF 325J", stock: 9, cost: 11908 }]);
+  } finally {
+    db.close();
+  }
+});
