@@ -233,10 +233,10 @@
       "viewport": "mobile",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/04-veiculos/veiculos-lista-oficina-a.png",
-      "updatedAt": "2026-11-02",
-      "commit": "1ff8b23afa9003fed6f1135c110aeb02920c9a8e",
-      "freshness": "revisar",
-      "reason": "Captura anterior ao AUD-04; consulte a nova evidência responsiva do CI no mesmo módulo."
+      "updatedAt": "2026-12-17",
+      "commit": "1fa5a1bfa40ae2bbe7e7bdaf477a5b26c67d213c",
+      "freshness": "atual",
+      "reason": null
     },
     {
       "id": "veiculos-lista-b",
@@ -744,10 +744,10 @@
       "viewport": "desktop",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/04-veiculos/veiculos-lista-oficina-a-desktop.png",
-      "updatedAt": "2026-11-02",
-      "commit": "1ff8b23afa9003fed6f1135c110aeb02920c9a8e",
-      "freshness": "revisar",
-      "reason": "Captura anterior ao AUD-04; consulte a nova evidência responsiva do CI no mesmo módulo."
+      "updatedAt": "2026-12-17",
+      "commit": "1fa5a1bfa40ae2bbe7e7bdaf477a5b26c67d213c",
+      "freshness": "atual",
+      "reason": null
     },
     {
       "id": "veiculos-lista-b-desktop",
