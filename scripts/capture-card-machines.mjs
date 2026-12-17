@@ -157,16 +157,36 @@ export async function captureCardMachines(page, entry) {
   capturedOrders.push(order.id);
   for (const status of ["working", "ready", "completed"])
     await request("/orders/" + order.id + "/status", { status });
-  await page.goto(
-    new URL("/ordens/" + order.id + "/receber", page.url()).toString(),
-  );
-  await page
-    .getByRole("combobox", { name: "Forma de pagamento", exact: true })
-    .selectOption("Cartão de crédito");
-  await page.getByLabel("Data da venda no cartão").fill("2026-10-01");
-  await expect(
-    page.getByRole("combobox", { name: "Máquina de cartão", exact: true }),
-  ).toHaveValue(machine.id);
+  const machineField = page.getByRole("combobox", {
+    name: "Máquina de cartão",
+    exact: true,
+  });
+  const saleDate = page.getByLabel("Data da venda no cartão");
+  const machineEndpoint = "**/api/card-machines";
+  let allowMachineRequest;
+  const pendingMachineRequest = new Promise((resolve) => {
+    allowMachineRequest = resolve;
+  });
+  const holdMachineRequest = async (route) => {
+    await pendingMachineRequest;
+    await route.continue();
+  };
+  await page.route(machineEndpoint, holdMachineRequest);
+  try {
+    await page.goto(
+      new URL("/ordens/" + order.id + "/receber", page.url()).toString(),
+    );
+    await page
+      .getByRole("combobox", { name: "Forma de pagamento", exact: true })
+      .selectOption("Cartão de crédito");
+    await saleDate.fill("2026-10-01");
+    await expect(machineField).toHaveValue("");
+  } finally {
+    allowMachineRequest();
+    await page.unroute(machineEndpoint, holdMachineRequest);
+  }
+  await expect(machineField).toHaveValue(machine.id);
+  await expect(saleDate).toHaveValue("2026-10-01");
   await expect(
     page.getByRole("checkbox", {
       name: "Repassar taxa ao cliente",
@@ -185,13 +205,13 @@ export async function captureCardMachines(page, entry) {
     .getByRole("spinbutton", { name: "Parcelas", exact: true })
     .fill("3");
   await expect(page.getByText("Taxa total da operação: 3,50%")).toBeVisible();
-  await page
-    .getByRole("combobox", { name: "Máquina de cartão", exact: true })
-    .selectOption(secondary.id);
+  await machineField.selectOption(secondary.id);
+  await saleDate.fill("2026-10-02");
+  await expect(machineField).toHaveValue(secondary.id);
+  await expect(saleDate).toHaveValue("2026-10-02");
   await expect(page.getByText("Taxa total da operação: 5,00%")).toBeVisible();
-  await page
-    .getByRole("combobox", { name: "Máquina de cartão", exact: true })
-    .selectOption(machine.id);
+  await saleDate.fill("2026-10-01");
+  await machineField.selectOption(machine.id);
   await expect(page.getByText("Taxa total da operação: 3,50%")).toBeVisible();
   await page
     .getByRole("checkbox", { name: "Repassar taxa ao cliente", exact: true })
