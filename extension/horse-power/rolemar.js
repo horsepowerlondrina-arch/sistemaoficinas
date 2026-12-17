@@ -5,7 +5,7 @@
   const lines = element => (element.innerText || "").split(/\n/).map(normalize).filter(Boolean);
   const cents = value => Math.round(Number(value.replace(/\./g, "").replace(",", ".")) * 100);
   const money = /R\$\s*([\d.]+,\d{2})/g;
-  const identity = /^([\w./-]+)\s*\|\s*([\w .&/-]+)(?:\s+SIMILARES)?$/i;
+  const identity = /^([\w./-]+(?:\s+[\w./-]+)*)\s*\|\s*([\p{L}\p{N} .&/()+-]+)(?:\s+SIMILARES)?$/iu;
 
   function quantity(element) {
     const inputs = [...element.querySelectorAll("input")].filter(input => /^\d+$/.test(input.value));
@@ -14,20 +14,68 @@
     return matches.length === 1 ? Number(matches[0]) : null;
   }
 
+  function finalPrice(element) {
+    const finalPrices = [...element.querySelectorAll(".final-price")]
+      .filter(node => node.getClientRects?.().length)
+      .map(node => normalize(node.innerText).match(/^R\$\s*([\d.]+,\d{2})$/))
+      .filter(Boolean)
+      .map(match => cents(match[1]));
+    if (finalPrices.length) return Math.max(...finalPrices);
+    const greenPrices = [];
+    const visiblePrices = [];
+    for (const node of element.querySelectorAll("*")) {
+      const label = normalize(node.innerText);
+      const match = label.match(/^R\$\s*([\d.]+,\d{2})$/);
+      if (!match || !node.getClientRects?.().length) continue;
+      // Read the innermost price so its own color is used.
+      if ([...node.children].some(child => normalize(child.innerText) === label)) continue;
+      let struck = false;
+      for (let ancestor = node; ancestor; ancestor = ancestor.parentElement) {
+        if (/^(DEL|S|STRIKE)$/.test(ancestor.tagName) ||
+            getComputedStyle(ancestor).textDecorationLine.includes("line-through")) {
+          struck = true;
+          break;
+        }
+        if (ancestor === element) break;
+      }
+      if (struck) continue;
+      const cost = cents(match[1]);
+      visiblePrices.push(cost);
+      const [red, green, blue] = (getComputedStyle(node).color.match(/[\d.]+/g) || []).map(Number);
+      if (green > blue + 20 && green >= red * 0.9) greenPrices.push(cost);
+    }
+    if (greenPrices.length) return Math.max(...greenPrices);
+    if (visiblePrices.length === 1) return visiblePrices[0];
+    // Preserve the older cards that explicitly expose base, ST and their total.
+    const prices = visiblePrices.length ? visiblePrices : [...element.innerText.matchAll(money)].map(row => cents(row[1]));
+    if (prices.length === 1) return prices[0];
+    return prices.length === 3 && prices[0] + prices[1] === prices[2] ? prices[2] : 0;
+  }
+
+  function productIdentity(element, label) {
+    const clean = normalize(label).replace(/\s+SIMILARES$/i, "");
+    const direct = clean.match(identity);
+    if (direct && !/\.{3}|…/.test(clean)) return direct;
+    if (!/\.{3}|…/.test(clean)) return null;
+    const prefix = clean.split(/\.{3}|…/, 1)[0].trim();
+    const full = new Set([...element.querySelectorAll("[title], [aria-label]")].flatMap(node => [
+      node.getAttribute?.("title"), node.getAttribute?.("aria-label"),
+    ]).map(normalize).filter(value => value.startsWith(prefix) && !/\.{3}|…/.test(value) && identity.test(value)));
+    return full.size === 1 ? [...full][0].match(identity) : null;
+  }
+
   function extract(element) {
     const values = lines(element);
-    const entries = values.map((line, index) => ({ index, match: line.replace(/\s+SIMILARES$/i, "").match(identity) })).filter(row => row.match);
+    if (!values.includes("Adicionar") || values.some(line => /^Sem estoque$/i.test(line))) return null;
+    const entries = values.map((line, index) => ({ index, match: productIdentity(element, line) })).filter(row => row.match);
     if (entries.length !== 1) return null;
     const { index, match } = entries[0];
     const code = match[1];
     const brand = match[2];
     const name = values.slice(index + 1).find(line => !/^SIMILARES$/i.test(line));
     const qty = quantity(element);
-    if (!name || name.length < 3 || !qty || qty > 1000 || !/^[\w./-]+$/.test(code) || /\.\.\.|…/.test(brand)) return null;
-    const prices = [...element.innerText.matchAll(money)].map(row => cents(row[1]));
-    // Search cards show base, ST and final cost.
-    if (prices.length !== 3 || prices[0] + prices[1] !== prices[2]) return null;
-    const cost = prices[2];
+    if (!name || name.length < 3 || !qty || qty > 1000 || !/^[\w./-]+(?:\s+[\w./-]+)*$/.test(code) || /\.\.\.|…/.test(brand)) return null;
+    const cost = finalPrice(element);
     if (!cost || cost > 100000000) return null;
     return { source: "rolemar", name, code: normalize(code), brand: normalize(brand), quantity: qty, cost, price: 0, vehicle: {} };
   }
@@ -38,6 +86,9 @@
     for (const candidate of candidates) {
       const text = normalize(candidate.innerText);
       if (text !== "Adicionar") continue;
+      const action = candidate.closest?.("button, a, [role=button]") || candidate;
+      if (action.matches?.(':disabled, [aria-disabled="true"]') ||
+          (action.getClientRects && !action.getClientRects().length)) continue;
       for (let node = candidate.parentElement; node && node !== root; node = node.parentElement) {
         if (node.id === "hp-sky-float") break;
         const item = extract(node);
@@ -123,3 +174,4 @@
   scan();
   window.hpCaptureStatus().then(value => status.textContent = value).catch(error => status.textContent = error.message);
 })();
+
