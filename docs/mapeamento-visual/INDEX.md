@@ -462,6 +462,22 @@ Peças fictícias do Sky Peças e da Rolemar com ação na linha de produtos. A 
 
 Estado: capturada · mobile · captura 2026-12-09 · commit de origem: c9987d3e5f4504170a517f9281748068c548ff7b · [arquivo completo](./capturas/07-ordens-servico/fazer-pedido-detalhes-mobile.png)
 
+### WhatsApp no Kanban (desktop)
+
+Cartões de OS fictícias com e sem telefone de cliente. O atalho abre a conversa em outra aba.
+
+[![WhatsApp no Kanban (desktop)](./capturas/07-ordens-servico/kanban-whatsapp-desktop.png)](./capturas/07-ordens-servico/kanban-whatsapp-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: 2a0122f764d869aba9f4a644a57019616c2ce786 · [arquivo completo](./capturas/07-ordens-servico/kanban-whatsapp-desktop.png)
+
+### WhatsApp no Kanban (mobile)
+
+Cartões de OS fictícias com e sem telefone de cliente. O atalho abre a conversa em outra aba.
+
+[![WhatsApp no Kanban (mobile)](./capturas/07-ordens-servico/kanban-whatsapp-mobile.png)](./capturas/07-ordens-servico/kanban-whatsapp-mobile.png)
+
+Estado: capturada · mobile · captura 2026-12-17 · commit de origem: 2a0122f764d869aba9f4a644a57019616c2ce786 · [arquivo completo](./capturas/07-ordens-servico/kanban-whatsapp-mobile.png)
+
 ## 08 — Financeiro
 
 Contas, caixa, recebíveis e relatórios.
