@@ -203,8 +203,8 @@
       "viewport": "mobile",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/03-clientes/clientes-lista-oficina-a.png",
-      "updatedAt": "2026-11-02",
-      "commit": "1ff8b23afa9003fed6f1135c110aeb02920c9a8e",
+      "updatedAt": "2026-12-17",
+      "commit": "a625ad71d6553e38d05ff5bc4b749b57f8a8bfc0",
       "freshness": "revisar",
       "reason": "Captura anterior ao AUD-04; consulte a nova evidência responsiva do CI no mesmo módulo."
     },
@@ -714,8 +714,8 @@
       "viewport": "desktop",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/03-clientes/clientes-lista-oficina-a-desktop.png",
-      "updatedAt": "2026-11-02",
-      "commit": "1ff8b23afa9003fed6f1135c110aeb02920c9a8e",
+      "updatedAt": "2026-12-17",
+      "commit": "a625ad71d6553e38d05ff5bc4b749b57f8a8bfc0",
       "freshness": "revisar",
       "reason": "Captura anterior ao AUD-04; consulte a nova evidência responsiva do CI no mesmo módulo."
     },
