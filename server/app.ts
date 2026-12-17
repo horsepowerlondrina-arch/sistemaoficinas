@@ -1244,7 +1244,7 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
       : "";
     const pageSize = 20;
     const rows = await db.prepare(
-      `SELECT o.id, o.number, o.total, COALESCE(v.brand,'') brand,
+      `SELECT o.id, o.number, o.total, o.status, o.entered_on, o.problem, COALESCE(v.brand,'') brand,
         COALESCE(NULLIF(v.fipe_model,''),v.model,o.guest_vehicle) model
        FROM orders o LEFT JOIN vehicles v ON v.tenant_id=o.tenant_id AND v.id=o.vehicle_id
        WHERE o.tenant_id=? AND o.${kind}=? ${before === undefined ? "" : "AND o.number < ?"} ${assignment}

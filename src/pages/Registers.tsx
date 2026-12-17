@@ -1,4 +1,5 @@
 import {can} from '../lib/userAccess';
+import { CustomerOrderLink } from "../components/ShareOrder";
 import { VehiclePlate } from "../components/VehiclePlate";
 import { productLabel, productDetails, matchesSearch } from "../../shared/productIdentity";
 import { needsReplenishment } from "../../shared/stockThreshold";
@@ -18,11 +19,13 @@ import {
   Wrench,
   UserRound,
   ArrowUpRight,
+  History,
 } from "lucide-react";
 import { useApp } from "../lib/context";
 import { api, send } from "../lib/api";
-import { money, initials, type Entity } from "../lib/types";
+import { dateLabel, money, initials, type Entity } from "../lib/types";
 import {
+  Badge,
   PageHeading,
   SearchBox,
   Modal,
@@ -70,6 +73,8 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
   const [search, setSearch] = useState(params.get("q") || "");
   const [filter, setFilter] = useState("active");
   const [editing, setEditing] = useState<Entity | null | undefined>();
+  const [historyVehicle, setHistoryVehicle] = useState<Entity | null>(null);
+  const maySeeHistory = can(session, "personal.history") && can(session, "orders.view");
   const [vehicleOwner, setVehicleOwner] = useState<Entity | null>(null);
   const [editingCustomerVehicle, setEditingCustomerVehicle] = useState<Entity | null>(null);
   const vehiclesByCustomer = new Map<string, Entity[]>();
@@ -197,8 +202,8 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
           </div>
         </div>
         {rows.length ? (
-          <div className="table-scroll register-table-scroll" tabIndex={0} role="region" aria-label={kind === "catalog" ? "Tabela de produtos" : kind === "customers" ? "Tabela de clientes" : kind === "vehicles" ? "Tabela de veículos" : "Tabela de profissionais"}>
-            <table className={kind === "catalog" ? "products-register-table" : kind === "customers" || kind === "vehicles" ? "people-register-table" : undefined}>
+          <div className={`table-scroll register-table-scroll${kind === "vehicles" ? " vehicle-register-scroll" : ""}`} tabIndex={0} role="region" aria-label={kind === "catalog" ? "Tabela de produtos" : kind === "customers" ? "Tabela de clientes" : kind === "vehicles" ? "Tabela de veículos" : "Tabela de profissionais"}>
+            <table className={kind === "catalog" ? "products-register-table" : kind === "vehicles" ? "people-register-table vehicle-register-table" : kind === "customers" ? "people-register-table" : undefined}>
               {kind === "catalog" && <colgroup><col className="product-col-description" /><col className="product-col-reference" /><col className="product-col-cost" /><col className="product-col-price" /><col className="product-col-stock" /><col className="product-col-edit" /></colgroup>}
               <thead>
                 <tr>
@@ -231,7 +236,7 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
                     <th key={x}>{x}</th>
                   ))}
                   <th>
-                    <span className="sr-only">Editar</span>
+                    {kind === "vehicles" ? "Ações" : <span className="sr-only">Ações</span>}
                   </th>
                 </tr>
               </thead>
@@ -293,8 +298,8 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
                         <td>
                           <VehiclePlate value={r.plate} compact />
                         </td>
-                        <td>{r.customer_name}</td>
-                        <td>{r.km.toLocaleString("pt-BR")} km</td>
+                        <td><span className="vehicle-mobile-label">Proprietário</span>{r.customer_name || "—"}</td>
+                        <td><span className="vehicle-mobile-label">Quilometragem</span>{r.km.toLocaleString("pt-BR")} km</td>
                         <td>
                           <Active active={r.active} />
                         </td>
@@ -372,13 +377,16 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
                       </>
                     )}
                     <td>
-                      <button
-                        className="icon-button"
-                        aria-label={`Editar ${r.name || r.plate}`}
-                        onClick={() => setEditing(r)}
-                      >
-                        <Pencil size={16} />
-                      </button>
+                      <div className="register-row-actions">
+                        {kind === "vehicles" && maySeeHistory && (
+                          <VehicleHistoryButton vehicle={r} onHistory={setHistoryVehicle} />
+                        )}
+                        <button type="button" className={kind === "vehicles" ? "button small" : "icon-button"}
+                          aria-label={`Editar ${r.name || r.plate}`} onClick={() => setEditing(r)}>
+                          <Pencil size={15} aria-hidden="true" />
+                          {kind === "vehicles" && "Editar"}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -407,13 +415,38 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
           <span>Dados de {session.tenant.name}</span>
         </div>
       </section>
-      {vehicleOwner && !editingCustomerVehicle && (
+      {vehicleOwner && !editingCustomerVehicle && !historyVehicle && (
         <CustomerVehicles
           customer={vehicleOwner}
           vehicles={vehiclesByCustomer.get(String(vehicleOwner.id)) ?? []}
           onClose={() => setVehicleOwner(null)}
           onEdit={setEditingCustomerVehicle}
+          onHistory={maySeeHistory ? setHistoryVehicle : undefined}
         />
+      )}
+      {historyVehicle && (
+        <Modal title="Histórico do veículo"
+          description={`${historyVehicle.brand} ${vehicleDisplayModel(historyVehicle)} · ${historyVehicle.plate || "Sem placa"}`}
+          onClose={() => setHistoryVehicle(null)} wide>
+          <div className="modal-body">
+            <RegisterHistory
+              key={historyVehicle.id}
+              path={`/vehicles/${encodeURIComponent(historyVehicle.id)}/history`}
+              onClose={() => setHistoryVehicle(null)}
+              showPrice={can(session, "orders.prices")}
+              showCustomerLink={can(session, "orders.prices")}
+              preview
+            />
+          </div>
+          <div className="modal-footer">
+            <button type="button" className="button" onClick={() => setHistoryVehicle(null)}>Fechar</button>
+            <Link className="button primary"
+              to={`/ordens?${new URLSearchParams({ vehicle: historyVehicle.id, status: "all", view: "list" })}`}
+              target="_blank" rel="noopener noreferrer">
+              Ver OS do veículo <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+        </Modal>
       )}
       {editingCustomerVehicle && (
         <RegisterModal kind="vehicles" record={editingCustomerVehicle}
@@ -438,11 +471,12 @@ function vehicleCountLabel(count: number) {
   return `${count} ${count === 1 ? "veículo" : "veículos"}`;
 }
 
-function CustomerVehicles({ customer, vehicles, onClose, onEdit }: {
+function CustomerVehicles({ customer, vehicles, onClose, onEdit, onHistory }: {
   customer: Entity;
   vehicles: Entity[];
   onClose: () => void;
   onEdit: (vehicle: Entity) => void;
+  onHistory?: (vehicle: Entity) => void;
 }) {
   return <Modal title={`Veículos de ${customer.name}`}
     description={`${vehicleCountLabel(vehicles.length)} ${vehicles.length === 1 ? "cadastrado" : "cadastrados"}`}
@@ -464,15 +498,31 @@ function CustomerVehicles({ customer, vehicles, onClose, onEdit }: {
                 <Active active={vehicle.active} />
               </div>
             </div>
-            <button type="button" className="button" onClick={() => onEdit(vehicle)}>
-              <Pencil size={16} /> Editar veículo
-            </button>
+            <div className="capture-actions">
+              {onHistory && <VehicleHistoryButton vehicle={vehicle} onHistory={onHistory} />}
+              <button type="button" className="button small" onClick={() => onEdit(vehicle)}>
+                <Pencil size={16} aria-hidden="true" /> Editar veículo
+              </button>
+            </div>
           </div>
         </article>;
       })}
     </div>
     <div className="modal-footer"><button type="button" className="button" onClick={onClose}>Fechar</button></div>
   </Modal>;
+}
+
+function VehicleHistoryButton({ vehicle, onHistory }: {
+  vehicle: Entity;
+  onHistory: (vehicle: Entity) => void;
+}) {
+  return (
+    <button type="button" className="button small" aria-haspopup="dialog"
+      aria-label={`Histórico de ${vehicle.plate || vehicleDisplayModel(vehicle)}`}
+      onClick={() => onHistory(vehicle)}>
+      <History size={15} aria-hidden="true" /> Histórico
+    </button>
+  );
 }
 
 function Active({ active }: { active: number }) {
@@ -956,12 +1006,16 @@ export function RegisterModal({
 }
 
 type RegisterHistoryPage = {
-  entries: { id: string; number: number; brand: string; model: string; total: number }[];
+  entries: { id: string; number: number; brand: string; model: string; total: number; status: string; entered_on: string; problem: string }[];
   next: number | null;
 };
 
-function RegisterHistory({ path, onClose, showPrice }: {
-  path: string; onClose: () => void; showPrice: boolean;
+function RegisterHistory({ path, onClose, showPrice, preview = false, showCustomerLink = false }: {
+  path: string;
+  onClose: () => void;
+  showPrice: boolean;
+  preview?: boolean;
+  showCustomerLink?: boolean;
 }) {
   const navigate = useNavigate();
   const [entries, setEntries] = useState<RegisterHistoryPage["entries"]>([]);
@@ -989,9 +1043,23 @@ function RegisterHistory({ path, onClose, showPrice }: {
     setPage({ before });
   }
   return (
-    <section className="record-history">
-      <h3>Histórico de atendimentos</h3>
-      {entries.map(o => (
+    <section className={preview ? "vehicle-history" : "record-history"}>
+      <h3>{preview ? "Ordens de serviço" : "Histórico de atendimentos"}</h3>
+      {entries.map(o => preview ? (
+        <article className="panel vehicle-history-order" key={o.id}>
+          <div>
+            <div className="vehicle-history-order-meta">
+              <strong>OS #{o.number}</strong>
+              <Badge status={o.status} />
+            </div>
+            <div className="muted">
+              {[dateLabel(o.entered_on), showPrice && money(o.total)].filter(Boolean).join(" · ")}
+            </div>
+            {o.problem && <p>{o.problem}</p>}
+          </div>
+          {showCustomerLink && <CustomerOrderLink orderId={o.id} orderNumber={o.number} />}
+        </article>
+      ) : (
         <button type="button" className="history-link" key={o.id} onClick={() => {
           onClose();
           navigate(`/ordens/${o.id}`);
