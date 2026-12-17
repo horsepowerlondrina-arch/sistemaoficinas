@@ -549,8 +549,8 @@
       "viewport": "mobile",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/11-fornecedores/lista-fornecedores.png",
-      "updatedAt": "2026-11-02",
-      "commit": "b2ca47dda74859162d1c81866caab8c774c8a689",
+      "updatedAt": "2026-12-17",
+      "commit": "9e093d000ad676105ab9d604e4bc0af62d60d243",
       "freshness": "atual",
       "reason": null
     },
@@ -1090,8 +1090,8 @@
       "viewport": "desktop",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/11-fornecedores/lista-fornecedores-desktop.png",
-      "updatedAt": "2026-11-02",
-      "commit": "b2ca47dda74859162d1c81866caab8c774c8a689",
+      "updatedAt": "2026-12-17",
+      "commit": "9e093d000ad676105ab9d604e4bc0af62d60d243",
       "freshness": "atual",
       "reason": null
     },

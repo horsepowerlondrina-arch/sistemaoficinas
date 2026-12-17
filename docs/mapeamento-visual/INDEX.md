@@ -844,7 +844,7 @@ Tela de fornecedores sem rótulo redundante acima do título.
 
 [![Fornecedores](./capturas/11-fornecedores/lista-fornecedores.png)](./capturas/11-fornecedores/lista-fornecedores.png)
 
-Estado: capturada · mobile · captura 2026-11-02 · commit de origem: b2ca47dda74859162d1c81866caab8c774c8a689 · [arquivo completo](./capturas/11-fornecedores/lista-fornecedores.png)
+Estado: capturada · mobile · captura 2026-12-17 · commit de origem: 9e093d000ad676105ab9d604e4bc0af62d60d243 · [arquivo completo](./capturas/11-fornecedores/lista-fornecedores.png)
 
 ### Fornecedores
 
@@ -852,7 +852,7 @@ Tela de fornecedores sem rótulo redundante acima do título.
 
 [![Fornecedores](./capturas/11-fornecedores/lista-fornecedores-desktop.png)](./capturas/11-fornecedores/lista-fornecedores-desktop.png)
 
-Estado: capturada · desktop · captura 2026-11-02 · commit de origem: b2ca47dda74859162d1c81866caab8c774c8a689 · [arquivo completo](./capturas/11-fornecedores/lista-fornecedores-desktop.png)
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: 9e093d000ad676105ab9d604e4bc0af62d60d243 · [arquivo completo](./capturas/11-fornecedores/lista-fornecedores-desktop.png)
 
 ## 12 — Documentos e compartilhamento
 

@@ -91,7 +91,7 @@ import {
 } from "./services/cashControl.js";
 import { requireAdmin } from "./services/payments.js";
 import { previewStockInvoice, importStockInvoice } from "./services/stockInvoices.js";
-import { listSuppliers, supplierDetails, saveSupplier } from "./services/suppliers.js";
+import { listPartners, listSuppliers, supplierDetails, saveSupplier } from "./services/suppliers.js";
 import { getWorkshopProfile, saveWorkshopProfile } from "./services/workshopProfile.js";
 import { listCardMachines, saveCardMachine, resolveCardPayments } from "./services/cardMachines.js";
 import { calculatePaymentPlan, paymentMethods } from "./domain/payments.js";
@@ -1683,6 +1683,15 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
   });
   app.put("/api/workshop-profile", async (req,res) => {
     res.json(await saveWorkshopProfile(db,res.locals.context,req.body));
+  });
+  app.get("/api/partners", async (_req,res) => {
+    res.json(await listPartners(db,res.locals.context));
+  });
+  app.post("/api/partners", async (req,res) => {
+    res.status(201).json({id:await saveSupplier(db,res.locals.context,req.body,undefined,"partners")});
+  });
+  app.put("/api/partners/:id", async (req,res) => {
+    res.json({id:await saveSupplier(db,res.locals.context,req.body,String(req.params.id),"partners")});
   });
   app.get("/api/suppliers", async (_req,res) => {
     res.json(await listSuppliers(db,res.locals.context));
