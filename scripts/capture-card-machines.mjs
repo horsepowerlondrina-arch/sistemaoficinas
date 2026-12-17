@@ -167,11 +167,13 @@ export async function captureCardMachines(page, entry) {
   const pendingMachineRequest = new Promise((resolve) => {
     allowMachineRequest = resolve;
   });
-  const holdMachineRequest = async (route) => {
-    await pendingMachineRequest;
-    await route.continue();
+  const machineRequests = [];
+  const holdMachineRequest = (route) => {
+    const request = pendingMachineRequest.then(() => route.continue());
+    machineRequests.push(request);
+    return request;
   };
-  await page.route(machineEndpoint, holdMachineRequest, { times: 1 });
+  await page.route(machineEndpoint, holdMachineRequest);
   try {
     await page.goto(
       new URL("/ordens/" + order.id + "/receber", page.url()).toString(),
@@ -181,11 +183,14 @@ export async function captureCardMachines(page, entry) {
       .selectOption("Cartão de crédito");
     await saleDate.fill("2026-10-01");
     await expect(machineField).toHaveValue("");
+    allowMachineRequest();
+    await expect(machineField).toHaveValue(machine.id);
+    await expect(saleDate).toHaveValue("2026-10-01");
   } finally {
     allowMachineRequest();
+    await Promise.all(machineRequests);
+    await page.unroute(machineEndpoint, holdMachineRequest);
   }
-  await expect(machineField).toHaveValue(machine.id);
-  await expect(saleDate).toHaveValue("2026-10-01");
   await expect(
     page.getByRole("checkbox", {
       name: "Repassar taxa ao cliente",
