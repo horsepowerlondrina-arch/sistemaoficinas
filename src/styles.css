@@ -5837,9 +5837,11 @@ body {
 .vehicle-register-table.people-register-table { min-width: 0; }
 .vehicle-register-table th:first-child { width: 26%; }
 .vehicle-register-table th:nth-child(2) { width: 125px; }
-.vehicle-register-table th:nth-child(4) { width: 110px; }
+.vehicle-register-table th:nth-child(4) { width: 126px; }
 .vehicle-register-table th:nth-child(5) { width: 94px; }
 .vehicle-register-table th:last-child { width: 218px; }
+.vehicle-register-table th:last-child,
+.vehicle-register-table td:last-child { padding-inline: 12px; }
 .vehicle-register-table .register-row-actions { flex-wrap: wrap; }
 .vehicle-mobile-label { display: none; }
 
@@ -5865,7 +5867,7 @@ body {
   }
 
   .vehicle-register-table tr:last-child { border-bottom: 0; }
-  .vehicle-register-table tr td { padding: 0; border: 0; }
+  .vehicle-register-table tbody tr td { padding: 0; border: 0; }
   .vehicle-register-table td:first-child,
   .vehicle-register-table td:last-child { grid-column: 1 / -1; }
   .vehicle-register-table td:nth-child(2) { grid-column: 1; grid-row: 2; }
