@@ -182,6 +182,8 @@ export function Payment() {
   const card = form.method.startsWith("Cartão"),
     canSplit = ["Cartão de crédito", "Boleto"].includes(form.method);
   const changeMethod = (method:string) => setForm(current=>selectCardMachine(selectPaymentMethod(current,method,0),machines));
+  const updateForm = (patch: Partial<typeof form>) =>
+    setForm((current) => ({ ...current, ...patch }));
   const updateDiscountValue = (value: number, mode = discountMode) => {
     setDiscountValue(value);
     const nextDiscount = Math.min(
@@ -285,27 +287,28 @@ export function Payment() {
                 max={form.method === "Cartão de crédito" ? machines.find(m=>m.id===form.machine_id)?.max_installments || 24 : 24}
                 disabled={!canSplit}
                 value={form.installments}
-                onChange={(e) =>
-                  setForm((f) => ({
-                    ...f,
-                    installments: Number(e.target.value),
-                    card_fee_bps: selectCardMachine({...f,installments:Number(e.target.value)},machines).card_fee_bps,
-                    interest_bps: Number(e.target.value)>1 && f.method==='Boleto' ? data.payment_settings?.interest_bps || 0 : 0,
-                  }))
-                }
+                onChange={(e) => {
+                  const installments = Number(e.target.value);
+                  setForm((current) => ({
+                    ...current,
+                    installments,
+                    card_fee_bps: selectCardMachine({ ...current, installments }, machines).card_fee_bps,
+                    interest_bps: installments > 1 && current.method === "Boleto"
+                      ? data.payment_settings?.interest_bps || 0
+                      : 0,
+                  }));
+                }}
               />
             </Field>
             <Field label="Primeiro vencimento">
               <input
                 type="date"
                 value={form.first_due_on}
-                onChange={(e) =>
-                  setForm({ ...form, first_due_on: e.target.value })
-                }
+                onChange={(e) => updateForm({ first_due_on: e.target.value })}
               />
             </Field>
             {credit && <Field label="Data da venda no cartão">
-              <input type="date" value={form.sale_on} max={today()} required onChange={(e) => setForm({...form,sale_on:e.target.value})} />
+              <input type="date" value={form.sale_on} max={today()} required onChange={(e) => updateForm({ sale_on: e.target.value })} />
             </Field>}
           </div>
           {card && <h2 className="receipt-subheading">Taxas do cartão</h2>}
@@ -321,14 +324,11 @@ export function Payment() {
                 disabled={form.installments < 2}
                 value={form.interest_bps / 100}
                 onChange={(e) =>
-                  setForm({
-                    ...form,
-                    interest_bps: Math.round(Number(e.target.value) * 100),
-                  })
+                  updateForm({ interest_bps: Math.round(Number(e.target.value) * 100) })
                 }
               />
             </Field>}
-            {card && <label className="checkbox-label receipt-pass-fee"><input type="checkbox" checked={form.pass_card_fee} onChange={(e) => setForm({ ...form, pass_card_fee: e.target.checked })} />Repassar taxa ao cliente</label>}
+            {card && <label className="checkbox-label receipt-pass-fee"><input type="checkbox" checked={form.pass_card_fee} onChange={(e) => updateForm({ pass_card_fee: e.target.checked })} />Repassar taxa ao cliente</label>}
           </div>}
           {(card || form.installments > 1) && <p className="muted">
             Os juros são aplicados uma vez sobre o valor da OS. A taxa da
@@ -462,7 +462,7 @@ export function Payment() {
           description={`Cliente paga ${money(confirm.gross)}. O caixa receberá ${money(confirm.net)}, após ${money(confirm.fee)} de taxa.${confirm.is_credit ? " Crédito em " + dateLabel(settlementOn) + "." : ""}`}
           onClose={() => !busy && setConfirm(null)}
         >
-          {confirm.is_credit && !r.card_sale_on && <div className="modal-body"><Field label="Data da venda no cartão"><input type="date" value={form.sale_on} max={today()} required onChange={(e)=>setForm({...form,sale_on:e.target.value})}/></Field></div>}
+          {confirm.is_credit && !r.card_sale_on && <div className="modal-body"><Field label="Data da venda no cartão"><input type="date" value={form.sale_on} max={today()} required onChange={(e) => updateForm({ sale_on: e.target.value })}/></Field></div>}
           {!!data.cash_accounts?.length && (
             <div className="modal-body">
               <Field label="Conta que recebe o valor líquido">
