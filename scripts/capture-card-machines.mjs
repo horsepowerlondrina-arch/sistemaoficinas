@@ -171,7 +171,7 @@ export async function captureCardMachines(page, entry) {
     await pendingMachineRequest;
     await route.continue();
   };
-  await page.route(machineEndpoint, holdMachineRequest);
+  await page.route(machineEndpoint, holdMachineRequest, { times: 1 });
   try {
     await page.goto(
       new URL("/ordens/" + order.id + "/receber", page.url()).toString(),
@@ -183,7 +183,6 @@ export async function captureCardMachines(page, entry) {
     await expect(machineField).toHaveValue("");
   } finally {
     allowMachineRequest();
-    await page.unroute(machineEndpoint, holdMachineRequest);
   }
   await expect(machineField).toHaveValue(machine.id);
   await expect(saleDate).toHaveValue("2026-10-01");
