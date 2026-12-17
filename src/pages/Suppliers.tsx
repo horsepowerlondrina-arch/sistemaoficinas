@@ -7,9 +7,8 @@ import { productLabel } from "../../shared/productIdentity";
 import { SupplierFields, blankSupplier, type SupplierDraft } from "../components/SupplierFields";
 import { PageHeading, SearchBox, Modal, Submit, Empty, Field } from "../components/ui";
 
-export function Suppliers() {
+export function Suppliers({ partnersTab = false }: { partnersTab?: boolean }) {
   const { data, refresh, notify } = useApp();
-  const [partnersTab, setPartnersTab] = useState(false);
   const [partners, setPartners] = useState<Entity[]>([]);
   const [segment, setSegment] = useState("");
   const [segmentFilter, setSegmentFilter] = useState("");
@@ -57,13 +56,6 @@ export function Suppliers() {
     <PageHeading title={partnersTab ? "Parceiros" : "Fornecedores"} description={partnersTab ? "Contatos de prestadores de serviços da oficina." : "Dados de contato e vínculos com os produtos comprados."}
       actions={<button className="button primary" onClick={()=>edit(null)}><Plus size={17}/>Cadastrar {label}</button>} />
     <div className="panel">
-      <div className="table-toolbar" role="tablist" aria-label="Fornecedores e parceiros">
-        {[false,true].map(isPartner => <button key={String(isPartner)} type="button" role="tab"
-          aria-selected={partnersTab===isPartner} className={partnersTab===isPartner ? "button primary" : "button"}
-          onClick={()=>{setPartnersTab(isPartner);setSearch("");setSegmentFilter("");setFilter("active");setError("");}}>
-          {isPartner ? "Parceiros" : "Fornecedores"}
-        </button>)}
-      </div>
       <div className="table-toolbar">
         <SearchBox value={search} onChange={setSearch} placeholder={`Pesquisar ${label}, CNPJ, contato ou segmento...`} />
         <select aria-label="Filtrar por segmento" value={segmentFilter} onChange={e=>setSegmentFilter(e.target.value)}>
@@ -82,7 +74,7 @@ export function Suppliers() {
             <button className="button" onClick={()=>edit(s)}><Pencil size={15}/>Editar</button>
             {!partnersTab && <button className="button" onClick={()=>void show(s)}><Package size={15}/>Produtos</button>}
           </div></td></tr>)}
-      </tbody></table></div> : <Empty title={`Nenhum ${label} encontrado`} />}
+      </tbody></table></div> : !error && <Empty title={`Nenhum ${label} encontrado`} />}
     </div>
     {editing!==undefined && <Modal title={`${editing ? "Editar" : "Cadastrar"} ${label}`} description="Confira os dados. Inativar mantém os vínculos e as notas anteriores." onClose={()=>!busy&&setEditing(undefined)} wide>
       <form onSubmit={save}><div className="modal-body"><Field label="Segmento (opcional)" full>

@@ -692,6 +692,9 @@ test("PostgreSQL local: autenticação, oficinas, transações e RLS do catálog
       else process.env.FIPEPLACA_ALLOWED_TENANT_IDS=priorLookupAllowlist;
     }
 
+    const partnersResponse = await request("/api/partners", sessions[0]);
+    assert.equal(partnersResponse.status, 200, "A rota de parceiros deve passar pelo módulo de Fornecedores.");
+    assert.ok(Array.isArray(await partnersResponse.json()));
     assert.equal((await request("/api/tenant",sessions[0],{tenant_id:"local-b"})).status,403);
     assert.equal((await request("/api/logout",sessions[0],{})).status,200);
     assert.equal((await request("/api/session",sessions[0])).status,401);

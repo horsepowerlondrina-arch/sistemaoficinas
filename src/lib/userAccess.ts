@@ -29,7 +29,7 @@ export function canOpenPath(session: Session, path: string) {
   if (p.startsWith("/servicos") || p.startsWith("/tempos"))
     return can(session, "catalog.view") || can(session, "technical.view");
   if (p.startsWith("/profissionais")) return can(session, "staff.view");
-  if (p.startsWith("/fornecedores")) return can(session, "catalog.view");
+  if (p.startsWith("/fornecedores") || p.startsWith("/parceiros")) return can(session, "catalog.view");
   if (p.startsWith("/estoque")) return can(session, "stock.view");
   if (/^\/financeiro\/(pecas|servicos|ganhos)/.test(p))
     return can(session, "finance.profit");
