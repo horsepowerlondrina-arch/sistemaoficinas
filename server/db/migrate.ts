@@ -51,6 +51,7 @@ export function migrate(db: DatabaseSync) {
     [37, "programmatic-awaiting-approval"],
     [38, "038-roof-prism.sql"],
     [39, "039-order-public-updated-at.sql"],
+    [40, "040-supplier-segments-partners.sql"],
   ] as const) {
     if (db.prepare("SELECT 1 FROM migrations WHERE version=?").get(version))
       continue;
