@@ -159,6 +159,27 @@ test("returning to the OS list shows session filters immediately, while an expli
   }
 });
 
+test("a palavra-chave é restaurada com os filtros e com o modo Kanban", () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, "sessionStorage");
+  Object.defineProperty(globalThis, "sessionStorage", {
+    configurable: true,
+    value: {
+      getItem: (key: string) => key === orderFilterStorageKey("tenant", "user")
+        ? "view=kanban&status=open&from=2026-10-01&to=2026-10-31&keyword=Cliente+Teste"
+        : null,
+    },
+  });
+  try {
+    const html = renderOrders();
+    assert.match(html, /value="Cliente Teste"/);
+    assert.match(html, /aria-label="Ordens de serviço em Kanban"/);
+    assert.match(html, /href="\/ordens\/os-1"/);
+  } finally {
+    if (original) Object.defineProperty(globalThis, "sessionStorage", original);
+    else Reflect.deleteProperty(globalThis, "sessionStorage");
+  }
+});
+
 test("Kanban usa os filtros aplicados, mantém colunas selecionadas e abre os detalhes", () => {
   const board = (html: string) => html.split('aria-label="Ordens de serviço em Kanban"')[1];
   const html = board(renderOrders("owner", "/ordens?view=kanban&status=open,working&from=2026-10-01&to=2026-10-31"));
