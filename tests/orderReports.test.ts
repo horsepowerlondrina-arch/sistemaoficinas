@@ -296,3 +296,23 @@ test("confirmed credit fees count once before settlement without anticipating ca
   credit.installments[0].paid_at = "2024-12-12";
   assert.equal(orderResult(order, credit).fees, 1000);
 });
+
+test("a palavra-chave encontra peças, serviços e observações junto com data e status", () => {
+  const period: OrderFilters = {
+    from: "2026-10-01", to: "2026-10-07", basis: "completion", statuses: ["awaiting_payment"],
+  };
+  const withText = (id: string, notes: string, items: Order["items"]) => ({ ...order, id, notes, items });
+  const part = withText("peça", "", [{ ...order.items[0], kind: "product", name: "Pastilha dianteira" }]);
+  const service = withText("serviço", "", [{ ...order.items[0], kind: "service", name: "Substituição de pastilhas" }]);
+  const notes = withText("observação", "Conferir pastílha no retorno", []);
+  const otherDate = { ...part, id: "fora da semana", completed_on: "2026-10-09T15:00:00Z" };
+  const otherStatus = { ...service, id: "outro status", display_status: "completed" };
+  const otherField = { ...order, id: "relato", problem: "pastilha" };
+  const orders = [part, service, notes, otherDate, otherStatus, otherField];
+  assert.deepEqual(selectReportOrders(orders, period, data, "  PASTILHA ").map((item) => item.id), [
+    "peça", "serviço", "observação",
+  ]);
+  assert.deepEqual(selectReportOrders(orders, period, data, "substituicao").map((item) => item.id), ["serviço"]);
+  assert.deepEqual(selectReportOrders([order], period, data, "joao").map((item) => item.id), ["o"]);
+  assert.deepEqual(selectReportOrders([order], period, data, "ABC1D23").map((item) => item.id), ["o"]);
+});
