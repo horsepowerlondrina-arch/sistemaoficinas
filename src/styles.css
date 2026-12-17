@@ -5810,3 +5810,71 @@ body {
   outline: 2px solid currentColor;
   outline-offset: -2px;
 }
+
+.register-row-actions,
+.vehicle-history-order-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vehicle-history-order {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 8px 0;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+
+.vehicle-history-order p {
+  margin: 6px 0 0;
+}
+
+.vehicle-register-scroll { container-type: inline-size; }
+.vehicle-register-table.people-register-table { min-width: 0; }
+.vehicle-register-table th:first-child { width: 26%; }
+.vehicle-register-table th:nth-child(2) { width: 125px; }
+.vehicle-register-table th:nth-child(4) { width: 126px; }
+.vehicle-register-table th:nth-child(5) { width: 94px; }
+.vehicle-register-table th:last-child { width: 218px; }
+.vehicle-register-table th:last-child,
+.vehicle-register-table td:last-child { padding-inline: 12px; }
+.vehicle-register-table .register-row-actions { flex-wrap: wrap; }
+.vehicle-mobile-label { display: none; }
+
+@container (max-width: 880px) {
+  .vehicle-register-table,
+  .vehicle-register-table tbody { display: block; }
+
+  .vehicle-register-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .vehicle-register-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 10px 14px;
+    padding: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .vehicle-register-table tr:last-child { border-bottom: 0; }
+  .vehicle-register-table tbody tr td { padding: 0; border: 0; }
+  .vehicle-register-table td:first-child,
+  .vehicle-register-table td:last-child { grid-column: 1 / -1; }
+  .vehicle-register-table td:nth-child(2) { grid-column: 1; grid-row: 2; }
+  .vehicle-register-table td:nth-child(5) { grid-column: 2; grid-row: 2; }
+  .vehicle-mobile-label {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--muted);
+  }
+}
