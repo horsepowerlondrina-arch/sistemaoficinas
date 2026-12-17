@@ -393,13 +393,18 @@ function existingOrderProduct(
 ) {
   const brandKey = brand.trim().toUpperCase();
   return db.prepare(
-    `SELECT i.id AS item_id
+    `SELECT i.id AS item_id,i.catalog_id
      FROM order_items i
      LEFT JOIN catalog c ON c.tenant_id=i.tenant_id AND c.id=i.catalog_id
      WHERE i.tenant_id=? AND i.order_id=? AND i.kind='product'
        AND (i.catalog_id=? OR (${compatibleCaptureProduct}))
+     ORDER BY CASE
+       WHEN ? <> '' AND UPPER(TRIM(c.brand)) = ? THEN 0
+       WHEN i.catalog_id = ? THEN 1
+       ELSE 2
+     END, i.id
      LIMIT 1`,
-  ).get(tenantId, orderId, catalogId, manufacturerCodeKey(code), brandKey, brandKey);
+  ).get(tenantId, orderId, catalogId, manufacturerCodeKey(code), brandKey, brandKey, brandKey, brandKey, catalogId);
 }
 
 export async function finishCapture(db: DB, ctx: Context, orderId: string) {
@@ -579,6 +584,15 @@ export async function importCapture(db: DB, token: string, input: unknown) {
       return product?.archived_at ? undefined : product;
     };
     let catalog = await lookupCatalog(key);
+    const existingItem = order
+      ? await existingOrderProduct(db, ctx.tenantId, order.id, catalog?.id ?? "", v.code, v.brand)
+      : undefined;
+    if (existingItem?.catalog_id) {
+      catalog = await scoped(db, "catalog", ctx.tenantId, existingItem.catalog_id);
+      if (catalog?.merged_into) {
+        catalog = await scoped(db, "catalog", ctx.tenantId, catalog.merged_into);
+      }
+    }
     if (!catalog && v.source === "sky" && v.code && v.brand) {
       // Older Sky captures recorded the same supplier code without a brand.
       const legacy = await lookupCatalog(v.code.toUpperCase() + "|");
@@ -653,6 +667,24 @@ export async function importCapture(db: DB, token: string, input: unknown) {
         .run(landedCost, price, 0, ctx.tenantId, catalog.id);
       catalog = { ...catalog, cost: landedCost, price };
     }
+    if (order && existingItem) {
+      const updatedCost = landedCost + Number(catalog.freight_unit || 0);
+      if (updatedCost > 100000000) throw new Error("Custo com frete acima do limite.");
+      await db.prepare("UPDATE catalog SET cost=?,price=?,cost_known=1 WHERE tenant_id=? AND id=?")
+        .run(updatedCost, await workshopPrice(db, ctx.tenantId, updatedCost), ctx.tenantId, catalog.id);
+      await db.prepare(
+        "INSERT INTO external_catalog_links(tenant_id,source,external_key,catalog_id) VALUES(?,?,?,?) ON CONFLICT(tenant_id,source,external_key) DO NOTHING",
+      ).run(ctx.tenantId, v.source, key, catalog.id);
+      await audit(db, ctx, "extension.catalog_refreshed", order.id);
+      return {
+        ok: true,
+        duplicate: false,
+        updated_existing: true,
+        number: order.number,
+        label: "cadastro atualizado na " + labelText + ". Quantidade mantida.",
+        name: catalog.name,
+      };
+    }
     await db
       .prepare(
         "INSERT INTO external_catalog_links(tenant_id,source,external_key,catalog_id) VALUES(?,?,?,?) ON CONFLICT(tenant_id,source,external_key) DO UPDATE SET catalog_id=excluded.catalog_id",
@@ -662,9 +694,8 @@ export async function importCapture(db: DB, token: string, input: unknown) {
     // until the user explicitly concludes the capture.
     let itemId: string | null = null;
     if (order) {
-      const existingItem = await existingOrderProduct(db, ctx.tenantId, order.id, catalog.id, v.code, v.brand);
       const brandKey = v.brand.toUpperCase();
-      const same = existingItem || await db
+      const same = await db
         .prepare(
           `SELECT e.id,e.item_id,e.source FROM external_captures e
            LEFT JOIN catalog c ON c.tenant_id=e.tenant_id AND c.id=e.catalog_id
