@@ -237,6 +237,28 @@ try {
       await list.getByRole("button", { name: "Fechar", exact: true }).last().click();
       await expect(list).toHaveCount(0);
     }
+    if (/^veiculos-lista-a(?:-desktop)?$/.test(entry.id)) {
+      const region = page.getByRole("region", { name: "Tabela de veículos" });
+      const firstRow = region.locator("tbody tr").first();
+      const history = firstRow.getByRole("button", { name: /^Histórico de / });
+      const edit = firstRow.getByRole("button", { name: /^Editar / });
+      await expect(history).toHaveText("Histórico");
+      await expect(edit).toHaveText("Editar");
+      await expect.poll(() => region.evaluate((element) => {
+        const bounds = element.getBoundingClientRect();
+        const buttons = element.querySelectorAll("tbody .register-row-actions button");
+        return buttons.length > 0 && element.scrollWidth <= element.clientWidth + 1 &&
+          Array.from(buttons).every((button) => {
+            const rect = button.getBoundingClientRect();
+            return rect.left >= bounds.left && rect.right <= bounds.right;
+          });
+      })).toBe(true);
+      await edit.click();
+      const editor = page.getByRole("dialog", { name: "Editar veículo", exact: true });
+      await expect(editor).toBeVisible();
+      await editor.getByRole("button", { name: "Cancelar", exact: true }).click();
+      await expect(editor).toHaveCount(0);
+    }
     if (entry.id.startsWith("historico-veiculo-")) {
       const workspace = await page.request.get(new URL("/api/workspace", baseUrl).toString());
       expect(workspace.ok()).toBeTruthy();
