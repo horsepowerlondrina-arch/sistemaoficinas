@@ -240,10 +240,19 @@ try {
     if (entry.id.startsWith("historico-veiculo-")) {
       const workspace = await page.request.get(new URL("/api/workspace", baseUrl).toString());
       expect(workspace.ok()).toBeTruthy();
-      const { vehicles } = await workspace.json();
-      const [vehicle, otherVehicle] = vehicles.filter((item) => item.active && item.plate);
+      const { vehicles, customers } = await workspace.json();
+      const vehicle = vehicles.find((item) => item.id === `${fixtureTenant}-vehicle`);
       expect(vehicle).toBeDefined();
-      expect(otherVehicle).toBeDefined();
+      let otherVehicle = vehicles.find((item) => item.plate === "HST0A01");
+      if (!otherVehicle) {
+        const response = await page.request.post(new URL("/api/vehicles", baseUrl).toString(), { data: {
+          customer_id: vehicle.customer_id, brand: "Marca Fictícia", model: "Veículo de controle",
+          plate: "HST0A01", year: 2020, km: 0, active: 1,
+        } });
+        expect(response.status()).toBe(201);
+        const { id } = await response.json();
+        otherVehicle = { id, plate: "HST0A01", customer_id: vehicle.customer_id, km: 0 };
+      }
       async function createOrder(item, label) {
         const response = await page.request.post(new URL("/api/orders", baseUrl).toString(), { data: {
           status: "quote", customer_id: item.customer_id, vehicle_id: item.id,
@@ -261,7 +270,8 @@ try {
       const otherOrder = await createOrder(otherVehicle, "Atendimento de outro veículo");
       const fromCustomer = entry.id.includes("-clientes-");
       if (fromCustomer) {
-        await page.getByRole("button", { name: /^Visualizar veículos de / }).filter({ hasText: /^[1-9]/ }).first().click();
+        const customer = customers.find((item) => item.id === vehicle.customer_id);
+        await page.getByRole("button", { name: `Visualizar veículos de ${customer.name}`, exact: true }).click();
       }
       await page.getByRole("button", { name: `Histórico de ${vehicle.plate}`, exact: true }).click();
       const dialog = page.getByRole("dialog", { name: "Histórico do veículo" });
