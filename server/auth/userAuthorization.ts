@@ -77,7 +77,7 @@ export function permissionForRequest(
         ? "technical.rates"
         : "technical.view";
   if (p.startsWith("/stock")) return read ? "stock.view" : "stock.manage";
-  if (p.startsWith("/suppliers"))
+  if (p.startsWith("/suppliers") || p.startsWith("/partners"))
     return read
       ? "catalog.view"
       : method === "POST"
@@ -213,7 +213,7 @@ export function userAuthorization(db: DB) {
       if (ctx.access && req.body?.active === 0) {
         if (/^\/(customers|vehicles)/.test(req.path))
           requirePermission(ctx, "customers.remove");
-        if (/^\/(catalog|workshop-services|suppliers)/.test(req.path))
+        if (/^\/(catalog|workshop-services|suppliers|partners)/.test(req.path))
           requirePermission(ctx, "catalog.remove");
       }
       if (
