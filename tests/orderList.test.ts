@@ -42,7 +42,7 @@ function renderOrderTable(orders: Order[], role = "owner") {
   );
 }
 
-function renderOrders(role = "owner", path = "/ordens") {
+function renderOrders(role = "owner", path = "/ordens", phone?: string) {
   const context: any = {
     session: {
       role,
@@ -52,7 +52,7 @@ function renderOrders(role = "owner", path = "/ordens") {
     },
     data: {
       orders: [order()],
-      customers: [],
+      customers: phone === undefined ? [] : [{ id: "customer-1", phone }],
       vehicles: [],
       catalog: [],
       professionals: [],
@@ -178,4 +178,13 @@ test("Kanban makes cards draggable only with an available destination and omits 
   assert.doesNotMatch(html, /Mover para|aria-label="Mover OS/);
   const noDestination = renderOrders("owner", "/ordens?view=kanban&status=open,awaiting_payment");
   assert.match(noDestination, /order-kanban-card"[^>]*draggable="false"/);
+});
+
+
+test("Kanban opens the linked customer's WhatsApp separately from the OS details", () => {
+  const path = "/ordens?view=kanban&status=open";
+  const html = renderOrders("owner", path, "+55 (43) 99999-0000 / (43) 3333-0000");
+  assert.match(html, /href="\/ordens\/os-1"[^>]*>.*?<\/a><a[^>]*href="https:\/\/wa\.me\/5543999990000"/);
+  assert.doesNotMatch(renderOrders("operator", path, "(43) 99999-0000"), /wa\.me/);
+  assert.doesNotMatch(renderOrders("owner", path, "123"), /wa\.me/);
 });
