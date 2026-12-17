@@ -4,6 +4,7 @@ import {
   ClipboardList,
   LayoutDashboard,
   Package,
+  Handshake,
   Settings,
   Users,
   Wallet,
@@ -43,6 +44,7 @@ export const workshopNavGroups: WorkshopNavGroup[] = [
       { path: "/servicos", label: "Serviços", description: "Consulte os serviços disponíveis para a oficina.", Icon: Wrench },
       { path: "/profissionais", label: "Profissionais", description: "Gerencie os profissionais da oficina.", Icon: Wrench },
       { path: "/fornecedores", label: "Fornecedores", description: "Consulte e mantenha os fornecedores cadastrados.", Icon: Package },
+      { path: "/parceiros", label: "Parceiros", description: "Consulte e mantenha os prestadores de serviços cadastrados.", Icon: Handshake },
     ],
   },
   {

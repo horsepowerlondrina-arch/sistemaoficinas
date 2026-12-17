@@ -45,6 +45,7 @@ export function postgresSql(input: string) {
     "stock_movements",
     "stock_invoices",
     "suppliers",
+    "partners",
     "stock_invoice_products",
     "receivables",
     "cash_entries",

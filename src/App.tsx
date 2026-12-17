@@ -475,7 +475,8 @@ export function App({ homePath = "/inicio" }: { homePath?: "/" | "/inicio" } = {
                 />
                 <Route path="/cadastros" element={<PeopleRegisters />} />
                 <Route path="/servicos" element={admin?<Services technicalCatalogEnabled={session.modules?.technical_catalog !== false}/>:<Navigate to="/ordens" replace/>}/>
-                <Route path="/fornecedores" element={admin ? <Suppliers /> : <Navigate to="/ordens" replace />} />
+                <Route path="/fornecedores" element={admin ? <Suppliers key="suppliers" /> : <Navigate to="/ordens" replace />} />
+                <Route path="/parceiros" element={admin ? <Suppliers key="partners" partnersTab /> : <Navigate to="/ordens" replace />} />
                 <Route
                   path="/tempos"
                   element={<Navigate to={timesRedirectTarget(location.search, location.hash)} replace />}

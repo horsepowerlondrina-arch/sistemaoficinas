@@ -16,6 +16,7 @@ export const supplierSchema = z.object({
   address: field(200), number: field(30), complement: field(100), district: field(100),
   city: field(100), state: field(2).transform(v => v.toUpperCase()).refine(v => !v || /^[A-Z]{2}$/.test(v), "Informe a UF com duas letras."),
   postal_code: field(12), seller: field(150), notes: field(2000),
+  segment: z.string().trim().max(100).optional(),
   active: z.number().int().min(0).max(1).default(1),
 });
 const columns = ["name","trade_name","document","phone","email","address","number","complement","district","city","state","postal_code","seller","notes","active"] as const;
@@ -25,25 +26,33 @@ export async function listSuppliers(db: DB, ctx: Context) {
   requireAdmin(ctx);
   return db.prepare("SELECT s.*,(SELECT count(DISTINCT p.catalog_id) FROM stock_invoice_products p WHERE p.tenant_id=s.tenant_id AND p.supplier_id=s.id) product_count,(SELECT count(*) FROM stock_invoices i WHERE i.tenant_id=s.tenant_id AND i.supplier_id=s.id) invoice_count FROM suppliers s WHERE s.tenant_id=? ORDER BY s.active DESC,s.name").all(ctx.tenantId);
 }
+export async function listPartners(db: DB, ctx: Context) {
+  requireAdmin(ctx);
+  return db.prepare("SELECT * FROM partners WHERE tenant_id=? ORDER BY active DESC,name").all(ctx.tenantId);
+}
 export async function supplierDetails(db: DB, ctx: Context, record: string) {
   requireAdmin(ctx);
   const supplier = await scoped(db,"suppliers",ctx.tenantId,record);
   const products = await db.prepare("SELECT p.*,c.name,c.brand,c.manufacturer_code,c.application FROM stock_invoice_products p JOIN catalog c ON c.tenant_id=p.tenant_id AND c.id=p.catalog_id WHERE p.tenant_id=? AND p.supplier_id=? ORDER BY c.name,p.supplier_code").all(ctx.tenantId,record);
   return { supplier, products };
 }
-export async function saveSupplier(db: DB, ctx: Context, input: unknown, record?: string) {
+export async function saveSupplier(db: DB, ctx: Context, input: unknown, record?: string, table: "suppliers" | "partners" = "suppliers") {
   requireAdmin(ctx);
   const v = supplierSchema.parse(input);
+  const fields = v.segment === undefined ? [...columns] : [...columns, "segment"];
+  const submitted = v.segment === undefined ? values(v) : [...values(v), v.segment.replace(/\s+/g, " ")];
+  const label = table === "partners" ? "parceiro" : "fornecedor";
   return transaction(db,async () => {
-    if (record) await scoped(db,"suppliers",ctx.tenantId,record);
+    if (record && !await db.prepare(`SELECT id FROM ${table} WHERE tenant_id=? AND id=?`).get(ctx.tenantId,record))
+      throw Object.assign(new Error("Cadastro não encontrado."), { status: 404 });
     if (v.document) {
-      const existing = await db.prepare("SELECT id FROM suppliers WHERE tenant_id=? AND document=?").get(ctx.tenantId,v.document);
-      if (existing && existing.id !== record) throw new Error("Já existe um fornecedor com este CPF/CNPJ.");
+      const existing = await db.prepare(`SELECT id FROM ${table} WHERE tenant_id=? AND document=?`).get(ctx.tenantId,v.document);
+      if (existing && existing.id !== record) throw new Error(`Já existe um ${label} com este CPF/CNPJ.`);
     }
     const recordId = record || id();
-    if (record) await db.prepare("UPDATE suppliers SET " + columns.map(k=>k+"=?").join(",") + ",updated_at=CURRENT_TIMESTAMP WHERE tenant_id=? AND id=?").run(...values(v),ctx.tenantId,record);
-    else await db.prepare("INSERT INTO suppliers(id,tenant_id,"+columns.join(",")+") VALUES("+Array(columns.length+2).fill("?").join(",")+")").run(recordId,ctx.tenantId,...values(v));
-    await audit(db,ctx,record ? "supplier.updated" : "supplier.created",recordId);
+    if (record) await db.prepare(`UPDATE ${table} SET ` + fields.map(k=>k+"=?").join(",") + ",updated_at=CURRENT_TIMESTAMP WHERE tenant_id=? AND id=?").run(...submitted,ctx.tenantId,record);
+    else await db.prepare(`INSERT INTO ${table}(id,tenant_id,`+fields.join(",")+") VALUES("+Array(fields.length+2).fill("?").join(",")+")").run(recordId,ctx.tenantId,...submitted);
+    await audit(db,ctx,`${table === "partners" ? "partner" : "supplier"}.${record ? "updated" : "created"}`,recordId);
     return recordId;
   });
 }
