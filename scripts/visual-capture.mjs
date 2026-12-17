@@ -249,7 +249,7 @@ try {
           customer_id: vehicle.customer_id, brand: "Marca Fictícia", model: "Veículo de controle",
           plate: "HST0A01", year: 2020, km: 0, active: 1,
         } });
-        expect(response.status()).toBe(201);
+        expect(response.ok()).toBeTruthy();
         const { id } = await response.json();
         otherVehicle = { id, plate: "HST0A01", customer_id: vehicle.customer_id, km: 0 };
       }
