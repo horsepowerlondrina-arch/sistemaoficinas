@@ -20,6 +20,7 @@ export function permissionForRequest(
   if (p.startsWith("/staff")) return read ? "staff.view" : "staff.manage";
   if (p.startsWith("/approvals"))
     return read ? "orders.discount" : "orders.approve";
+  if (/^\/orders\/[^/]+\/receipt-reversals$/.test(p)) return "finance.reverse";
   if (/^\/orders\/[^/]+\/discount-requests$/.test(p)) return "orders.discount";
   if (/^\/orders\/[^/]+\/assignments$/.test(p))
     return read ? "orders.view" : "orders.assign";

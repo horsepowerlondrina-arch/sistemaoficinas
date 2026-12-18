@@ -1,7 +1,7 @@
 // Dedicated fixtures must not be opened as generic URLs in the shared seed.
 export const dedicatedDrivers = new Set([
   "csp-enforcement-interface", "monthly-expenses-interface", "stripe-interface", "financial-interface",
-  "operational-reports-interface", "self-service-interface", "admin-interface",
+  "receipt-reversal-interface", "operational-reports-interface", "self-service-interface", "admin-interface",
   "ops004-interface", "checklist-photo-interface", "agenda-interface", "people-register-interface", "audit-followup-interface",
 ]);
 export function isGenericCapture(entry) {

@@ -138,7 +138,7 @@ export async function financialJourney(call: FinancialCall, f: FinancialFixture,
     const afterCash=await api('GET','/cash-control');const after=await ws();
     assert.equal(JSON.stringify({parts:after.installments.filter((p:any)=>p.receivable_id===r.id),moves:afterCash.movements.filter((m:any)=>m.account_id===s.account),order:await getOrder(spec.key)}),before);
     await hooks.capture?.(spec.key,s.order);
-    results.push({scenario:spec.key,status:'passed',order:s.order,gross:spec.gross,fee:spec.fee,net:spec.net,installments:spec.n,balance:account.balance,pending:account.pending_receipts,paidReversal:'not_implemented_safely_blocked',reversalMessage:refund.body?.error});
+    results.push({scenario:spec.key,status:'passed',order:s.order,gross:spec.gross,fee:spec.fee,net:spec.net,installments:spec.n,balance:account.balance,pending:account.pending_receipts,paidReversal:'requires_explicit_financial_reversal',reversalMessage:refund.body?.error});
   }
   const key='unpaid-reversal';const s=state[key] ||= {};
   if(!s.reversed){
