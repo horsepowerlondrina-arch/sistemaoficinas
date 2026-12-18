@@ -2,7 +2,7 @@
 export const dedicatedDrivers = new Set([
   "supplier-order-details-interface",
   "csp-enforcement-interface", "monthly-expenses-interface", "stripe-interface", "financial-interface",
-  "receipt-reversal-interface", "operational-reports-interface", "self-service-interface", "admin-interface",
+  "cash-entries-interface", "receipt-reversal-interface", "operational-reports-interface", "self-service-interface", "admin-interface",
   "ops004-interface", "checklist-photo-interface", "agenda-interface", "people-register-interface", "audit-followup-interface",
 ]);
 export function isGenericCapture(entry) {

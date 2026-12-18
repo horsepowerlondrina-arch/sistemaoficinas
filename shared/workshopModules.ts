@@ -82,7 +82,7 @@ export function moduleForApiRequest(path: string, method = "GET"): WorkshopModul
   if (/^\/(suppliers|partners)(?:\/|$)/.test(p)) return ["suppliers"];
   if (/^\/stock-invoices(?:\/|$)/.test(p)) return ["inventory","catalog","suppliers"];
   if (/^\/stock(?:\/|$)/.test(p)) return ["inventory"];
-  if (/^\/(?:expenses|payables|expense-templates|cash-control|cash-accounts|cash-adjustments|receivables|installments|payment-settings)(?:\/|$)/.test(p)) return ["finance"];
+  if (/^\/(?:expenses|payables|expense-templates|cash-control|cash-accounts|cash-adjustments|cash-movements|receivables|installments|payment-settings)(?:\/|$)/.test(p)) return ["finance"];
   if (/^\/card-machines(?:\/|$)/.test(p)) return method === "GET" ? ["finance"] : ["finance", "settings"];
   if (p === "/parts-pricing" || p.startsWith("/parts-pricing/") || p.startsWith("/workshop-profile")) return ["settings"];
   return null;

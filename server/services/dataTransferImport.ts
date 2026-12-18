@@ -49,7 +49,7 @@ const linkedIdFields: Partial<Record<TransferTable, Record<string, TransferTable
   card_machine_rates: { machine_id: "card_machines" },
   payment_installments: { receivable_id: "receivables", machine_id: "card_machines" },
   cash_entries: { receivable_id: "receivables", installment_id: "payment_installments" },
-  payables: { template_id: "expense_templates" },
+  payables: { template_id: "expense_templates", order_id: "orders" },
   cash_movements: { account_id: "cash_accounts" },
   service_aliases: { catalog_id: "catalog" },
   service_merge_history: { canonical_id: "catalog" },
@@ -64,7 +64,7 @@ function remapLinkedIds(table: TransferTable, row: TransferRow, remaps: IdRemaps
   const mapped = { ...row };
   const references = { ...(linkedIdFields[table] || {}) };
   if (table === "cash_movements" && mapped.source_id) {
-    if (mapped.origin === "receipt") references.source_id = "payment_installments";
+    if (mapped.origin === "receipt" && !String(mapped.source_id).startsWith("manual-entry:")) references.source_id = "payment_installments";
     else if (mapped.origin === "expense") references.source_id = "payables";
   }
   if ((table === "document_revisions" || table === "data_transfer_archived_documents") && mapped.entity_id) {

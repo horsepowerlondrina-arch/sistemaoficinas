@@ -73,7 +73,7 @@ export async function cashControl(db: DB, ctx: Context) {
     .all(cashToday(), cashToday(), ctx.tenantId);
   const movements = await db
     .prepare(
-      "SELECT m.*,a.name account_name FROM cash_movements m JOIN cash_accounts a ON a.id=m.account_id AND a.tenant_id=m.tenant_id WHERE m.tenant_id=? ORDER BY m.day,m.created_at,m.id",
+      "SELECT m.*,a.name account_name,p.category,p.order_id,o.number order_number FROM cash_movements m JOIN cash_accounts a ON a.id=m.account_id AND a.tenant_id=m.tenant_id LEFT JOIN payables p ON m.origin='expense' AND p.id=m.source_id AND p.tenant_id=m.tenant_id LEFT JOIN orders o ON o.tenant_id=p.tenant_id AND o.id=p.order_id WHERE m.tenant_id=? ORDER BY m.day,m.created_at,m.id",
     )
     .all(ctx.tenantId);
   const legacy = await db
@@ -96,7 +96,11 @@ export async function cashControl(db: DB, ctx: Context) {
         throw new Error("Saldo fora do limite monetário seguro.");
       return { ...account, balance, pending_receipts: pendingReceipts };
     }),
-    movements,
+    movements: movements.map(m => {
+      let detail: Row = {};
+      try { const parsed = JSON.parse(m.source_payload || "{}"); if(parsed && typeof parsed === "object") detail=parsed; } catch {}
+      return {...m,category: m.category || detail.category || "",manual_entry:m.origin==="receipt" && String(m.source_id).startsWith("manual-entry:")};
+    }),
     legacy_count: Number(legacy?.n || 0) + Number(legacyExpenses?.n || 0),
   };
 }
@@ -108,6 +112,7 @@ export async function saveCashAccount(
 ) {
   requireAdmin(ctx);
   return transaction(db, async () => {
+    await db.lockTenantMutations?.(ctx.tenantId);
     if (v.opening_on > cashToday())
       throw new Error("O início do controle não pode ser futuro.");
     if (!record && v.request_id) {

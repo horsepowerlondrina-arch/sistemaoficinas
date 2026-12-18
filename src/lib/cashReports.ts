@@ -21,6 +21,10 @@ export type CashMovement = {
   origin: string;
   created_at?: string;
   account_name?: string;
+  category?: string;
+  order_id?: string;
+  order_number?: number;
+  manual_entry?: boolean;
 };
 export type CashFilters = { from: string; to: string; account_id: string };
 export function cashReport(

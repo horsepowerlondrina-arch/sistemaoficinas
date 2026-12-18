@@ -58,6 +58,7 @@ export function CashReportContent({
                 <td>{m.account_name}</td>
                 <td>
                   {m.description}
+                  {(m.category || m.order_number) && <small className="cell-secondary">{m.category}{m.order_number?` · OS #${m.order_number}`:""}</small>}
                   {m.fee_amount > 0 && (
                     <small className="cell-secondary">
                       Bruto {money(m.gross_amount)} · taxa {money(m.fee_amount)}
