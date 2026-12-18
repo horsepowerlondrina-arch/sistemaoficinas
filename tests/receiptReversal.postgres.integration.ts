@@ -132,7 +132,7 @@ test("PostgreSQL 17: estorno parcial, auditoria durável, caixa, plano, reabertu
           original,
         );
         assert.equal(
-          (await cashControl(db, ctx)).accounts.find((a) => a.id === account)!
+          (await cashControl(db, ctx)).accounts.find((a: any) => a.id === account)!
             .balance,
           0,
         );

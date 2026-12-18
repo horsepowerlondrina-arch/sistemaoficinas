@@ -67,7 +67,7 @@ test("estorno parcial preserva snapshot, compensa caixa e libera plano/reabertur
         "SELECT * FROM payment_installments WHERE receivable_id=? ORDER BY sequence",
       )
       .get(rid)!;
-    await settleInstallment(db, ctx, part.id, "account");
+    await settleInstallment(db, ctx, String(part.id), "account");
     await assert.rejects(configurePlan(db, ctx, rid, plan), /recebimento/);
     await assert.rejects(
       transitionOrder(db, ctx, oid, "open"),
@@ -99,7 +99,7 @@ test("estorno parcial preserva snapshot, compensa caixa e libera plano/reabertur
           "SELECT * FROM audit_events WHERE action='payment.receipt_reversed'",
         )
         .get()!,
-      snapshot = JSON.parse(record.metadata);
+      snapshot = JSON.parse(String(record.metadata));
     assert.equal(snapshot.installments.length, 3);
     assert.equal(snapshot.cash_entries[0].installment_id, part.id);
     assert.equal(snapshot.gross, part.gross);
@@ -153,7 +153,7 @@ test("misto/cartão agregado: estorna taxas e liquidação futura sem saída ant
         "SELECT id FROM payment_installments WHERE receivable_id=? AND method='Pix'",
       )
       .get(rid)!;
-    await settleInstallment(db, ctx, pix.id, "account");
+    await settleInstallment(db, ctx, String(pix.id), "account");
     await settleCredit(db, ctx, rid, "account");
     const before = await cashControl(db, ctx);
     assert.equal(before.accounts[0].balance, 4001);
@@ -173,22 +173,22 @@ test("misto/cartão agregado: estorna taxas e liquidação futura sem saída ant
       db.prepare("SELECT sum(fee_amount) n FROM cash_movements").get()!.n,
       0,
     );
-    const snap = JSON.parse(
+    const snap = JSON.parse(String(
       db
         .prepare(
           "SELECT metadata FROM audit_events WHERE action='payment.receipt_reversed'",
         )
-        .get()!.metadata,
+        .get()!.metadata),
     );
     assert.equal(snap.cash_entries.length, 2);
     assert.equal(snap.installments.length, 4);
     assert.equal(
       snap.gross,
-      paid.reduce((s, p) => s + p.gross_amount, 0),
+      paid.reduce((s, p) => s + Number(p.gross_amount), 0),
     );
     assert.equal(
       snap.fee,
-      paid.reduce((s, p) => s + p.fee_amount, 0),
+      paid.reduce((s, p) => s + Number(p.fee_amount), 0),
     );
     assert.equal((await receiptReversalHistory(db, ctx, oid)).length, 1);
   } finally {
@@ -203,7 +203,7 @@ test("permissões, oficina, motivo e auditoria indisponível impedem estorno e p
     const part = db
       .prepare("SELECT id FROM payment_installments ORDER BY sequence")
       .get()!;
-    await settleInstallment(db, ctx, part.id, "account");
+    await settleInstallment(db, ctx, String(part.id), "account");
     const snapshot = () =>
       JSON.stringify([
         db.prepare("SELECT * FROM cash_entries").all(),
@@ -272,8 +272,8 @@ test("HTTP protege estorno e histórico e não aceita plano pago sem estorno", a
   await settleInstallment(
     db,
     ctx,
-    db.prepare("SELECT id FROM payment_installments ORDER BY sequence").get()!
-      .id,
+    String(db.prepare("SELECT id FROM payment_installments ORDER BY sequence").get()!
+      .id),
     "account",
   );
   db.prepare("INSERT INTO sessions VALUES(?,?,?,?)").run(
@@ -336,8 +336,8 @@ test("requisições concorrentes estornam uma única vez e inconsistência de ce
     await settleInstallment(
       db,
       ctx,
-      db.prepare("SELECT id FROM payment_installments ORDER BY sequence").get()!
-        .id,
+      String(db.prepare("SELECT id FROM payment_installments ORDER BY sequence").get()!
+        .id),
       "account",
     );
     db.exec("UPDATE cash_entries SET amount=amount-1");
