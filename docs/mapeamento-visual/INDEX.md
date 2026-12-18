@@ -610,6 +610,54 @@ Perfil de consulta com escopo atribuído; caixa e lucratividade não aparecem.
 
 Estado: capturada · desktop · captura 2026-11-28 · commit de origem: c579b1fb799b192270e25810187e635485e7a92f · [arquivo completo](./capturas/08-financeiro/aud10-finance-permissions-desktop.png)
 
+### Recebimento parcial com ação de estorno
+
+Componente real com respostas fictícias: estorno parcial, nova forma de recebimento e histórico, sem operações financeiras reais.
+
+[![Recebimento parcial com ação de estorno](./capturas/08-financeiro/receipt-reversal-partial-desktop.png)](./capturas/08-financeiro/receipt-reversal-partial-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: f5eec2363ec937f8c241260337ec3381ceecdc14 · [arquivo completo](./capturas/08-financeiro/receipt-reversal-partial-desktop.png)
+
+### Confirmação de estorno com motivo
+
+Componente real com respostas fictícias: estorno parcial, nova forma de recebimento e histórico, sem operações financeiras reais.
+
+[![Confirmação de estorno com motivo](./capturas/08-financeiro/receipt-reversal-confirm-desktop.png)](./capturas/08-financeiro/receipt-reversal-confirm-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: f5eec2363ec937f8c241260337ec3381ceecdc14 · [arquivo completo](./capturas/08-financeiro/receipt-reversal-confirm-desktop.png)
+
+### Histórico auditável de estornos
+
+Componente real com respostas fictícias: estorno parcial, nova forma de recebimento e histórico, sem operações financeiras reais.
+
+[![Histórico auditável de estornos](./capturas/08-financeiro/receipt-reversal-history-desktop.png)](./capturas/08-financeiro/receipt-reversal-history-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: f5eec2363ec937f8c241260337ec3381ceecdc14 · [arquivo completo](./capturas/08-financeiro/receipt-reversal-history-desktop.png)
+
+### Recebimento parcial com ação de estorno
+
+Componente real com respostas fictícias: estorno parcial, nova forma de recebimento e histórico, sem operações financeiras reais.
+
+[![Recebimento parcial com ação de estorno](./capturas/08-financeiro/receipt-reversal-partial-mobile.png)](./capturas/08-financeiro/receipt-reversal-partial-mobile.png)
+
+Estado: capturada · mobile · captura 2026-12-17 · commit de origem: f5eec2363ec937f8c241260337ec3381ceecdc14 · [arquivo completo](./capturas/08-financeiro/receipt-reversal-partial-mobile.png)
+
+### Confirmação de estorno com motivo
+
+Componente real com respostas fictícias: estorno parcial, nova forma de recebimento e histórico, sem operações financeiras reais.
+
+[![Confirmação de estorno com motivo](./capturas/08-financeiro/receipt-reversal-confirm-mobile.png)](./capturas/08-financeiro/receipt-reversal-confirm-mobile.png)
+
+Estado: capturada · mobile · captura 2026-12-17 · commit de origem: f5eec2363ec937f8c241260337ec3381ceecdc14 · [arquivo completo](./capturas/08-financeiro/receipt-reversal-confirm-mobile.png)
+
+### Histórico auditável de estornos
+
+Componente real com respostas fictícias: estorno parcial, nova forma de recebimento e histórico, sem operações financeiras reais.
+
+[![Histórico auditável de estornos](./capturas/08-financeiro/receipt-reversal-history-mobile.png)](./capturas/08-financeiro/receipt-reversal-history-mobile.png)
+
+Estado: capturada · mobile · captura 2026-12-17 · commit de origem: f5eec2363ec937f8c241260337ec3381ceecdc14 · [arquivo completo](./capturas/08-financeiro/receipt-reversal-history-mobile.png)
+
 ## 09 — Cadastros e serviços
 
 Produtos, serviços, profissionais e tempos.
