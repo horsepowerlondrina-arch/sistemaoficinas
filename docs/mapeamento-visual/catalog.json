@@ -3605,6 +3605,38 @@
       "freshness": "atual",
       "reason": null,
       "driver": "cash-entries-interface"
+    },
+    {
+      "id": "os-orcamento-interno-botao",
+      "module": "07-ordens-servico",
+      "title": "Ação de imprimir orçamento interno",
+      "description": "Ordem de serviço fictícia com ficha interna de inspeção V/X, serviços e peças para preenchimento manual.",
+      "route": "/ordens/fixture",
+      "kind": "Impressão",
+      "viewport": "desktop",
+      "status": "capturada",
+      "image": "docs/mapeamento-visual/capturas/07-ordens-servico/os-orcamento-interno-botao.png",
+      "updatedAt": "2026-12-17",
+      "commit": "4ab846615759166816eba7a6fb18371e197f8efc",
+      "freshness": "atual",
+      "reason": "Interface e PDF A4 reais gerados no Chromium, com contexto fictício e impressão isolada.",
+      "driver": "internal-order-budget-interface"
+    },
+    {
+      "id": "os-orcamento-interno-a4",
+      "module": "07-ordens-servico",
+      "title": "Ficha de orçamento interno A4",
+      "description": "Ordem de serviço fictícia com ficha interna de inspeção V/X, serviços e peças para preenchimento manual.",
+      "route": "/ordens/fixture",
+      "kind": "Impressão",
+      "viewport": "desktop",
+      "status": "capturada",
+      "image": "docs/mapeamento-visual/capturas/07-ordens-servico/os-orcamento-interno-a4.png",
+      "updatedAt": "2026-12-17",
+      "commit": "4ab846615759166816eba7a6fb18371e197f8efc",
+      "freshness": "atual",
+      "reason": "Interface e PDF A4 reais gerados no Chromium, com contexto fictício e impressão isolada.",
+      "driver": "internal-order-budget-interface"
     }
   ],
   "flows": [
