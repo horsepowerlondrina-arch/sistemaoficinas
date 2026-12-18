@@ -169,6 +169,7 @@ export function OrderView() {
               Alterar status
             </button>
           )}
+          {session.modules?.finance !== false && can(session,"finance.expenses") && <button className="button" onClick={()=>navigate(`/financeiro?order=${id}`)}>Contas de terceiros</button>}
           <IssuedDocumentActions includeShare={false} />
           {can(session,"orders.edit") && editable && (
             <button

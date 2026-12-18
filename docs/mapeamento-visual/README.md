@@ -21,6 +21,7 @@ Consulte esta pasta no repositório privado do GitHub. O índice mostra as minia
 - node scripts/test-financial-ui.mjs — valida e captura o recebimento misto com repasse e juros em desktop/mobile, com contexto fictício isolado; o artefato financial-ui fornece as imagens do driver financial-interface.
 - node scripts/test-monthly-expenses-ui.mjs — valida a configuração mensal e contas variáveis com API fictícia em desktop/mobile; artefato monthly-expenses-ui e driver monthly-expenses-interface.
 - node scripts/test-receipt-reversal-ui.mjs — confere estorno parcial, motivo obrigatório, alteração para Pix e histórico em desktop/mobile com API fictícia; artefato receipt-reversal-ui.
+- node scripts/test-cash-entries-ui.mjs — valida entradas avulsas, pagamento de contas existentes e terceiros vinculados à OS com API fictícia; artefato cash-entries-ui.
 - visual:check — confere PNGs, metadados, caminhos, estados e índices.
 - visual:index — regenera este índice e o checklist a partir do catálogo JSON.
 
@@ -28,4 +29,4 @@ Capturas que criem, editem ou finalizem registros só podem usar base PostgreSQL
 
 ## Coleta atual
 
-O acervo inclui 139 PNGs de telas reais. Consulte a data e o commit de cada entrada: as capturas originais de 22/10/2026 não registraram o commit e continuam sinalizadas. Capturas ADM-002.1 usam Chromium com respostas de API fictícias e não comprovam o backend; a integração PostgreSQL é testada separadamente no CI. Nenhuma credencial, token ou dado real deve aparecer nas imagens.
+O acervo inclui 151 PNGs de telas reais. Consulte a data e o commit de cada entrada: as capturas originais de 22/10/2026 não registraram o commit e continuam sinalizadas. Capturas ADM-002.1 usam Chromium com respostas de API fictícias e não comprovam o backend; a integração PostgreSQL é testada separadamente no CI. Nenhuma credencial, token ou dado real deve aparecer nas imagens.

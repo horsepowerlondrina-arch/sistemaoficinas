@@ -3,6 +3,34 @@ import { type Context } from "../auth/session.js";
 import { audit, id, scoped } from "./workshop.js";
 import { requireAdmin } from "./payments.js";
 import { cashAccount, recordCash, cashToday } from "./cashControl.js";
+import { requirePermission, assertOrderVisible } from "./userAccess.js";
+export async function savePayable(db: DB, ctx: Context, v: Record<string, any>, record?: string) {
+  requirePermission(ctx, "finance.expenses");
+  if (ctx.modules?.finance === false) throw Object.assign(new Error("Financeiro indisponível nesta oficina."),{status:403});
+  return transaction(db, async () => {
+    await db.lockTenantMutations?.(ctx.tenantId);
+    const old = record ? await scoped(db,"payables",ctx.tenantId,record) : null;
+    const orderId = v.order_id === undefined ? old?.order_id || null : v.order_id;
+    if (orderId) await assertOrderVisible(db,ctx,String(orderId));
+    const values = {description:v.description,supplier:v.supplier || "",category:v.category,
+      amount:v.amount,due_on:v.due_on,notes:v.notes || "",order_id:orderId};
+    const payableId = record || v.request_id || id();
+    const repeated = !record && v.request_id ? await db.prepare("SELECT * FROM payables WHERE tenant_id=? AND id=?").get(ctx.tenantId,payableId) : null;
+    if (repeated) {
+      if (!Object.entries(values).every(([k,value]) => (repeated[k] ?? null) === value))
+        throw new Error("Este pedido já cadastrou outra despesa. Confira Contas a pagar antes de repetir.");
+      return {id:payableId,repeated:true};
+    }
+    if (old && old.status !== "open") throw new Error("Somente contas em aberto podem ser editadas.");
+    if (old) await db.prepare("UPDATE payables SET description=?,supplier=?,category=?,amount=?,due_on=?,notes=?,order_id=? WHERE tenant_id=? AND id=?")
+      .run(...Object.values(values),ctx.tenantId,payableId);
+    else await db.prepare("INSERT INTO payables(description,supplier,category,amount,due_on,notes,order_id,tenant_id,id) VALUES(?,?,?,?,?,?,?,?,?)")
+      .run(...Object.values(values),ctx.tenantId,payableId);
+    if (!await audit(db,ctx,old ? "expense.updated" : "expense.created",payableId,{before:old,after:values}))
+      throw new Error("Auditoria detalhada indisponível. Conta não salva.");
+    return {id:payableId};
+  });
+}
 export const currentExpenseMonth = () => cashToday().slice(0, 7);
 export async function generateExpenses(db: DB, ctx: Context, month: string) {
   requireAdmin(ctx);
@@ -77,6 +105,13 @@ export async function payExpense(
   return await transaction(db, async () => {
     await db.lockTenantMutations?.(ctx.tenantId);
     const p = await scoped(db, "payables", ctx.tenantId, record);
+    if (p.order_id) await assertOrderVisible(db,ctx,String(p.order_id));
+    if (p.status === "paid") {
+      const movement = await db.prepare("SELECT * FROM cash_movements WHERE tenant_id=? AND origin='expense' AND source_id=?").get(ctx.tenantId,record);
+      if (movement && movement.account_id === accountId && movement.day === paidOn && movement.method === method && Number(movement.amount) === -Number(p.amount))
+        return {ok:true,repeated:true};
+      throw new Error("Esta conta já foi paga. O pagamento existente foi preservado.");
+    }
     if (p.status !== "open") throw new Error("Esta conta não está em aberto.");
     if (p.amount === null || Number(p.amount) <= 0)
       throw new Error(
@@ -95,7 +130,8 @@ export async function payExpense(
       method,
       origin: "expense",
       source_id: record,
+      source_payload: JSON.stringify({category:p.category,order_id:p.order_id || null,supplier:p.supplier,notes:p.notes}),
     });
-    await audit(db, ctx, "expense.paid", record);
+    await audit(db, ctx, "expense.paid", record, {account_id:accountId || null,paid_on:paidOn,method,amount:p.amount,order_id:p.order_id || null});
   });
 }
