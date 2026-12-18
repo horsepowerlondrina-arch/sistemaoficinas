@@ -1,0 +1,77 @@
+/* Internal, hand-written mechanic budget. The printed page is isolated from issued customer documents. */
+.internal-order-budget-print {
+  display: none;
+}
+.internal-order-budget {
+  color: #181818;
+  background: #fff;
+  font: 10pt/1.23 Arial, Helvetica, sans-serif;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.internal-order-budget h1, .internal-order-budget h2, .internal-order-budget p { margin: 0; }
+.internal-order-budget section { margin-top: 3mm; }
+.internal-order-budget h2 {
+  border: 0.6pt solid #777;
+  padding: 1.7mm 2mm;
+  font: bold 10pt/1.2 Arial, Helvetica, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: normal;
+}
+.internal-budget-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4mm;
+  border-bottom: 1pt solid #222;
+  padding-bottom: 3mm;
+  margin-bottom: 3mm;
+}
+.internal-budget-header > div { min-width: 0; }
+.internal-budget-header h1 { font: bold 19pt/1.1 Arial, Helvetica, sans-serif; margin-bottom: 1mm; }
+.internal-budget-header p { font: 9pt/1.25 Arial, Helvetica, sans-serif; }
+.internal-budget-header img { width: 51mm; height: 14mm; object-fit: contain; object-position: right center; }
+.internal-budget-header > strong { max-width: 51mm; text-align: right; font-size: 12pt; }
+.internal-budget-identification { border: 0.6pt solid #777; }
+.internal-budget-row { display: grid; grid-template-columns: 1fr 4fr 1fr; }
+.internal-budget-row.with-prism { grid-template-columns: 1fr 3fr 1fr 1fr; }
+.internal-budget-row.vehicle { grid-template-columns: 3fr 1fr 1fr 1fr; border-top: 0.45pt solid #aaa; }
+.internal-budget-row > div {
+  padding: 1.5mm 2mm;
+  min-height: 9mm;
+  min-width: 0;
+  border-right: 0.45pt solid #aaa;
+}
+.internal-budget-row > div:last-child { border-right: 0; }
+.internal-budget-row span { display: block; text-transform: uppercase; font-size: 7.5pt; margin-bottom: 0.5mm; }
+.internal-budget-row strong { font-size: 10.5pt; }
+.internal-budget-complaints > div { border: 0.6pt solid #777; border-top: 0; padding: 2mm 2.5mm 1mm; min-height: 19mm; }
+.internal-budget-complaints p { font-size: 10.5pt; white-space: pre-wrap; }
+.internal-budget-writing-line { height: 6.5mm; border-bottom: 0.45pt solid #aaa; }
+.internal-budget-legend { border: 0.6pt solid #777; border-top: 0; padding: 1.7mm 2mm; font-size: 8.4pt; }
+.internal-budget-checklist { display: grid; grid-template-columns: 1fr 1fr; border: 0.6pt solid #777; border-top: 0; }
+.internal-order-budget table { width: 100%; min-width: 0; table-layout: fixed; border-collapse: collapse; margin: 0; white-space: normal; }
+.internal-order-budget th, .internal-order-budget td { color: #181818; background: none; border: 0; padding: 0; text-align: left; font-family: Arial, Helvetica, sans-serif; }
+.internal-budget-checklist table + table { border-left: 0.6pt solid #777; }
+.internal-budget-checklist td { height: 4.55mm; border-bottom: 0.45pt solid #aaa; font-size: 8.8pt; }
+.internal-budget-checklist td:first-child { padding: 0 2mm; }
+.internal-budget-checklist td:last-child { width: 11%; border-left: 0.45pt solid #aaa; text-align: center; }
+.internal-budget-checklist tr:last-child td { border-bottom: 0; }
+.internal-budget-checkbox { display: inline-block; width: 3.3mm; height: 3.3mm; border: 0.65pt solid #333; vertical-align: middle; }
+.internal-budget-items { border: 0.6pt solid #777 !important; border-top: 0 !important; }
+.internal-budget-items th { height: 5mm; padding-left: 2mm; font-size: 8pt; font-weight: 400; }
+.internal-budget-items td { height: 6.5mm; border-top: 0.45pt solid #999; }
+.internal-budget-items th + th, .internal-budget-items td + td { border-left: 0.45pt solid #999; }
+.internal-budget-items .quantity { width: 14mm; }
+.internal-budget-items .reference { width: 43mm; }
+.internal-budget-signature { display: grid; grid-template-columns: 2fr 1.1fr; gap: 6mm; margin-top: 10mm; font-size: 9pt; }
+.internal-budget-signature div { border-top: 0.6pt solid #555; padding-top: 1mm; }
+
+@page internal-order-budget { size: A4; margin: 10mm; }
+@media print {
+  body:has(> .internal-order-budget-print) > :not(.internal-order-budget-print) { display: none !important; }
+  body:has(> .internal-order-budget-print) { margin: 0 !important; padding: 0 !important; }
+  .internal-order-budget-print { display: block !important; page: internal-order-budget; }
+  .internal-order-budget section:not(.internal-budget-complaints),
+  .internal-budget-signature { break-inside: avoid; }
+}

@@ -13,6 +13,7 @@ import { money, dateLabel, statusLabel } from "../lib/types";
 import { displayStatus } from "../lib/workflow";
 import { PageHeading, Badge, Empty, Modal, Field } from "../components/ui";
 import { ShareOrder } from "../components/ShareOrder";
+import { InternalOrderBudgetPrint } from "../components/InternalOrderBudget";
 import { vehicleDisplayModel } from "../../shared/vehicleIdentity";
 export function OrderView() {
   const { id } = useParams();
@@ -146,6 +147,24 @@ export function OrderView() {
           )}
           {session.modules?.finance !== false && can(session,"finance.expenses") && <button className="button" onClick={()=>navigate(`/financeiro?order=${id}`)}>Contas de terceiros</button>}
           <IssuedDocumentActions includeShare={false} />
+          {can(session, "orders.view") && (
+            <InternalOrderBudgetPrint
+              shop={workshopIdentity(session.tenant)}
+              number={order.number}
+              customer={displayValue(order.customer_name, customer?.name, order.guest_name)}
+              vehicle={[
+                displayValue(order.brand, vehicle?.brand),
+                displayValue(vehicleDisplayModel(vehicle), order.model, order.guest_vehicle),
+                engineVersion === "Não informado" ? "" : engineVersion,
+              ].filter(Boolean).join(" ")}
+              plate={displayValue(order.plate, vehicle?.plate, order.guest_plate)}
+              years={`${manufactureYear} / ${modelYear}`}
+              mileage={mileageLabel}
+              enteredOn={order.entered_on ? order.entered_on.slice(0, 10).split("-").reverse().join("/") : "Não informado"}
+              problem={order.problem}
+              prism={order.roof_prism_number != null || showMissingPrism ? String(order.roof_prism_number ?? "Não atribuído") : undefined}
+            />
+          )}
           {can(session,"orders.edit") && editable && (
             <button
               className="button"
