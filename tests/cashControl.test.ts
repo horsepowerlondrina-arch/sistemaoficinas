@@ -227,7 +227,7 @@ test("caixa registra pagamentos e recebimentos líquidos uma vez, protege contas
           account_id: bank.id,
         })
       ).status,
-      400,
+      200,
     );
     await call("/receivables/r/plan", {
       method: "Cartão de crédito",

@@ -120,6 +120,16 @@ jobs:
           name: monthly-expenses-ui
           path: ${{ runner.temp }}/monthly-expenses-ui
           retention-days: 14
+      - name: Cash manual entries, payable deduplication and third-party OS UI
+        run: node scripts/test-cash-entries-ui.mjs
+        timeout-minutes: 3
+      - name: Store cash manual entries evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cash-entries-ui
+          path: ${{ runner.temp }}/cash-entries-ui
+          retention-days: 14
       - name: Receipt reversal partial payment and history UI
         run: node scripts/test-receipt-reversal-ui.mjs
         timeout-minutes: 3

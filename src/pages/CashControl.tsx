@@ -1,3 +1,5 @@
+import { CashMovementForm } from "../components/CashMovementForm";
+import { can } from "../lib/userAccess";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, send } from "../lib/api";
@@ -30,6 +32,7 @@ export function CashControl() {
   const [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
+  const [movement,setMovement]=useState<"in"|"out"|null>(null);
   const [account, setAccount] = useState<Entity | null>(null),
     [adjust, setAdjust] = useState<Entity | null>(null),
     [showReport, setShowReport] = useState(false),
@@ -90,7 +93,9 @@ export function CashControl() {
       <PageHeading
         title="Controle de caixa"
         description="Saldo por conta bancária e dinheiro físico, atualizado por movimentos confirmados."
-        actions={
+        actions={<>
+          {can(session,"finance.receive") && <button className="button" disabled={!data.accounts.some(a=>a.active)} onClick={()=>{setError("");setMovement("in");}}>Registrar entrada</button>}
+          {can(session,"finance.expenses") && <button className="button" disabled={!data.accounts.some(a=>a.active)} onClick={()=>{setError("");setMovement("out");}}>Registrar saída</button>}
           <button
             className="button primary"
             onClick={() =>
@@ -106,7 +111,7 @@ export function CashControl() {
             }
           >
             Nova conta / caixa
-          </button>
+          </button></>
         }
       />
       {error && (
@@ -255,6 +260,7 @@ export function CashControl() {
           exporting={exporting}
         />
       )}
+      {movement && <CashMovementForm direction={movement} accounts={data.accounts} busy={busy} error={error} onClose={()=>setMovement(null)} onSave={v=>action(()=>send("/cash-movements",v))}/>}
       {account && (
         <Modal
           title={account.id ? "Editar conta" : "Nova conta / caixa"}
