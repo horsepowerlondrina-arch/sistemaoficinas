@@ -87,6 +87,7 @@ export function permissionForRequest(
   if (/^\/(expenses|payables|expense-templates)/.test(p))
     return read ? "finance.view" : "finance.expenses";
   if (p.startsWith("/management-results")) return "finance.profit";
+  if (p === "/cash-movements" && !read) return body.direction === "in" ? "finance.receive" : "finance.expenses";
   if (p.startsWith("/cash")) return read ? "finance.view" : "finance.policies";
   if (p.startsWith("/card-machines") || p.startsWith("/payment-settings"))
     return read ? "finance.receive" : "finance.policies";
@@ -270,8 +271,7 @@ export function userAuthorization(db: DB) {
         requirePermission(ctx, "orders.edit");
       if (
         ctx.access?.orderScope === "assigned" &&
-        (req.path.startsWith("/management-results") ||
-          req.path.startsWith("/cash-control"))
+        (req.path.startsWith("/management-results") || /^\/cash-(control|movements)/.test(req.path))
       )
         accessDenied();
       if (
