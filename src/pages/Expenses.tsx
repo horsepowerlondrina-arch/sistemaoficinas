@@ -1,7 +1,9 @@
+import { cashExpenseCategories } from "../../shared/cashCategories";
+import { PayableOrderField } from "../components/CashMovementForm";
 import { expenseAppliesToMonth } from "../../shared/expensePlanning";
 import { NumericInput } from "../components/NumericInput";
 import { useEffect, useState } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, Link, useSearchParams } from "react-router-dom";
 import {
   Plus,
   ArrowDownLeft,
@@ -35,15 +37,18 @@ export function FinanceNav() {
 }
 export function Expenses({ cash = false }: { cash?: boolean }) {
   const { data, notify } = useApp();
+  const [params]=useSearchParams();
+  const orderFilter=params.get("order") || "";
   const [records, setRecords] = useState<{
     templates: Entity[];
     payables: Entity[];
+    manual_entries?: Entity[];
   }>({ templates: [], payables: [] });
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
-    [tab, setTab] = useState("open"),
+    [tab, setTab] = useState(orderFilter?"all":"open"),
     [search, setSearch] = useState(""),
-    [month, setMonth] = useState(today().slice(0, 7));
+    [month, setMonth] = useState(orderFilter?"":today().slice(0, 7));
   const [editing, setEditing] = useState<Entity | null>(null),
     [paying, setPaying] = useState<Entity | null>(null),
     [template, setTemplate] = useState<Entity | null>(null),
@@ -76,15 +81,18 @@ export function Expenses({ cash = false }: { cash?: boolean }) {
   };
   const blank = () => ({
     id: "",
+    request_id:crypto.randomUUID(),
+    order_id:orderFilter,
     description: "",
     supplier: "",
-    category: "Fixo",
+    category: orderFilter?"Serviços de terceiros":"Outras despesas",
     amount: "",
     due_on: today(),
     notes: "",
   });
   const filtered = records.payables.filter(
     (p) =>
+      (!orderFilter || p.order_id===orderFilter) &&
       (tab === "all" ||
         (tab === "overdue"
           ? p.status === "open" && p.due_on < today()
@@ -98,6 +106,7 @@ export function Expenses({ cash = false }: { cash?: boolean }) {
     (p) => p.status === "open" && (!month || p.due_on.startsWith(month)),
   );
   const cashRows: Entity[] = [
+    ...(records.manual_entries || []).map(c=>({...c,date:c.day,signed:c.amount})),
     ...data.cash.map((c) => ({
       ...c,
       description: "Recebimento de OS",
@@ -191,6 +200,7 @@ export function Expenses({ cash = false }: { cash?: boolean }) {
           icon={<CalendarDays size={18} />}
         />
       </div>
+      {orderFilter && <p>Contas vinculadas à OS #{data.orders.find(o=>o.id===orderFilter)?.number || ""} · <Link to={`/ordens/${orderFilter}`}>Voltar à OS</Link> · <Link to="/financeiro">Ver todas as contas</Link></p>}
       <section className="panel">
         <div className="expense-toolbar">
           <div className="tabs">
@@ -363,6 +373,7 @@ export function Expenses({ cash = false }: { cash?: boolean }) {
                   <tr key={p.id}>
                     <td>
                       <strong>{p.description}</strong>
+                      {p.order_id && <small className="cell-secondary"><Link to={`/ordens/${p.order_id}`}>OS #{p.order_number}</Link></small>}
                       <small className="cell-secondary">{p.supplier}</small>
                     </td>
                     <td>{p.category}</td>
@@ -473,6 +484,7 @@ export function Expenses({ cash = false }: { cash?: boolean }) {
               ].map(([k, l]) => (
                 <Field label={l} key={k}>
                   <input
+                    list={k==="category"?"expense-categories":undefined}
                     required={k !== "supplier" && k !== "amount"}
                     type={
                       k === "amount"
@@ -490,6 +502,8 @@ export function Expenses({ cash = false }: { cash?: boolean }) {
                   />
                 </Field>
               ))}
+              <datalist id="expense-categories">{cashExpenseCategories.map(c=><option key={c} value={c}/>)}</datalist>
+              {(editing.category==="Serviços de terceiros" || editing.order_id) && <PayableOrderField value={editing.order_id || ""} onChange={order_id=>setEditing({...editing,order_id})}/>}
               <Field label="Observações" full>
                 <textarea
                   value={editing.notes}

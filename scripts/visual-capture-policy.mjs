@@ -5,7 +5,7 @@ export const dedicatedDrivers = new Set([
   "kanban-whatsapp-interface",
   "order-keyword-search-interface",
   "csp-enforcement-interface", "monthly-expenses-interface", "stripe-interface", "financial-interface",
-  "receipt-reversal-interface", "operational-reports-interface", "self-service-interface", "admin-interface",
+  "cash-entries-interface", "receipt-reversal-interface", "operational-reports-interface", "self-service-interface", "admin-interface",
   "ops004-interface", "checklist-photo-interface", "agenda-interface", "people-register-interface", "audit-followup-interface",
 ]);
 export function isGenericCapture(entry) {
