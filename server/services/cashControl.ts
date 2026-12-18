@@ -115,6 +115,7 @@ export async function saveCashAccount(
 ) {
   requireAdmin(ctx);
   return transaction(db, async () => {
+    await db.lockTenantMutations?.(ctx.tenantId);
     if (v.opening_on > cashToday())
       throw new Error("O início do controle não pode ser futuro.");
     if (!record && v.request_id) {

@@ -582,6 +582,22 @@ Pesquisa por pastilha restaurada ao voltar dos detalhes de uma OS fictícia, com
 
 Estado: capturada · desktop · captura 2026-12-17 · commit de origem: 7646354877ae22faf82834aa5f792a51416f525c · [arquivo completo](./capturas/07-ordens-servico/os-keyword-kanban.png)
 
+### Acesso às contas de terceiros pela OS
+
+Tela real da OS com navegação para as contas vinculadas; sessão e API fictícias.
+
+[![Acesso às contas de terceiros pela OS](./capturas/07-ordens-servico/cash-entries-order-view-desktop.png)](./capturas/07-ordens-servico/cash-entries-order-view-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: 1df9c8d31f2d158241e52283ded7b4d25db33fbc · [arquivo completo](./capturas/07-ordens-servico/cash-entries-order-view-desktop.png)
+
+### Acesso às contas de terceiros pela OS
+
+Tela real da OS com navegação para as contas vinculadas; sessão e API fictícias.
+
+[![Acesso às contas de terceiros pela OS](./capturas/07-ordens-servico/cash-entries-order-view-mobile.png)](./capturas/07-ordens-servico/cash-entries-order-view-mobile.png)
+
+Estado: capturada · mobile · captura 2026-12-17 · commit de origem: 1df9c8d31f2d158241e52283ded7b4d25db33fbc · [arquivo completo](./capturas/07-ordens-servico/cash-entries-order-view-mobile.png)
+
 ## 08 — Financeiro
 
 Contas, caixa, recebíveis e relatórios.
@@ -817,6 +833,86 @@ Componente real com respostas fictícias: estorno parcial, nova forma de recebim
 [![Histórico auditável de estornos](./capturas/08-financeiro/receipt-reversal-history-mobile.png)](./capturas/08-financeiro/receipt-reversal-history-mobile.png)
 
 Estado: capturada · mobile · captura 2026-12-17 · commit de origem: f5eec2363ec937f8c241260337ec3381ceecdc14 · [arquivo completo](./capturas/08-financeiro/receipt-reversal-history-mobile.png)
+
+### Caixa com entradas e saídas avulsas
+
+Componentes reais com API fictícia: entrada, saída, aviso de duplicidade e conta vinculada à OS; PostgreSQL validado separadamente no CI.
+
+[![Caixa com entradas e saídas avulsas](./capturas/08-financeiro/cash-entries-main-desktop.png)](./capturas/08-financeiro/cash-entries-main-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: 1df9c8d31f2d158241e52283ded7b4d25db33fbc · [arquivo completo](./capturas/08-financeiro/cash-entries-main-desktop.png)
+
+### Entrada avulsa com categoria
+
+Componentes reais com API fictícia: entrada, saída, aviso de duplicidade e conta vinculada à OS; PostgreSQL validado separadamente no CI.
+
+[![Entrada avulsa com categoria](./capturas/08-financeiro/cash-entries-in-desktop.png)](./capturas/08-financeiro/cash-entries-in-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: 1df9c8d31f2d158241e52283ded7b4d25db33fbc · [arquivo completo](./capturas/08-financeiro/cash-entries-in-desktop.png)
+
+### Pagamento de conta existente pelo Caixa
+
+Componentes reais com API fictícia: entrada, saída, aviso de duplicidade e conta vinculada à OS; PostgreSQL validado separadamente no CI.
+
+[![Pagamento de conta existente pelo Caixa](./capturas/08-financeiro/cash-entries-existing-desktop.png)](./capturas/08-financeiro/cash-entries-existing-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: 1df9c8d31f2d158241e52283ded7b4d25db33fbc · [arquivo completo](./capturas/08-financeiro/cash-entries-existing-desktop.png)
+
+### Despesa de terceiros vinculada à OS
+
+Componentes reais com API fictícia: entrada, saída, aviso de duplicidade e conta vinculada à OS; PostgreSQL validado separadamente no CI.
+
+[![Despesa de terceiros vinculada à OS](./capturas/08-financeiro/cash-entries-third-desktop.png)](./capturas/08-financeiro/cash-entries-third-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: 1df9c8d31f2d158241e52283ded7b4d25db33fbc · [arquivo completo](./capturas/08-financeiro/cash-entries-third-desktop.png)
+
+### Contas a pagar filtradas pela OS
+
+Componentes reais com API fictícia: entrada, saída, aviso de duplicidade e conta vinculada à OS; PostgreSQL validado separadamente no CI.
+
+[![Contas a pagar filtradas pela OS](./capturas/08-financeiro/cash-entries-payables-desktop.png)](./capturas/08-financeiro/cash-entries-payables-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: 1df9c8d31f2d158241e52283ded7b4d25db33fbc · [arquivo completo](./capturas/08-financeiro/cash-entries-payables-desktop.png)
+
+### Caixa com entradas e saídas avulsas
+
+Componentes reais com API fictícia: entrada, saída, aviso de duplicidade e conta vinculada à OS; PostgreSQL validado separadamente no CI.
+
+[![Caixa com entradas e saídas avulsas](./capturas/08-financeiro/cash-entries-main-mobile.png)](./capturas/08-financeiro/cash-entries-main-mobile.png)
+
+Estado: capturada · mobile · captura 2026-12-17 · commit de origem: 1df9c8d31f2d158241e52283ded7b4d25db33fbc · [arquivo completo](./capturas/08-financeiro/cash-entries-main-mobile.png)
+
+### Entrada avulsa com categoria
+
+Componentes reais com API fictícia: entrada, saída, aviso de duplicidade e conta vinculada à OS; PostgreSQL validado separadamente no CI.
+
+[![Entrada avulsa com categoria](./capturas/08-financeiro/cash-entries-in-mobile.png)](./capturas/08-financeiro/cash-entries-in-mobile.png)
+
+Estado: capturada · mobile · captura 2026-12-17 · commit de origem: 1df9c8d31f2d158241e52283ded7b4d25db33fbc · [arquivo completo](./capturas/08-financeiro/cash-entries-in-mobile.png)
+
+### Pagamento de conta existente pelo Caixa
+
+Componentes reais com API fictícia: entrada, saída, aviso de duplicidade e conta vinculada à OS; PostgreSQL validado separadamente no CI.
+
+[![Pagamento de conta existente pelo Caixa](./capturas/08-financeiro/cash-entries-existing-mobile.png)](./capturas/08-financeiro/cash-entries-existing-mobile.png)
+
+Estado: capturada · mobile · captura 2026-12-17 · commit de origem: 1df9c8d31f2d158241e52283ded7b4d25db33fbc · [arquivo completo](./capturas/08-financeiro/cash-entries-existing-mobile.png)
+
+### Despesa de terceiros vinculada à OS
+
+Componentes reais com API fictícia: entrada, saída, aviso de duplicidade e conta vinculada à OS; PostgreSQL validado separadamente no CI.
+
+[![Despesa de terceiros vinculada à OS](./capturas/08-financeiro/cash-entries-third-mobile.png)](./capturas/08-financeiro/cash-entries-third-mobile.png)
+
+Estado: capturada · mobile · captura 2026-12-17 · commit de origem: 1df9c8d31f2d158241e52283ded7b4d25db33fbc · [arquivo completo](./capturas/08-financeiro/cash-entries-third-mobile.png)
+
+### Contas a pagar filtradas pela OS
+
+Componentes reais com API fictícia: entrada, saída, aviso de duplicidade e conta vinculada à OS; PostgreSQL validado separadamente no CI.
+
+[![Contas a pagar filtradas pela OS](./capturas/08-financeiro/cash-entries-payables-mobile.png)](./capturas/08-financeiro/cash-entries-payables-mobile.png)
+
+Estado: capturada · mobile · captura 2026-12-17 · commit de origem: 1df9c8d31f2d158241e52283ded7b4d25db33fbc · [arquivo completo](./capturas/08-financeiro/cash-entries-payables-mobile.png)
 
 ## 09 — Cadastros e serviços
 

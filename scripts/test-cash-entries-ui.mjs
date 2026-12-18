@@ -15,7 +15,7 @@ writeFileSync(
 );
 writeFileSync(
   files[1],
-  `import React from 'react';import{createRoot}from'react-dom/client';import{MemoryRouter}from'react-router-dom';import{AppContext}from'./src/lib/context';import{CashControl}from'./src/pages/CashControl';import{Expenses}from'./src/pages/Expenses';import'./src/styles.css';const expense=new URLSearchParams(location.search).has('expenses');const ctx={data:{orders:[{id:'order',number:1001,status:'open'}],cash:[],cash_accounts:[{id:'account',name:'Conta fictícia',active:1}]},session:{role:new URLSearchParams(location.search).has('denied')?'operator':'owner',tenant:{id:'fictional',name:'Oficina fictícia'}},notify:()=>{},refresh:async()=>{}};createRoot(document.getElementById('root')!).render(<MemoryRouter initialEntries={[expense?'/financeiro?order=order':'/financeiro/caixa']}><AppContext.Provider value={ctx as any}><main style={{padding:24,maxWidth:1200,margin:'auto'}}>{expense?<Expenses/>:<CashControl/>}</main></AppContext.Provider></MemoryRouter>);`,
+  `import React from 'react';import{createRoot}from'react-dom/client';import{MemoryRouter,Routes,Route}from'react-router-dom';import{AppContext}from'./src/lib/context';import{CashControl}from'./src/pages/CashControl';import{Expenses}from'./src/pages/Expenses';import{OrderView}from'./src/pages/OrderView';import'./src/styles.css';const expense=new URLSearchParams(location.search).has('expenses');const orderView=new URLSearchParams(location.search).has('order-view');const ctx={data:{orders:[{id:'order',number:1001,status:'open',kind:'order',entered_on:'2026-12-17',due_on:'2026-12-17',total:10001,discount:0,items:[],notes:'',problem:''}],customers:[],vehicles:[],professionals:[],receivables:[],installments:[],cash:[],cash_accounts:[{id:'account',name:'Conta fictícia',active:1}]},session:{role:new URLSearchParams(location.search).has('denied')?'operator':'owner',tenant:{id:'fictional',name:'Oficina fictícia'}},notify:()=>{},refresh:async()=>{}};createRoot(document.getElementById('root')!).render(<MemoryRouter initialEntries={[orderView?'/ordens/order':expense?'/financeiro?order=order':'/financeiro/caixa']}><AppContext.Provider value={ctx as any}><main style={{padding:24,maxWidth:1200,margin:'auto'}}>{orderView?<Routes><Route path='/ordens/:id' element={<OrderView/>}/><Route path='/financeiro' element={<Expenses/>}/></Routes>:expense?<Expenses/>:<CashControl/>}</main></AppContext.Provider></MemoryRouter>);`,
 );
 const server = spawn(
   process.execPath,
@@ -77,6 +77,7 @@ try {
     await page.route("**/api/**", async (route) => {
       const req = route.request(),
         path = new URL(req.url()).pathname;
+      if (path === "/api/documents/order/order") return route.fulfill({json:{legacy:false,revisions:[]}});
       if (path === "/api/cash-control")
         return route.fulfill({
           json: {
@@ -245,6 +246,11 @@ try {
       path: resolve(output, `cash-entries-payables-${viewport}.png`),
       fullPage: true,
     });
+    await page.goto("http://127.0.0.1:5193/cash-entries-fixture.html?order-view=1");
+    await expect(page.getByRole('button',{name:'Contas de terceiros',exact:true})).toBeVisible();
+    await page.screenshot({path:resolve(output,`cash-entries-order-view-${viewport}.png`),fullPage:true});
+    await page.getByRole('button',{name:'Contas de terceiros',exact:true}).click();
+    await expect(page.getByRole('link',{name:'OS #1001',exact:true})).toBeVisible();
     await page.goto("http://127.0.0.1:5193/cash-entries-fixture.html?denied=1");
     await expect(
       page
