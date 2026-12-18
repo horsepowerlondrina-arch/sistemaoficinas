@@ -187,3 +187,11 @@ test("prism warning appears for vehicles at the workshop when enabled", () => {
   assert.doesNotMatch(renderOrder(baseOrder(), {}), /Prisma não atribuído/);
   assert.match(renderOrder(baseOrder({ roof_prism_number: 7 }), enabled), /Prisma<\/span><strong>7/);
 });
+
+test("internal budget is available to the workshop mechanic and uses its own operation", () => {
+  assert.match(renderOrder(baseOrder(), { role: "operator" }), /Imprimir orçamento interno/);
+  assert.doesNotMatch(
+    renderOrder(baseOrder(), { permissions: { "orders.view": false } }),
+    /Imprimir orçamento interno/,
+  );
+});
