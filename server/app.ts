@@ -1,3 +1,4 @@
+import { registerCashMovement } from "./services/cashEntries.js";
 import { reverseReceipt, receiptReversalHistory } from "./services/receiptReversal.js";
 import { configuredWhatsAppWebhook } from "./whatsappWebhookConfig.js";
 import { mountCspReports } from "./cspReports.js";
@@ -31,7 +32,7 @@ import { listProductCategories, saveProductCategory, removeProductCategory, vali
 import { listAppointments, getAppointment, createAppointment, cancelAppointment } from "./services/appointments.js";
 import { assertUniqueService } from "./services/serviceCatalog.js";
 import { createProductBatch } from "./services/productBatch.js";
-import { generateExpenses, payExpense, currentExpenseMonth } from "./services/expenses.js";
+import { generateExpenses, payExpense, savePayable, currentExpenseMonth } from "./services/expenses.js";
 import { createShare, openOrderShare, readShare } from "./services/sharing.js";
 import {
   addChecklistPhoto,
@@ -746,13 +747,14 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
   app.get("/api/expenses", async (_req, res) => {
     const t = res.locals.context.tenantId;
     res.json({
+      manual_entries: await db.prepare("SELECT * FROM cash_movements WHERE tenant_id=? AND origin='receipt' AND source_id LIKE 'manual-entry:%'").all(t),
       templates: await db
         .prepare(
           "SELECT * FROM expense_templates WHERE tenant_id=? AND deleted_at IS NULL ORDER BY category,description",
         )
         .all(t),
       payables: await db
-        .prepare("SELECT * FROM payables WHERE tenant_id=? ORDER BY due_on")
+        .prepare("SELECT p.*,o.number order_number FROM payables p LEFT JOIN orders o ON o.tenant_id=p.tenant_id AND o.id=p.order_id WHERE p.tenant_id=? ORDER BY p.due_on")
         .all(t),
     });
   });
@@ -763,53 +765,14 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
     amount: integer.refine((v) => v > 0).nullable(),
     due_on: date,
     notes: text,
+    order_id: z.string().min(1).nullable().optional(),
+    request_id: z.string().uuid().optional(),
   });
   app.post("/api/payables", async (req, res) => {
-    const ctx: Context = res.locals.context;
-    const value = expenseSchema.parse(req.body),
-      record = id();
-    await db
-      .prepare(
-        "INSERT INTO payables(id,tenant_id,description,supplier,category,amount,due_on,notes) VALUES(?,?,?,?,?,?,?,?)",
-      )
-      .run(
-        record,
-        ctx.tenantId,
-        value.description,
-        value.supplier,
-        value.category,
-        value.amount,
-        value.due_on,
-        value.notes,
-      );
-    await audit(db, ctx, "expense.created", record);
-    res.json({ id: record });
+    res.json(await savePayable(db,res.locals.context,expenseSchema.parse(req.body)));
   });
   app.put("/api/payables/:id", async (req, res) => {
-    const ctx: Context = res.locals.context;
-    await transaction(db, async () => {
-    await db.lockTenantMutations?.(ctx.tenantId);
-    const p = await scoped(db, "payables", ctx.tenantId, String(req.params.id));
-    if (p.status !== "open")
-      throw new Error("Somente contas em aberto podem ser editadas.");
-    const v = expenseSchema.parse(req.body);
-    await db
-      .prepare(
-        "UPDATE payables SET description=?,supplier=?,category=?,amount=?,due_on=?,notes=? WHERE tenant_id=? AND id=?",
-      )
-      .run(
-        v.description,
-        v.supplier,
-        v.category,
-        v.amount,
-        v.due_on,
-        v.notes,
-        ctx.tenantId,
-        p.id,
-      );
-    await audit(db, ctx, "expense.updated", p.id, { before: p, after: v });
-    });
-    res.json({ ok: true });
+    res.json(await savePayable(db,res.locals.context,expenseSchema.parse(req.body),String(req.params.id)));
   });
   app.post("/api/payables/:id/pay", async (req, res) => {
     const value = z
@@ -1015,6 +978,9 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
       ),
     ),
   );
+  app.post("/api/cash-movements", async (req,res) => {
+    res.status(201).json(await registerCashMovement(db,res.locals.context,req.body));
+  });
   app.post("/api/cash-adjustments", async (req, res) =>
     res.json(
       await adjustCash(

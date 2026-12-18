@@ -24,12 +24,14 @@ export function cashWorkbook(report: CashReport, company: string) {
     },
     {
       name: "Movimentos",
-      widths: [14, 25, 45, 18, 18, 16, 16, 18, 18],
+      widths: [14, 25, 45, 30, 12, 18, 18, 16, 16, 18, 18],
       rows: [
         [
           "Data",
           "Conta",
           "Descrição",
+          "Categoria",
+          "OS",
           "Forma",
           "Tipo",
           "Bruto recebido",
@@ -41,6 +43,8 @@ export function cashWorkbook(report: CashReport, company: string) {
           m.day,
           m.account_name || "",
           m.description,
+          m.category || "",
+          m.order_number ? String(m.order_number) : "",
           m.method,
           m.origin === "opening"
             ? "Implantação"
