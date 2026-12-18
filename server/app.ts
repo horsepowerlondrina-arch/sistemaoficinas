@@ -1,3 +1,4 @@
+import { reverseReceipt, receiptReversalHistory } from "./services/receiptReversal.js";
 import {readUserAccess,requirePermission} from './services/userAccess.js';
 import {employeePublicRoutes,workshopUserRoutes} from './workshopUserRoutes.js';
 import {userAuthorization,redactResponse} from './auth/userAuthorization.js';
@@ -1399,6 +1400,13 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
     await audit(db, res.locals.context, "payment_settings.updated", res.locals.context.tenantId);
     });
     res.json({ ok: true });
+  });
+  app.post("/api/receivables/:id/reverse", async (req,res) => {
+    const input=z.object({reason:z.string().trim().min(10).max(500),request_id:z.string().uuid()}).parse(req.body);
+    res.json(await reverseReceipt(db,res.locals.context,String(req.params.id),input.reason,input.request_id));
+  });
+  app.get("/api/orders/:id/receipt-reversals", async (req,res) => {
+    res.json({history:await receiptReversalHistory(db,res.locals.context,String(req.params.id))});
   });
   app.post("/api/receivables/:id/preview", async (req, res) => {
     const r = await scoped(

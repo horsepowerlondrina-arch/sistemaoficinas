@@ -110,7 +110,7 @@ export async function updateReceivableDiscount(
   input: ReceiptDiscountInput,
 ) {
   requireAdmin(ctx);
-  return transaction(db, () => persistReceivableDiscount(db, ctx, record, input));
+  return transaction(db, async () => { await db.lockTenantMutations?.(ctx.tenantId); return persistReceivableDiscount(db, ctx, record, input); });
 }
 
 export async function configurePlan(
@@ -122,6 +122,7 @@ export async function configurePlan(
 ) {
   requireAdmin(ctx);
   return await transaction(db, async () => {
+    await db.lockTenantMutations?.(ctx.tenantId);
     if (discount) await persistReceivableDiscount(db, ctx, record, discount);
     const r = await scoped(db, "receivables", ctx.tenantId, record);
     if (
@@ -203,6 +204,7 @@ export async function settleInstallment(
 ) {
   requireAdmin(ctx);
   return await transaction(db, async () => {
+    await db.lockTenantMutations?.(ctx.tenantId);
     const part = await scoped(db, "payment_installments", ctx.tenantId, record);
     if (part.method === "Cartão de crédito")
       return settleCredit(db, ctx, String(part.receivable_id), accountId);
@@ -291,6 +293,7 @@ export async function settleCredit(
 ) {
   requireAdmin(ctx);
   return transaction(db, async () => {
+    await db.lockTenantMutations?.(ctx.tenantId);
     const receivable = await scoped(db, "receivables", ctx.tenantId, record);
     if (
       !["Cartão de crédito", "Misto"].includes(receivable.method) ||

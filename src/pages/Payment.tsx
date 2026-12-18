@@ -1,3 +1,5 @@
+import { can } from "../lib/userAccess";
+import { ReceiptReversalHistory } from "../components/ReceiptReversalHistory";
 import { useCardMachines, CardMachineChoice } from "../components/CardMachines";
 import { selectCardMachine } from "../../shared/cardMachines";
 import { nextBankingDay } from "../../shared/bankingDays";
@@ -21,7 +23,9 @@ const methods = [
 ];
 export function Payment() {
   const { id } = useParams();
-  const { data, refresh, notify } = useApp();
+  const { data, session, refresh, notify } = useApp();
+  const canReverse = !!session && session.modules?.finance !== false && can(session,"finance.reverse");
+  const [reversing,setReversing]=useState(false),[reversalReason,setReversalReason]=useState(""),[reversalRequest,setReversalRequest]=useState("");
   const navigate = useNavigate();
   const {machines,error:machineError,reload:reloadMachines}=useCardMachines();
   const [editingPlan, setEditingPlan] = useState(false);
@@ -124,7 +128,7 @@ export function Payment() {
   },[machines,r?.plan_configured]);
   if (!r)
     return (
-      <Empty
+      <><Empty
         title="Nenhum valor a receber"
         description="Esta OS ainda não foi finalizada ou não possui saldo para cobrança."
         action={
@@ -132,7 +136,7 @@ export function Payment() {
             Voltar à OS
           </button>
         }
-      />
+      />{canReverse && id && <ReceiptReversalHistory orderId={id}/>}</>
     );
   const parts = data.installments
     .filter((p) => p.receivable_id === r.id)
@@ -211,6 +215,10 @@ export function Payment() {
         title={`Receber OS #${r.order_number}`}
         description={r.customer_name}
       />
+      {canReverse && <div className="action-row receipt-section">
+        {hasRegisteredPayment && <button className="button danger" disabled={busy} onClick={()=>{setReversalReason("");setReversalRequest(crypto.randomUUID());setReversing(true);}}>Estornar recebimentos</button>}
+        {id && <ReceiptReversalHistory orderId={id}/>}
+      </div>}
       <section className="panel work-order-section receipt-panel">
         {!!r.plan_configured && parts.filter((p,i,rows)=>p.machine_name&&rows.findIndex(x=>x.machine_id===p.machine_id&&x.method===p.method)===i).map(p=><p key={p.id}>Máquina: {p.machine_name} · {p.machine_operator} · {p.method} · {p.installment_count}x · Taxa utilizada: {(Number(p.card_fee_bps)/100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</p>)}
         {error && <div className="error-box" role="alert">{error}</div>}
@@ -456,6 +464,13 @@ export function Payment() {
           <p className="muted">Não há saldo a receber enquanto o total da OS permanecer zerado.</p>
         </section>
       )}
+      {reversing && <Modal title="Estornar recebimentos da OS?" onClose={()=>!busy&&setReversing(false)}>
+        <div className="modal-body"><p>Os recebimentos confirmados desta OS serão estornados, inclusive os parciais. O histórico será preservado e o registro no caixa será compensado.</p><p>Depois você poderá alterar as condições de pagamento ou voltar à OS para reabri-la. Uma devolução real ao cliente deve ser feita separadamente.</p>
+        <Field label="Motivo do estorno"><textarea value={reversalReason} minLength={10} maxLength={500} onChange={e=>setReversalReason(e.target.value)} /></Field>
+        {error&&<p role="alert">{error}</p>}</div>
+        <div className="modal-footer"><button className="button" disabled={busy} onClick={()=>setReversing(false)}>Voltar</button>
+        <button className="button danger" disabled={busy||reversalReason.trim().length<10} onClick={async()=>{if(busy)return;setBusy(true);setError("");try{await send(`/receivables/${r.id}/reverse`,{reason:reversalReason.trim(),request_id:reversalRequest});await refresh();setReversing(false);setEditingPlan(false);setMixed(false);notify("Recebimentos estornados. Você pode alterar o pagamento ou reabrir a OS.");}catch(e){setError((e as Error).message);}finally{setBusy(false);}}}>Confirmar estorno</button></div>
+      </Modal>}
       {confirm && (
         <Modal
           title={confirm.is_credit ? "Confirmar recebimento total do cartão?" : `Confirmar recebimento de ${confirm.method}?`}

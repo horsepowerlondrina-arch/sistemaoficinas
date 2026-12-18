@@ -600,7 +600,7 @@ async function reverseCompletedOrder(db: DB, ctx: Context, order: Row) {
       .get(ctx.tenantId, receivable.id);
     if (receivable.status === "paid" || paidInstallment || cashEntry)
       throw new Error(
-        "Esta OS já possui recebimento confirmado. O estorno desses recebimentos ainda não está disponível no Financeiro. A reabertura foi bloqueada e o histórico foi preservado.",
+        "Esta OS já possui recebimento confirmado. Estorne os recebimentos na tela de recebimento do Financeiro antes de reabrir. A reabertura foi bloqueada e o histórico foi preservado.",
       );
     await db
       .prepare(
@@ -636,6 +636,7 @@ export async function transitionOrder(
   dueOn?: string,
 ) {
   return await transaction(db, async () => {
+    await db.lockTenantMutations?.(ctx.tenantId);
     const warnings: string[] = [];
     const order = await scoped(db, "orders", ctx.tenantId, record);
     if (order.status === status)
