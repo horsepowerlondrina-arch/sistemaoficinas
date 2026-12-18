@@ -680,7 +680,7 @@ Formulário real com OS fictícia dividida em duas formas. A regressão confirma
 
 [![Excluir forma de pagamento na OS](./capturas/08-financeiro/financeiro-remover-forma-desktop.png)](./capturas/08-financeiro/financeiro-remover-forma-desktop.png)
 
-Estado: capturada · desktop · captura 2026-12-10 · commit de origem: d9fc9a3a000a35b565fe1201c8c3aca854867254 · [arquivo completo](./capturas/08-financeiro/financeiro-remover-forma-desktop.png)
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: f5eec2363ec937f8c241260337ec3381ceecdc14 · [arquivo completo](./capturas/08-financeiro/financeiro-remover-forma-desktop.png)
 
 ### Excluir forma de pagamento na OS
 
@@ -688,7 +688,7 @@ Formulário real com OS fictícia dividida em duas formas. A regressão confirma
 
 [![Excluir forma de pagamento na OS](./capturas/08-financeiro/financeiro-remover-forma-mobile.png)](./capturas/08-financeiro/financeiro-remover-forma-mobile.png)
 
-Estado: capturada · mobile · captura 2026-12-10 · commit de origem: d9fc9a3a000a35b565fe1201c8c3aca854867254 · [arquivo completo](./capturas/08-financeiro/financeiro-remover-forma-mobile.png)
+Estado: capturada · mobile · captura 2026-12-17 · commit de origem: f5eec2363ec937f8c241260337ec3381ceecdc14 · [arquivo completo](./capturas/08-financeiro/financeiro-remover-forma-mobile.png)
 
 ### Repasse de taxa no pagamento misto
 
@@ -696,7 +696,7 @@ Componente real de recebimento com dados fictícios e snapshots salvos. Taxa rep
 
 [![Repasse de taxa no pagamento misto](./capturas/08-financeiro/financeiro-misto-pass-desktop.png)](./capturas/08-financeiro/financeiro-misto-pass-desktop.png)
 
-Estado: capturada · desktop · captura 2026-11-14 · commit de origem: 28bfbfc5bcdaf0b21768a2f025de5b2f23430424 · [arquivo completo](./capturas/08-financeiro/financeiro-misto-pass-desktop.png)
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: f5eec2363ec937f8c241260337ec3381ceecdc14 · [arquivo completo](./capturas/08-financeiro/financeiro-misto-pass-desktop.png)
 
 ### Repasse de taxa no pagamento misto
 
@@ -704,7 +704,7 @@ Componente real de recebimento com dados fictícios e snapshots salvos. Taxa rep
 
 [![Repasse de taxa no pagamento misto](./capturas/08-financeiro/financeiro-misto-pass-mobile.png)](./capturas/08-financeiro/financeiro-misto-pass-mobile.png)
 
-Estado: capturada · mobile · captura 2026-11-14 · commit de origem: 28bfbfc5bcdaf0b21768a2f025de5b2f23430424 · [arquivo completo](./capturas/08-financeiro/financeiro-misto-pass-mobile.png)
+Estado: capturada · mobile · captura 2026-12-17 · commit de origem: f5eec2363ec937f8c241260337ec3381ceecdc14 · [arquivo completo](./capturas/08-financeiro/financeiro-misto-pass-mobile.png)
 
 ### Repasse e juros no pagamento misto
 
@@ -712,7 +712,7 @@ Componente real de recebimento com dados fictícios e snapshots salvos. Taxa rep
 
 [![Repasse e juros no pagamento misto](./capturas/08-financeiro/financeiro-misto-pass-interest-desktop.png)](./capturas/08-financeiro/financeiro-misto-pass-interest-desktop.png)
 
-Estado: capturada · desktop · captura 2026-11-14 · commit de origem: 28bfbfc5bcdaf0b21768a2f025de5b2f23430424 · [arquivo completo](./capturas/08-financeiro/financeiro-misto-pass-interest-desktop.png)
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: f5eec2363ec937f8c241260337ec3381ceecdc14 · [arquivo completo](./capturas/08-financeiro/financeiro-misto-pass-interest-desktop.png)
 
 ### Repasse e juros no pagamento misto
 
@@ -720,7 +720,7 @@ Componente real de recebimento com dados fictícios e snapshots salvos. Taxa rep
 
 [![Repasse e juros no pagamento misto](./capturas/08-financeiro/financeiro-misto-pass-interest-mobile.png)](./capturas/08-financeiro/financeiro-misto-pass-interest-mobile.png)
 
-Estado: capturada · mobile · captura 2026-11-14 · commit de origem: 28bfbfc5bcdaf0b21768a2f025de5b2f23430424 · [arquivo completo](./capturas/08-financeiro/financeiro-misto-pass-interest-mobile.png)
+Estado: capturada · mobile · captura 2026-12-17 · commit de origem: f5eec2363ec937f8c241260337ec3381ceecdc14 · [arquivo completo](./capturas/08-financeiro/financeiro-misto-pass-interest-mobile.png)
 
 ### Conta variável com valor a informar
 
@@ -769,6 +769,54 @@ Componente real com dados fictícios e API simulada; pagamento bloqueado até pr
 [![Cadastro de gasto recorrente](./capturas/08-financeiro/monthly-config-mobile.png)](./capturas/08-financeiro/monthly-config-mobile.png)
 
 Estado: capturada · mobile · captura 2026-11-15 · commit de origem: 3c5af9c0e3099d28bb33dcd327202680744e1985 · [arquivo completo](./capturas/08-financeiro/monthly-config-mobile.png)
+
+### Recebimento parcial com ação de estorno
+
+Componente real com respostas fictícias: estorno parcial, nova forma de recebimento e histórico, sem operações financeiras reais.
+
+[![Recebimento parcial com ação de estorno](./capturas/08-financeiro/receipt-reversal-partial-desktop.png)](./capturas/08-financeiro/receipt-reversal-partial-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: f5eec2363ec937f8c241260337ec3381ceecdc14 · [arquivo completo](./capturas/08-financeiro/receipt-reversal-partial-desktop.png)
+
+### Confirmação de estorno com motivo
+
+Componente real com respostas fictícias: estorno parcial, nova forma de recebimento e histórico, sem operações financeiras reais.
+
+[![Confirmação de estorno com motivo](./capturas/08-financeiro/receipt-reversal-confirm-desktop.png)](./capturas/08-financeiro/receipt-reversal-confirm-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: f5eec2363ec937f8c241260337ec3381ceecdc14 · [arquivo completo](./capturas/08-financeiro/receipt-reversal-confirm-desktop.png)
+
+### Histórico auditável de estornos
+
+Componente real com respostas fictícias: estorno parcial, nova forma de recebimento e histórico, sem operações financeiras reais.
+
+[![Histórico auditável de estornos](./capturas/08-financeiro/receipt-reversal-history-desktop.png)](./capturas/08-financeiro/receipt-reversal-history-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: f5eec2363ec937f8c241260337ec3381ceecdc14 · [arquivo completo](./capturas/08-financeiro/receipt-reversal-history-desktop.png)
+
+### Recebimento parcial com ação de estorno
+
+Componente real com respostas fictícias: estorno parcial, nova forma de recebimento e histórico, sem operações financeiras reais.
+
+[![Recebimento parcial com ação de estorno](./capturas/08-financeiro/receipt-reversal-partial-mobile.png)](./capturas/08-financeiro/receipt-reversal-partial-mobile.png)
+
+Estado: capturada · mobile · captura 2026-12-17 · commit de origem: f5eec2363ec937f8c241260337ec3381ceecdc14 · [arquivo completo](./capturas/08-financeiro/receipt-reversal-partial-mobile.png)
+
+### Confirmação de estorno com motivo
+
+Componente real com respostas fictícias: estorno parcial, nova forma de recebimento e histórico, sem operações financeiras reais.
+
+[![Confirmação de estorno com motivo](./capturas/08-financeiro/receipt-reversal-confirm-mobile.png)](./capturas/08-financeiro/receipt-reversal-confirm-mobile.png)
+
+Estado: capturada · mobile · captura 2026-12-17 · commit de origem: f5eec2363ec937f8c241260337ec3381ceecdc14 · [arquivo completo](./capturas/08-financeiro/receipt-reversal-confirm-mobile.png)
+
+### Histórico auditável de estornos
+
+Componente real com respostas fictícias: estorno parcial, nova forma de recebimento e histórico, sem operações financeiras reais.
+
+[![Histórico auditável de estornos](./capturas/08-financeiro/receipt-reversal-history-mobile.png)](./capturas/08-financeiro/receipt-reversal-history-mobile.png)
+
+Estado: capturada · mobile · captura 2026-12-17 · commit de origem: f5eec2363ec937f8c241260337ec3381ceecdc14 · [arquivo completo](./capturas/08-financeiro/receipt-reversal-history-mobile.png)
 
 ## 09 — Cadastros e serviços
 

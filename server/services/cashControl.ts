@@ -186,6 +186,7 @@ export async function saveCashAccount(
 export async function adjustCash(db: DB, ctx: Context, v: Row) {
   requireAdmin(ctx);
   return transaction(db, async () => {
+    await db.lockTenantMutations?.(ctx.tenantId);
     const payload = JSON.stringify({
       account_id: v.account_id,
       target_balance: v.target_balance,
