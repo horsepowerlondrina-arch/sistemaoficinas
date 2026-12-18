@@ -598,6 +598,22 @@ Tela real da OS com navegação para as contas vinculadas; sessão e API fictíc
 
 Estado: capturada · mobile · captura 2026-12-17 · commit de origem: 1df9c8d31f2d158241e52283ded7b4d25db33fbc · [arquivo completo](./capturas/07-ordens-servico/cash-entries-order-view-mobile.png)
 
+### Ação de imprimir orçamento interno
+
+Ordem de serviço fictícia com ficha interna de inspeção V/X, serviços e peças para preenchimento manual.
+
+[![Ação de imprimir orçamento interno](./capturas/07-ordens-servico/os-orcamento-interno-botao.png)](./capturas/07-ordens-servico/os-orcamento-interno-botao.png)
+
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: 4ab846615759166816eba7a6fb18371e197f8efc · [arquivo completo](./capturas/07-ordens-servico/os-orcamento-interno-botao.png)
+
+### Ficha de orçamento interno A4
+
+Ordem de serviço fictícia com ficha interna de inspeção V/X, serviços e peças para preenchimento manual.
+
+[![Ficha de orçamento interno A4](./capturas/07-ordens-servico/os-orcamento-interno-a4.png)](./capturas/07-ordens-servico/os-orcamento-interno-a4.png)
+
+Estado: capturada · desktop · captura 2026-12-17 · commit de origem: 4ab846615759166816eba7a6fb18371e197f8efc · [arquivo completo](./capturas/07-ordens-servico/os-orcamento-interno-a4.png)
+
 ## 08 — Financeiro
 
 Contas, caixa, recebíveis e relatórios.
