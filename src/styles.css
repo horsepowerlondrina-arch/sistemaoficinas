@@ -9,7 +9,8 @@
     "Segoe UI",
     sans-serif;
   color: #22252d;
-  background: #f7f8fa;
+  --page-background: #f7f8fa;
+  background: var(--page-background);
   font-synthesis: none;
   font-weight: 400;
   --red: #a31c28;
@@ -1815,6 +1816,8 @@ td strong {
   color: #aab2bd;
 }
 .loading-screen {
+  background: var(--page-background);
+  isolation: isolate;
   min-height: 100vh;
   display: flex;
   align-items: center;
@@ -1824,9 +1827,8 @@ td strong {
   color: #8a97a8;
   font-size: 13px;
 }
-.loading-logo {
-  width: min(320px, 75vw);
-  height: auto;
+/* O branco do JPG da Horse Power assume o fundo da tela. */
+.loading-screen > .platform-brand {
   mix-blend-mode: multiply;
 }
 .loading-spinner {
