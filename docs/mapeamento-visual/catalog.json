@@ -204,9 +204,9 @@
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/03-clientes/clientes-lista-oficina-a.png",
       "updatedAt": "2026-12-19",
-      "commit": "ec63fe6a3e8d35286ff2402832aee054b4351256",
+      "commit": "2cd92db33b2f53eb1fa54fc4dc7a0e68f3e446c9",
       "freshness": "atual",
-      "reason": "Captura do CI com telefone fictício injetado na resposta da oficina de teste."
+      "reason": "Captura do CI com telefone fictício e botão Editar padronizado."
     },
     {
       "id": "clientes-lista-b",
@@ -715,9 +715,9 @@
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/03-clientes/clientes-lista-oficina-a-desktop.png",
       "updatedAt": "2026-12-19",
-      "commit": "ec63fe6a3e8d35286ff2402832aee054b4351256",
+      "commit": "2cd92db33b2f53eb1fa54fc4dc7a0e68f3e446c9",
       "freshness": "atual",
-      "reason": "Captura do CI com telefone fictício injetado na resposta da oficina de teste."
+      "reason": "Captura do CI com telefone fictício e botão Editar padronizado."
     },
     {
       "id": "clientes-lista-b-desktop",

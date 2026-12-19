@@ -239,6 +239,15 @@ try {
       await expect(whatsapp).toBeVisible();
     }
     if (entry.id === "clientes-lista-a" || entry.id === "clientes-lista-a-desktop") {
+      const editorButton = page.getByRole("region", { name: "Tabela de clientes" })
+        .getByRole("button", { name: /^Editar / }).first();
+      await expect(editorButton).toHaveText("Editar");
+      await expect(editorButton).toBeVisible();
+      await editorButton.click();
+      const customerEditor = page.getByRole("dialog", { name: "Editar cliente", exact: true });
+      await expect(customerEditor).toBeVisible();
+      await customerEditor.getByRole("button", { name: "Cancelar", exact: true }).click();
+      await expect(customerEditor).toHaveCount(0);
       const button = page.getByRole("button", { name: /^Visualizar veículos de / }).filter({ hasText: /^[1-9]/ }).first();
       await expect(button).toBeVisible();
       await button.click();
