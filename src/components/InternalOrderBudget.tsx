@@ -39,6 +39,37 @@ interface InternalOrderBudgetProps {
   prism?: string;
 }
 
+// A4 with 10 mm margins and 1 mm of vertical clearance for print rounding.
+const printableHeightMm = 276;
+const pixelsPerMm = 96 / 25.4;
+
+function fitInternalBudget(paper: HTMLDivElement) {
+  const sheet = paper.querySelector<HTMLElement>(".internal-order-budget");
+  if (!sheet) return;
+  const fits = () => sheet.getBoundingClientRect().height <= printableHeightMm * pixelsPerMm;
+
+  sheet.classList.remove("compact-complaints", "flow-complaints", "compact-layout");
+  sheet.style.removeProperty("--internal-budget-scale");
+  if (fits()) return;
+
+  sheet.classList.add("compact-complaints");
+  if (fits()) return;
+
+  sheet.classList.add("flow-complaints");
+  if (fits()) return;
+
+  sheet.classList.add("compact-layout");
+  if (fits()) return;
+
+  // Long historical records can exceed today's text limit. Keep every word and
+  // writing line on the same page by scaling only after all compact modes.
+  let scale = 1;
+  for (let attempt = 0; attempt < 4 && !fits(); attempt++) {
+    scale *= printableHeightMm * pixelsPerMm / sheet.getBoundingClientRect().height * 0.98;
+    sheet.style.setProperty("--internal-budget-scale", String(scale));
+  }
+}
+
 function BudgetField({ label, value }: { label: string; value: string }) {
   return <div><span>{label}</span><strong>{value}</strong></div>;
 }
@@ -134,7 +165,10 @@ export function InternalOrderBudgetPrint(props: InternalOrderBudgetProps) {
       new Promise<void>((resolve) => { timeout = window.setTimeout(resolve, 2000); }),
     ]).then(() => {
       window.clearTimeout(timeout);
-      if (!cancelled) frame = requestAnimationFrame(() => window.print());
+      if (!cancelled) frame = requestAnimationFrame(() => {
+        if (paper.current) fitInternalBudget(paper.current);
+        window.print();
+      });
     });
     return () => {
       cancelled = true;
