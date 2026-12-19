@@ -206,8 +206,8 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
           </div>
         </div>
         {rows.length ? (
-          <div className={`table-scroll register-table-scroll${kind === "vehicles" ? " vehicle-register-scroll" : ""}`} tabIndex={0} role="region" aria-label={kind === "catalog" ? "Tabela de produtos" : kind === "customers" ? "Tabela de clientes" : kind === "vehicles" ? "Tabela de veículos" : "Tabela de profissionais"}>
-            <table className={kind === "catalog" ? "products-register-table" : kind === "vehicles" ? "people-register-table vehicle-register-table" : kind === "customers" ? "people-register-table" : undefined}>
+          <div className={`table-scroll register-table-scroll${kind === "vehicles" ? " vehicle-register-scroll" : kind === "customers" ? " customer-register-scroll" : ""}`} tabIndex={0} role="region" aria-label={kind === "catalog" ? "Tabela de produtos" : kind === "customers" ? "Tabela de clientes" : kind === "vehicles" ? "Tabela de veículos" : "Tabela de profissionais"}>
+            <table className={kind === "catalog" ? "products-register-table" : kind === "vehicles" ? "people-register-table vehicle-register-table" : kind === "customers" ? "people-register-table customer-register-table" : undefined}>
               {kind === "catalog" && <colgroup><col className="product-col-description" /><col className="product-col-reference" /><col className="product-col-cost" /><col className="product-col-price" /><col className="product-col-stock" /><col className="product-col-edit" /></colgroup>}
               <thead>
                 <tr>
@@ -263,8 +263,8 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
                             </div>
                           </div>
                         </td>
-                        <td><RegisterContact phone={maySeeContact ? r.phone : undefined} name={r.name} /></td>
-                        <td>{r.email || "—"}</td>
+                        <td><span className="customer-mobile-label">Contato</span><RegisterContact phone={maySeeContact ? r.phone : undefined} name={r.name} /></td>
+                        <td><span className="customer-mobile-label">E-mail</span>{r.email || "—"}</td>
                         <td>
                           <button type="button" className="button small"
                             aria-label={`Visualizar veículos de ${r.name}`}

@@ -141,12 +141,8 @@ try {
       await page.setViewportSize({width,height:844});
       await expect.poll(()=>region.evaluate(el=>el.getBoundingClientRect().right<=innerWidth+1)).toBe(true);
       await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
-      if(label==="veículos"){
-        await expect.poll(()=>region.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
-        await expect(region.getByRole("button",{name:/^Histórico de /}).first()).toBeInViewport();
-      }else if(width<=390){
-        await expect.poll(()=>region.evaluate(el=>el.scrollWidth>el.clientWidth)).toBe(true);
-      }
+      await expect.poll(()=>region.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+      if(label==="veículos")await expect(region.getByRole("button",{name:/^Histórico de /}).first()).toBeInViewport();
       const whatsapp=region.getByRole("link",{name:/^Abrir WhatsApp de /}).first();
       await expect(whatsapp).toHaveAttribute("href","https://wa.me/5500900000000");
       await expect(whatsapp).toHaveAttribute("target","_blank");
