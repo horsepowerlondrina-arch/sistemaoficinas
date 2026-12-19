@@ -24,7 +24,7 @@ export interface PublicOrderDocument {
  entered_on:string;
  total:number;
  discount:number;
- items:{kind:string;name:string;quantity:number;price:number}[];
+ items:{kind:string;name:string;quantity:number;price:number;discounted?:number}[];
  payment_summary:CustomerPaymentSummary|null;
  revision:number;
  issued_at:string;
@@ -98,7 +98,7 @@ export async function issueDocument(
   if(kind==="order"){
    const keys=["id","number","kind","status","entered_on","due_on","completed_on","km","problem","notes","discount","total","guest_name","guest_plate","guest_vehicle"];
    const order:Record<string,any>={};for(const k of keys)order[k]=entity[k];
-   order.items=await db.prepare("SELECT id,kind,name,quantity,price FROM order_items WHERE tenant_id=? AND order_id=? ORDER BY id").all(ctx.tenantId,id);
+   order.items=await db.prepare("SELECT id,kind,name,quantity,price,discounted FROM order_items WHERE tenant_id=? AND order_id=? ORDER BY id").all(ctx.tenantId,id);
    const customer=entity.customer_id?await scoped(db,"customers",ctx.tenantId,entity.customer_id):null;
    const vehicle=entity.vehicle_id?await scoped(db,"vehicles",ctx.tenantId,entity.vehicle_id):null;
    payload.customer=customer?Object.fromEntries(["id","name","phone","document","address"].map(k=>[k,customer[k]])):null;
@@ -129,5 +129,5 @@ export async function issueDocument(
 export function publicDocument(payload:Record<string,any>):PublicOrderDocument{
  const o=payload.order,c=payload.customer,v=payload.vehicle;
  const { roof_prism_count, roof_prism_enabled, ...shop } = payload.shop;
- return {shop,number:o.number,kind:o.kind,status:o.status,customer:c?.name||o.guest_name||"Cliente",vehicle:v?[v.brand,v.model].filter(Boolean).join(" "):o.guest_vehicle,plate:v?.plate||o.guest_plate,km:o.km,vehicle_details:v?Object.fromEntries(["plate","brand","model","fipe_model","color","year","model_year","fuel","chassis"].map(k=>[k,v[k]])):null,entered_on:o.entered_on,total:o.total,discount:o.discount,items:o.items.map((i:Record<string,any>)=>({kind:i.kind,name:i.name,quantity:i.quantity,price:i.price})),payment_summary:o.payment_summary,revision:payload.revision,issued_at:payload.issued_at,quote_valid_until:payload.quote_valid_until};
+ return {shop,number:o.number,kind:o.kind,status:o.status,customer:c?.name||o.guest_name||"Cliente",vehicle:v?[v.brand,v.model].filter(Boolean).join(" "):o.guest_vehicle,plate:v?.plate||o.guest_plate,km:o.km,vehicle_details:v?Object.fromEntries(["plate","brand","model","fipe_model","color","year","model_year","fuel","chassis"].map(k=>[k,v[k]])):null,entered_on:o.entered_on,total:o.total,discount:o.discount,items:o.items.map((i:Record<string,any>)=>({kind:i.kind,name:i.name,quantity:i.quantity,price:i.price,...(i.discounted ? {discounted:1} : {})})),payment_summary:o.payment_summary,revision:payload.revision,issued_at:payload.issued_at,quote_valid_until:payload.quote_valid_until};
 }
