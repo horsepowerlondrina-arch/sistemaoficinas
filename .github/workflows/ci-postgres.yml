@@ -205,6 +205,8 @@ jobs:
       - name: OS report reconciliation and payment periods
         run: node scripts/test-order-report-reconciliation-ui.mjs
         timeout-minutes: 3
+      - name: Third party service and linked payable UI
+        run: node scripts/test-third-party-payables-ui.mjs
       - name: Monthly expenses configuration and pending amount UI
         run: node scripts/test-monthly-expenses-ui.mjs
         timeout-minutes: 3

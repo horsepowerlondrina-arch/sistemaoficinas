@@ -127,6 +127,17 @@ function WorkshopServiceManagerForm({ initial, categories, onClose, onSaved, onC
   const [cost, setCost] = useState(Number(initial?.cost || 0));
   const [costKnown, setCostKnown] = useState(initial ? initial.cost_known !== 0 : true);
   const [price, setPrice] = useState(Number(initial?.price || 0));
+  const [partnerId, setPartnerId] = useState(String(initial?.partner_id || ""));
+  const [partners, setPartners] = useState<Entity[]>([]);
+  const [partnerError, setPartnerError] = useState("");
+  useEffect(() => {
+    let active = true;
+    api<Entity[]>("/partners").then(rows => {
+      if (active) setPartners(Array.isArray(rows) ? rows : []);
+    }).catch(() => { if (active) setPartnerError("Não foi possível carregar os parceiros."); });
+    return () => { active = false; };
+  }, []);
+
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [categoryBusy, setCategoryBusy] = useState(false);
@@ -177,19 +188,29 @@ function WorkshopServiceManagerForm({ initial, categories, onClose, onSaved, onC
           {categoryQuery.trim().length >= 2 && !exactCategory && <button type="button" className="text-button" disabled={categoryBusy} onClick={() => void createCategory()}>{categoryBusy ? "Criando…" : `Criar categoria “${categoryQuery.trim()}”`}</button>}
           {categoryId && <button type="button" className="text-button" onClick={() => { setCategoryId(""); setCategoryQuery(""); }}>Remover categoria</button>}
         </Field>
+        <Field label="Parceiro (opcional)" full>
+          <select value={partnerId} onChange={e => setPartnerId(e.target.value)}>
+            <option value="">Sem parceiro vinculado</option>
+            {partnerId && !partners.some(row => row.id === partnerId) && <option value={partnerId}>{initial?.partner_name || "Parceiro vinculado"}</option>}
+            {partners.filter(row => row.active || row.id === partnerId).map(row =>
+              <option value={row.id} key={row.id} disabled={!row.active}>{row.name}{row.active ? "" : " (inativo)"}</option>)}
+          </select>
+          {partnerError && <small role="status">{partnerError}</small>}
+          {partnerId && <small>Ao aprovar a OS, o custo deste serviço será lançado em Contas a pagar.</small>}
+        </Field>
         <Field label="Custo do serviço/terceiros (R$)"><NumericInput type="number" min="0" step="0.01" value={cost / 100} disabled={calculating} onChange={(e) => { setCost(Math.round(Number(e.target.value) * 100)); setCostKnown(true); }} onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); void calculateThirdPartyPrice(Math.round(Number(e.currentTarget.value) * 100)); } }} /></Field>
         <Field label="Preço de venda (R$)"><NumericInput type="number" min="0.01" step="0.01" value={price / 100} disabled={calculating} onChange={(e) => setPrice(Math.round(Number(e.target.value) * 100))} /></Field>
       </div>
       {error && <p className="form-error" role="alert">{error}</p>}
       <div className="capture-actions">
         <button type="button" className="button" onClick={onClose} disabled={busy}>Cancelar</button>
-        <button type="button" className="button primary" disabled={busy || calculating || name.trim().length < 2 || !reference.trim() || !Number.isSafeInteger(cost) || cost < 0 || !Number.isSafeInteger(price) || price < 1} onClick={async () => {
+        <button type="button" className="button primary" disabled={busy || calculating || name.trim().length < 2 || !reference.trim() || !Number.isSafeInteger(cost) || cost < 0 || (!!partnerId && cost <= 0) || !Number.isSafeInteger(price) || price < 1} onClick={async () => {
           setBusy(true); setError("");
           try {
             const result = await send(initial ? `/workshop-services/${initial.id}` : "/workshop-services", {
-              service_type: "private", name: name.trim(), reference: reference.trim(), category_id: categoryId || null, price, cost, cost_known: costKnown,
+              service_type: "private", name: name.trim(), reference: reference.trim(), category_id: categoryId || null, price, cost, cost_known: costKnown, partner_id: partnerId || null,
             }, initial ? "PUT" : "POST") as { id: string };
-            onSaved({ id: initial?.id || result.id, name: name.trim(), reference: reference.trim(), category_id: categoryId || null, price, cost, cost_known: costKnown, active: 1, service_type: "private" });
+            onSaved({ id: initial?.id || result.id, name: name.trim(), reference: reference.trim(), category_id: categoryId || null, price, cost, cost_known: costKnown, partner_id: partnerId || null, active: 1, service_type: "private" });
           } catch (e) { setError((e as Error).message); }
           finally { setBusy(false); }
         }}>Salvar cadastro</button>
@@ -280,7 +301,7 @@ export function WorkshopServices({ embedded = false, newServiceTrigger = 0, onFo
         <h2>Serviços cadastrados</h2>
         {error && <p className="form-error" role="alert">Não foi possível carregar os serviços: {error}</p>}
         {loading ? <p role="status">Buscando serviços…</p> : error ? null : rows.length ? <div className="workshop-services-list">{rows.map((row) => <div className="workshop-services-item" key={row.id}>
-          <div className="workshop-services-item-details"><strong>{row.name}</strong><small>Referência: {row.reference || "—"} · Categoria: {row.category_name || "Sem categoria"}</small></div>
+          <div className="workshop-services-item-details"><strong>{row.name}</strong><small>Referência: {row.reference || "—"} · Categoria: {row.category_name || "Sem categoria"}{row.partner_name && ` · Parceiro: ${row.partner_name}`}</small></div>
           <strong className="workshop-services-price">{money(Number(row.price || 0))}</strong>
           <div className="workshop-services-item-actions">
             {canEdit && <button type="button" className="button small" onClick={() => setEditing(row)}><Pencil size={15} aria-hidden="true" /> Editar</button>}

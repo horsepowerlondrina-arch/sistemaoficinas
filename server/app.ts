@@ -801,6 +801,7 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
     const p = await scoped(db, "payables", ctx.tenantId, String(req.params.id));
     if (p.status !== "open")
       throw new Error("Somente contas em aberto podem ser canceladas.");
+    if (p.order_item_id) throw new Error("Remova o serviço da OS vinculada para cancelar esta conta.");
     await db
       .prepare(
         "UPDATE payables SET status='cancelled' WHERE tenant_id=? AND id=?",
