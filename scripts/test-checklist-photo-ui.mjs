@@ -192,6 +192,8 @@ try {
   // Android may reload the tab while the camera/file picker is open.
   const complaint = page.getByLabel("Reclamação do cliente");
   await complaint.fill("Texto ainda não salvo antes de abrir a câmera");
+  // A reconstructed tab has no access to the previous tab's session storage.
+  await page.evaluate(() => sessionStorage.clear());
   await page.reload();
   await expect(complaint).toHaveValue("Texto ainda não salvo antes de abrir a câmera");
   expect(writes).toHaveLength(1);
