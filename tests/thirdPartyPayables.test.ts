@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { createDatabase } from "../server/db/database";
-import { saveWorkshopService, previewWorkshopService, listWorkshopServices } from "../server/services/repairCatalog";
+import { saveWorkshopService, resolveService, listWorkshopServices } from "../server/services/repairCatalog";
 import { saveOrder, transitionOrder, listOrders } from "../server/services/workshop";
 import { payExpense, savePayable } from "../server/services/expenses";
 import { cashToday } from "../server/services/cashControl";
@@ -20,7 +20,7 @@ test("partner service creates one payable on approval, updates quantity and cost
     const service = await saveWorkshopService(db, ctx, { ...draft, partner_id: partner });
     const records = await listWorkshopServices(db, ctx, { service_type: "private" });
     assert.equal(records.items.find((row: any) => row.id === service)?.partner_name, "Parceiro fictício");
-    const preview = await previewWorkshopService(db, ctx, { workshop_service_id: service });
+    const preview = await resolveService(db, ctx, { workshop_service_id: service });
     assert.equal(preview.partner_id, partner);
     const input = { customer_id: "c", vehicle_id: "v", status: "quote", entered_on: "2026-12-01", due_on: "2026-12-21", km: 0, problem: "", notes: "", discount: 0 };
     const item = { workshop_service_id: service, quantity: 2, price: 9000, manual_price: 9000 };
