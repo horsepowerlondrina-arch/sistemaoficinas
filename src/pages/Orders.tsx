@@ -13,6 +13,8 @@ import { OrderResultReport } from "../components/OrderResultReport";
 import {
   dateBasisLabel,
   orderResult,
+  reportPaymentTotals,
+  finalizedReportOrders,
   selectReportOrders,
   type OrderFilters,
 } from "../lib/orderReports";
@@ -41,6 +43,7 @@ export function Orders() {
     if (search) saved.set("keyword", search);
     saveOrderFilterSearch(sessionStorage, filterStorageKey, saved.toString());
   }, [filterStorageKey, appliedSearch, search, vehicleId]);
+  const canReport = session.modules?.finance !== false && can(session, "finance.profit") && can(session, "finance.costs") && can(session, "finance.view") && session.access?.orderScope !== "assigned";
   const canListQuotes = session.role === "owner" || session.access?.profile === "mechanic";
   const view = appliedParams.get("view") === "kanban" ? "kanban" : "list";
   const statusOptions = [
@@ -69,7 +72,7 @@ export function Orders() {
     basis:
       requestedBasis === "completion"
         ? "completion"
-        : requestedBasis === "payment" && session.role === "owner"
+        : requestedBasis === "payment" && canReport
           ? "payment"
           : "opening",
     statuses: initialStatuses,
@@ -83,7 +86,7 @@ export function Orders() {
   const [exporting, setExporting] = useState(false);
   const orders = vehicleId ? data.orders.filter((order) => order.vehicle_id === vehicleId) : data.orders;
   const rows = selectReportOrders(orders, filters, data, search, canListQuotes);
-  const financialRows = rows.filter((o) => !["quote", "awaiting_approval"].includes(o.status));
+  const financialRows = finalizedReportOrders(rows);
   const appliedFiltersCount =
     Number(filters.statuses.length > 0) +
     Number(!!filters.from || !!filters.to) +
@@ -115,9 +118,9 @@ export function Orders() {
         title="Ordens de Serviço"
         description="Uma única OS, do status Orçamento até a entrega."
         actions={can(session,"orders.edit") ? <>
-          <button className="button" onClick={() => setShowReport(true)} disabled={!financialRows.length}>
+          {canReport && <button className="button" onClick={() => setShowReport(true)} disabled={!financialRows.length}>
             <Download size={17} />Relatório PDF / Excel
-          </button>
+          </button>}
           <button className="button primary" onClick={() => navigate("/ordens/nova?status=quote")}>
             <Plus size={18} />Nova Ordem de Serviço
           </button>
@@ -192,7 +195,7 @@ export function Orders() {
                 >
                   {Object.entries(dateBasisLabel)
                     .filter(
-                      ([key]) => session.role === "owner" || key !== "payment",
+                      ([key]) => canReport || key !== "payment",
                     )
                     .map(([key, label]) => (
                       <option key={key} value={key}>
@@ -271,8 +274,7 @@ export function Orders() {
             </div>
             {filters.basis === "payment" && (
               <p className="report-explanation">
-                Seleciona cada OS com pagamento realizado no período uma única
-                vez. O relatório apresenta o resultado completo da OS.
+                Seleciona as OS com crédito em caixa no período. O relatório soma apenas os recebimentos do intervalo e apresenta os saldos atuais como referência.
               </p>
             )}
           </form>
@@ -290,13 +292,13 @@ export function Orders() {
           </span>
           {session.role === "owner" && (
             <span>
-              Total da consulta{" "}
-              <strong>{money(rows.reduce((s, o) => s + o.total, 0))}</strong>
+              {filters.basis === "payment" ? "Recebido líquido no período" : "Total da consulta"}{" "}
+              <strong>{money(filters.basis === "payment" ? reportPaymentTotals(financialRows.map(o => orderResult(o,data)), filters).net : rows.reduce((s, o) => s + o.total, 0))}</strong>
             </span>
           )}
         </div>
       </section>
-      {showReport && session.role === "owner" && (
+      {showReport && canReport && (
         <OrderResultReport
           results={results}
           filters={filters}

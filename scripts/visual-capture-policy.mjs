@@ -1,6 +1,7 @@
 // Dedicated fixtures must not be opened as generic URLs in the shared seed.
 export const dedicatedDrivers = new Set([
   "supplier-order-details-interface",
+  "order-report-reconciliation-interface",
   "internal-order-budget-interface",
   "os-direct-item-tabs-interface",
   "kanban-whatsapp-interface",
