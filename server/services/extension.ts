@@ -119,6 +119,7 @@ async function redistributeSkyFreight(
   })), freightTotal);
   rows.forEach((row,index) => { row.share = allocated[index].freight_total; });
 
+  const before = session.order_id ? await db.prepare("SELECT COALESCE(SUM(CASE WHEN discounted=1 THEN price*quantity ELSE 0 END),0) courtesy FROM order_items WHERE tenant_id=? AND order_id=?").get(ctx.tenantId, session.order_id) : undefined;
   for (const row of rows) {
     const sourceCost = Number(row.capture.source_cost);
     const freightUnit = Math.round(row.share / row.quantity);
@@ -163,10 +164,13 @@ async function redistributeSkyFreight(
           .get(ctx.tenantId, session.order_id)
       )?.subtotal || 0,
     );
+    const after = await db.prepare("SELECT COALESCE(SUM(CASE WHEN discounted=1 THEN price*quantity ELSE 0 END),0) courtesy FROM order_items WHERE tenant_id=? AND order_id=?").get(ctx.tenantId, session.order_id);
+    const courtesy = Number(after?.courtesy || 0);
+    const discount = courtesy + Math.min(subtotal - courtesy, Math.max(0, Number(order.discount || 0) - Number(before?.courtesy || 0)));
     await db
-      .prepare("UPDATE orders SET total=? WHERE tenant_id=? AND id=?")
+      .prepare("UPDATE orders SET total=?,discount=? WHERE tenant_id=? AND id=?")
       .run(
-        Math.max(0, subtotal - Number(order.discount || 0)),
+        subtotal - discount, discount,
         ctx.tenantId,
         session.order_id,
       );

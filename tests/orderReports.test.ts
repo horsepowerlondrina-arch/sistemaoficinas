@@ -316,3 +316,17 @@ test("a palavra-chave encontra peças, serviços e observações junto com data 
   assert.deepEqual(selectReportOrders([order], period, data, "joao").map((item) => item.id), ["o"]);
   assert.deepEqual(selectReportOrders([order], period, data, "ABC1D23").map((item) => item.id), ["o"]);
 });
+
+test("reports include the item discount while retaining its original sale and cost", () => {
+  const gifted = { ...order, discount: 60000, total: 40000, items: order.items.map(i => ({ ...i, discounted: i.kind === "product" ? 1 : 0 })) };
+  const result = orderResult(gifted, data);
+  assert.equal(result.productGross, 60000);
+  assert.equal(result.productSale, 0);
+  assert.equal(result.productCost, 30000);
+  assert.equal(result.itemDiscount, 60000);
+  assert.equal(result.generalDiscount, 0);
+  assert.equal(result.products[0].result, -30000);
+  const workbook = new TextDecoder().decode(resultWorkbook([result], filters, "", "Oficina Fictícia"));
+  assert.ok(workbook.includes("Desconto integral"));
+  assert.ok(workbook.includes("Venda após desconto do item"));
+});

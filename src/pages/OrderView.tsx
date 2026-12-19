@@ -1,3 +1,4 @@
+import { itemNet, itemGross } from "../../shared/orderItemDiscount";
 import { canChangeOrderStatus } from "../lib/orderStatusActions";
 import { workshopIdentity } from "../../shared/workshopIdentity";
 import {can} from '../lib/userAccess';
@@ -311,12 +312,12 @@ export function OrderView() {
                 <div className="work-order-line" key={i.id}>
                   <b className="quantity-pill">{i.quantity}×</b>
                   <div>
-                    <strong>{i.name}</strong>
+                    <strong>{i.discounted ? <><s>{i.name}</s> <small>Desconto integral</small></> : i.name}</strong>
                     {i.professional_name && (
                       <small>{i.professional_name}</small>
                     )}
                   </div>
-                  {admin && <span>{money(i.quantity * i.price)}</span>}
+                  {admin && <span>{i.discounted ? <><s>{money(itemGross(i))}</s> · {money(0)}</> : money(itemGross(i))}</span>}
                 </div>
               ))}
             {!order.items.some((i) => i.kind === kind) && (
@@ -324,7 +325,7 @@ export function OrderView() {
             )}
             {admin && <div className="work-order-subtotal">
               <span>Total de {kind === "service" ? "serviços" : "peças"}</span>
-              <strong>{money(order.items.filter((item) => item.kind === kind).reduce((sum, item) => sum + Math.round(Number(item.quantity) * Number(item.price)), 0))}</strong>
+              <strong>{money(order.items.filter((item) => item.kind === kind).reduce((sum, item) => sum + itemNet(item), 0))}</strong>
             </div>}
           </section>
         ))}
