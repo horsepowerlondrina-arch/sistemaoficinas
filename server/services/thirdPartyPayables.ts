@@ -1,5 +1,5 @@
 import type { Context } from "../auth/session.js";
-import type { DB, Row } from "../db/transactions.js";
+import type { DB, Row } from "../db/database.js";
 import { audit, id } from "./workshop.js";
 import { cashToday } from "./cashControl.js";
 
