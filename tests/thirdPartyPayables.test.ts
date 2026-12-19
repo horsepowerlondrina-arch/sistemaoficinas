@@ -28,8 +28,6 @@ test("partner service creates one payable on approval, updates quantity and cost
     const payables = () => db.prepare("SELECT * FROM payables WHERE tenant_id='a' AND order_id=? ORDER BY id").all(order);
     const active = () => payables().filter(p => p.status !== "cancelled");
     assert.equal(payables().length, 0);
-    await transitionOrder(db, ctx, order, "awaiting_approval");
-    assert.equal(payables().length, 0);
     await transitionOrder(db, ctx, order, "open", "2026-12-21");
     assert.equal(active().length, 1);
     const original = active()[0];

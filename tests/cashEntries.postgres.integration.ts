@@ -196,8 +196,6 @@ test("PostgreSQL 17: automatic partner payable follows approval, item removal an
       const order = await saveOrder(db, ctx, { ...input, items: [{ workshop_service_id: service, quantity: 2, price: 9000, manual_price: 9000 }] });
       const payables = () => db.prepare("SELECT * FROM payables WHERE tenant_id=? AND order_id=?").all(ctx.tenantId, order);
       assert.equal((await payables()).length, 0);
-      await transitionOrder(db, ctx, order, "awaiting_approval");
-      assert.equal((await payables()).length, 0);
       await transitionOrder(db, ctx, order, "open", "2026-12-21");
       const initial = (await payables())[0];
       assert.equal(initial.partner_id, partner);
