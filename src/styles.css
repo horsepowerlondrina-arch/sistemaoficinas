@@ -5917,3 +5917,13 @@ body {
   .customer-register-table td:last-child { grid-column: 1 / -1; }
   .customer-mobile-label { display: block; margin-bottom: 2px; color: var(--muted); }
 }
+
+@container (min-width: 881px) {
+  .customer-register-table th:first-child { width: 28%; }
+  .customer-register-table th:nth-child(2) { width: max(148px, 15%); }
+  .customer-register-table th:nth-child(4) { width: max(144px, 13%); }
+  .customer-register-table th:nth-child(5) { width: 94px; }
+  .customer-register-table th:last-child { width: 112px; }
+  .customer-register-table th:last-child,
+  .customer-register-table td:last-child { padding-inline: 12px; }
+}
