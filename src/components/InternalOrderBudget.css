@@ -1,12 +1,17 @@
 /* Internal, hand-written mechanic budget. The printed page is isolated from issued customer documents. */
 .internal-order-budget-print {
-  display: none;
+  position: fixed;
+  inset: 0 auto auto -10000px;
+  width: 190mm;
+  visibility: hidden;
+  pointer-events: none;
 }
 .internal-order-budget {
   color: #181818;
   background: #fff;
   font: 10pt/1.23 Arial, Helvetica, sans-serif;
-  width: 100%;
+  width: calc(190mm / var(--internal-budget-scale, 1));
+  zoom: var(--internal-budget-scale, 1);
   overflow-wrap: anywhere;
 }
 .internal-order-budget h1, .internal-order-budget h2, .internal-order-budget p { margin: 0; }
@@ -67,11 +72,38 @@
 .internal-budget-signature { display: grid; grid-template-columns: 2fr 1.1fr; gap: 6mm; margin-top: 10mm; font-size: 9pt; }
 .internal-budget-signature div { border-top: 0.6pt solid #555; padding-top: 1mm; }
 
+/* Compact only the parts of the sheet that need extra room. */
+.internal-order-budget.compact-complaints .internal-budget-complaints p {
+  columns: 2;
+  column-gap: 4mm;
+  column-rule: 0.45pt solid #aaa;
+  font-size: 9pt;
+  line-height: 1.15;
+}
+.internal-order-budget.flow-complaints .internal-budget-complaints p {
+  white-space: normal;
+  font-size: 8.5pt;
+}
+.internal-order-budget.compact-layout section { margin-top: 2mm; }
+.internal-order-budget.compact-layout h2 { padding-block: 1mm; }
+.internal-order-budget.compact-layout .internal-budget-header { padding-bottom: 2mm; margin-bottom: 2mm; }
+.internal-order-budget.compact-layout .internal-budget-row > div { padding-block: 1mm; }
+.internal-order-budget.compact-layout .internal-budget-complaints > div { padding-block: 1mm; min-height: 15mm; }
+.internal-order-budget.compact-layout .internal-budget-writing-line { height: 4mm; }
+.internal-order-budget.compact-layout .internal-budget-items td { height: 6mm; }
+.internal-order-budget.compact-layout .internal-budget-signature { margin-top: 6mm; }
+
 @page internal-order-budget { size: A4; margin: 10mm; }
 @media print {
   body:has(> .internal-order-budget-print) > :not(.internal-order-budget-print) { display: none !important; }
   body:has(> .internal-order-budget-print) { margin: 0 !important; padding: 0 !important; }
-  .internal-order-budget-print { display: block !important; page: internal-order-budget; }
+  .internal-order-budget-print {
+    display: block !important;
+    position: static;
+    visibility: visible;
+    width: 190mm;
+    page: internal-order-budget;
+  }
   .internal-order-budget section:not(.internal-budget-complaints),
   .internal-budget-signature { break-inside: avoid; }
 }
