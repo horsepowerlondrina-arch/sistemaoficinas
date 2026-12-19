@@ -1140,7 +1140,7 @@ Tela de fornecedores sem rótulo redundante acima do título.
 
 [![Fornecedores](./capturas/11-fornecedores/lista-fornecedores.png)](./capturas/11-fornecedores/lista-fornecedores.png)
 
-Estado: capturada · mobile · captura 2026-12-19 · commit de origem: f1d1e5c0ee81c16cab13ed60d2b5a688feea93ea · [arquivo completo](./capturas/11-fornecedores/lista-fornecedores.png)
+Estado: capturada · mobile · captura 2026-12-19 · commit de origem: 67b9ad1d2e01292fe2c845be8ee8c1eefb3e2d13 · [arquivo completo](./capturas/11-fornecedores/lista-fornecedores.png)
 
 ### Fornecedores
 
@@ -1148,7 +1148,7 @@ Tela de fornecedores sem rótulo redundante acima do título.
 
 [![Fornecedores](./capturas/11-fornecedores/lista-fornecedores-desktop.png)](./capturas/11-fornecedores/lista-fornecedores-desktop.png)
 
-Estado: capturada · desktop · captura 2026-12-19 · commit de origem: f1d1e5c0ee81c16cab13ed60d2b5a688feea93ea · [arquivo completo](./capturas/11-fornecedores/lista-fornecedores-desktop.png)
+Estado: capturada · desktop · captura 2026-12-19 · commit de origem: 67b9ad1d2e01292fe2c845be8ee8c1eefb3e2d13 · [arquivo completo](./capturas/11-fornecedores/lista-fornecedores-desktop.png)
 
 ### Parceiros
 
@@ -1156,7 +1156,7 @@ Prestadores de serviços com ação de edição.
 
 [![Parceiros](./capturas/11-fornecedores/parceiros-lista-desktop.png)](./capturas/11-fornecedores/parceiros-lista-desktop.png)
 
-Estado: capturada · desktop · captura 2026-12-19 · commit de origem: f1d1e5c0ee81c16cab13ed60d2b5a688feea93ea · [arquivo completo](./capturas/11-fornecedores/parceiros-lista-desktop.png)
+Estado: capturada · desktop · captura 2026-12-19 · commit de origem: 67b9ad1d2e01292fe2c845be8ee8c1eefb3e2d13 · [arquivo completo](./capturas/11-fornecedores/parceiros-lista-desktop.png)
 
 ### Parceiros
 
@@ -1164,7 +1164,7 @@ Prestadores de serviços com ação de edição.
 
 [![Parceiros](./capturas/11-fornecedores/parceiros-lista-mobile.png)](./capturas/11-fornecedores/parceiros-lista-mobile.png)
 
-Estado: capturada · mobile · captura 2026-12-19 · commit de origem: f1d1e5c0ee81c16cab13ed60d2b5a688feea93ea · [arquivo completo](./capturas/11-fornecedores/parceiros-lista-mobile.png)
+Estado: capturada · mobile · captura 2026-12-19 · commit de origem: 67b9ad1d2e01292fe2c845be8ee8c1eefb3e2d13 · [arquivo completo](./capturas/11-fornecedores/parceiros-lista-mobile.png)
 
 ## 12 — Documentos e compartilhamento
 
