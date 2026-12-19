@@ -108,3 +108,7 @@ Consulte e mantenha coerência com:
 - `docs/fluxo-desenvolvimento.md` — CI e fluxo de PR.
 
 Esses documentos podem conter registros históricos ou estado desatualizado. Verifique datas e referências antes de usá-los como evidência atual. Não altere sua auditoria ou inventário ao atualizar estas instruções, salvo se a tarefa também autorizar essa documentação.
+
+## CI de correções nas branches de publicação
+
+Use a seção **Validação de correções por ambiente** de [docs/PUBLICACAO.md](docs/PUBLICACAO.md) em todas as conversas. Valide a correção no OSDrive Testes e registre o SHA no PR de cada produção. O workflow escolhe build, build com regressão específica ou suíte completa conforme a evidência e as diferenças entre as branches.
