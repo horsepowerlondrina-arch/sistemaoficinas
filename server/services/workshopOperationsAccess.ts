@@ -238,11 +238,12 @@ export async function requestDiscount(
       throw new Error(
         "Não é possível solicitar desconto após recebimento confirmado.",
       );
-    const discount = state.courtesy + calculateDiscountAmount(
-      state.subtotal - state.courtesy,
+    const discount = calculateDiscountAmount(
+      state.subtotal,
       input.mode,
       input.value,
     );
+    if (discount < state.courtesy) throw new Error("O desconto solicitado deve incluir os descontos integrais dos itens.");
     const key = randomUUID();
     await db
       .prepare(
