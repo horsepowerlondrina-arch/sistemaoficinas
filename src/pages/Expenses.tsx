@@ -374,7 +374,7 @@ export function Expenses({ cash = false }: { cash?: boolean }) {
                     <td>
                       <strong>{p.description}</strong>
                       {p.order_id && <small className="cell-secondary"><Link to={`/ordens/${p.order_id}`}>OS #{p.order_number}</Link></small>}
-                      <small className="cell-secondary">{p.supplier}</small>
+                      <small className="cell-secondary">{p.supplier}{p.order_item_id && " · Serviço da OS"}</small>
                     </td>
                     <td>{p.category}</td>
                     <td>
@@ -426,12 +426,12 @@ export function Expenses({ cash = false }: { cash?: boolean }) {
                           >
                             Pagar
                           </button>
-                          <button
+                          {!p.order_item_id && <button
                             className="button"
                             onClick={() => setCancel(p)}
                           >
                             Cancelar
-                          </button>
+                          </button>}
                         </div>
                       )}
                     </td>
@@ -485,6 +485,7 @@ export function Expenses({ cash = false }: { cash?: boolean }) {
                 <Field label={l} key={k}>
                   <input
                     list={k==="category"?"expense-categories":undefined}
+                    readOnly={Boolean(editing.order_item_id && k !== "due_on")}
                     required={k !== "supplier" && k !== "amount"}
                     type={
                       k === "amount"
@@ -503,7 +504,8 @@ export function Expenses({ cash = false }: { cash?: boolean }) {
                 </Field>
               ))}
               <datalist id="expense-categories">{cashExpenseCategories.map(c=><option key={c} value={c}/>)}</datalist>
-              {(editing.category==="Serviços de terceiros" || editing.order_id) && <PayableOrderField value={editing.order_id || ""} onChange={order_id=>setEditing({...editing,order_id})}/>}
+              {!editing.order_item_id && (editing.category==="Serviços de terceiros" || editing.order_id) && <PayableOrderField value={editing.order_id || ""} onChange={order_id=>setEditing({...editing,order_id})}/>}
+              {editing.order_item_id && <p className="muted full">Valor e parceiro vinculados ao serviço da OS. Edite o serviço no atendimento para alterar a conta.</p>}
               <Field label="Observações" full>
                 <textarea
                   value={editing.notes}

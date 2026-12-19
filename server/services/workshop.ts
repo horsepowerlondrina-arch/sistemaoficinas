@@ -1,3 +1,4 @@
+import { reconcileThirdPartyPayables } from "./thirdPartyPayables.js";
 import { itemDiscountTotal } from "../../shared/orderItemDiscount.js";
 import {requirePermission,assertOrderVisible,canDiscount} from './userAccess.js';
 import { workshopIdentity } from "../../shared/workshopIdentity.js";
@@ -419,7 +420,7 @@ export async function saveOrder(
           if(item.professional_id)await eligibleProfessional(db,ctx,item.professional_id,priorService?.professional_id);
           const service=await resolveService(db,ctx,item,priorService);
           const details=JSON.parse(service.service_snapshot);details.charged_price=item.price;
-          return {...item,catalog_id:null,snapshotId:priorService?.id||id(),kind:'service',name:service.name,cost:service.cost,professional_id:item.professional_id||null,service_snapshot:JSON.stringify(details)};
+          return {...item,catalog_id:null,snapshotId:priorService?.id||id(),kind:'service',name:service.name,cost:service.cost,professional_id:item.professional_id||null,partner_id:service.partner_id||null,partner_name:service.partner_name||'',service_snapshot:JSON.stringify(details)};
         }
         const catalog = await scoped(
           db,
@@ -443,6 +444,8 @@ export async function saveOrder(
         return {
           ...item,
           snapshotId: prior?.id || id(),
+          partner_id: null,
+          partner_name: "",
           kind: catalog.kind,
           name:
             item.refresh_catalog === true
@@ -504,7 +507,8 @@ export async function saveOrder(
             Number(prior.price) !== Number(item.price) ||
             Number(prior.cost) !== Number(item.cost) ||
             Number(prior.discounted || 0) !== Number(item.discounted) ||
-            String(prior.service_snapshot||'') !== String(item.service_snapshot||'')
+            String(prior.service_snapshot||'') !== String(item.service_snapshot||'') ||
+            String(prior.partner_id || "") !== String(item.partner_id || "")
           );
         }));
     const values = [
@@ -555,7 +559,7 @@ export async function saveOrder(
       .run(ctx.tenantId, orderId);
     for (const item of items)
       await db
-        .prepare("INSERT INTO order_items(id,tenant_id,order_id,catalog_id,professional_id,kind,name,quantity,price,cost,service_snapshot,discounted) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)")
+        .prepare("INSERT INTO order_items(id,tenant_id,order_id,catalog_id,professional_id,kind,name,quantity,price,cost,service_snapshot,discounted,partner_id,partner_name) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
         .run(
           item.snapshotId,
           ctx.tenantId,
@@ -569,7 +573,10 @@ export async function saveOrder(
           item.cost,
           item.service_snapshot || '',
           item.discounted,
+          item.partner_id || null,
+          item.partner_name || '',
         );
+    await reconcileThirdPartyPayables(db, ctx, orderId, status);
     if (changed) {
       await invalidateOrderShares(db, ctx, orderId, !recipientChanged);
       if (ctx.access) {
@@ -781,6 +788,7 @@ export async function transitionOrder(
         ctx.tenantId,
         record,
       );
+    await reconcileThirdPartyPayables(db, ctx, record, status);
     await invalidateOrderShares(db, ctx, record, status !== "cancelled");
     await audit(
       db,

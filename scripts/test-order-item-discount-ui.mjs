@@ -21,7 +21,7 @@ const tenant = {id:"fictional",name:"Oficina Fictícia"};
 const order = {id:"fixture",number:1001,status:"quote",kind:"quote",discount:0,total:79000,guest_name:"Cliente Fictício",guest_plate:"TST0A01",guest_vehicle:"Honda Civic",customer_name:"Cliente Fictício",plate:"TST0A01",brand:"Honda",model:"Civic",entered_on:"2026-12-19",due_on:"",km:85420,items:[
 {id:"p1",kind:"product",catalog_id:"p1",name:"Filtro de óleo",quantity:1,price:8000,cost:4000},
 {id:"p2",kind:"product",catalog_id:"p2",name:"Óleo do motor",quantity:1,price:24000,cost:12000},
-{id:"s1",kind:"service",catalog_id:"s1",name:"Alinhamento",quantity:1,price:12000,cost:0},
+{id:"s1",kind:"service",catalog_id:"s1",name:"Alinhamento",quantity:1,price:12000,cost:6000,partner_id:"partner",partner_name:"Alinhamento Fictício",service_details:{service_type:"private",cost_known:true}},
 {id:"s2",kind:"service",catalog_id:"s2",name:"Revisão",quantity:1,price:35000,cost:0}]};
 const ctx = {data:{orders:[order],customers:[],vehicles:[],catalog:order.items,professionals:[],modules:{},payment_settings:null},session:{role:"owner",tenant,user:{id:"fixture"}},refresh:async()=>{},notify:()=>{}};
 const print = location.search.includes("print");
@@ -55,6 +55,7 @@ try {
     await page.screenshot({path:resolve(output,"products-"+name+".png"),fullPage:true,animations:"disabled"});
     await page.getByRole("button",{name:/Serviços/}).first().click();
     const service = page.locator(".order-item").filter({hasText:"Alinhamento"});
+    await expect(service.getByText(/Parceiro: Alinhamento Fictício/)).toBeVisible();
     await service.getByRole("button",{name:"Desconto",exact:true}).click();
     await page.getByRole("button",{name:"Confirmar desconto"}).click();
     await expect(page.locator(".summary-total")).toContainText("590,00");
@@ -68,6 +69,7 @@ try {
   await page.goto(url+"?print");
   await expect(page.locator(".hp-print-order s").filter({hasText:"Filtro de óleo"})).toBeVisible();
   await expect(page.locator(".hp-print-grand-total")).toContainText("540,00");
+  await expect(page.locator(".hp-print-order")).not.toContainText("Parceiro:");
   await page.screenshot({path:resolve(output,"document.png"),fullPage:true,animations:"disabled"});
   await page.emulateMedia({media:"print"});
   await page.pdf({path:resolve(output,"document.pdf"),preferCSSPageSize:true,printBackground:false});

@@ -22,6 +22,9 @@ export async function savePayable(db: DB, ctx: Context, v: Record<string, any>, 
       return {id:payableId,repeated:true};
     }
     if (old && old.status !== "open") throw new Error("Somente contas em aberto podem ser editadas.");
+    if (old?.order_item_id && ["description","supplier","category","amount","order_id"].some(key => old[key] !== values[key as keyof typeof values]))
+      throw new Error("Altere o serviço ou o custo na OS vinculada para atualizar esta conta.");
+
     if (old) await db.prepare("UPDATE payables SET description=?,supplier=?,category=?,amount=?,due_on=?,notes=?,order_id=? WHERE tenant_id=? AND id=?")
       .run(...Object.values(values),ctx.tenantId,payableId);
     else await db.prepare("INSERT INTO payables(description,supplier,category,amount,due_on,notes,order_id,tenant_id,id) VALUES(?,?,?,?,?,?,?,?,?)")
