@@ -560,7 +560,7 @@ export async function listWorkshopServices(
   const rows = await tenantRead(db, ctx, async () =>
     await db
       .prepare(
-        `SELECT s.*,p.name porte_name,c.name category_name FROM workshop_services s LEFT JOIN labor_categories p ON p.id=s.commercial_category_id LEFT JOIN workshop_service_categories c ON c.id=s.category_id AND c.tenant_id=s.tenant_id WHERE s.tenant_id=? AND (?='all' OR s.service_type=?) AND (CAST(? AS INTEGER) IS NULL OR s.active=CAST(? AS INTEGER)) AND (CAST(? AS TEXT) IS NULL OR s.commercial_category_id=CAST(? AS TEXT)) AND (CAST(? AS TEXT) IS NULL OR s.category_id=CAST(? AS TEXT)) AND (${searchColumn("s.name")} LIKE ? OR ${searchColumn("s.reference")} LIKE ? OR ${searchColumn("coalesce(s.description,'')")} LIKE ? OR ${searchColumn("coalesce(c.name,'')")} LIKE ?) ORDER BY s.name,s.id LIMIT 51 OFFSET ?`,
+        `SELECT s.*,p.name porte_name,c.name category_name,partner.name partner_name FROM workshop_services s LEFT JOIN labor_categories p ON p.id=s.commercial_category_id LEFT JOIN workshop_service_categories c ON c.id=s.category_id AND c.tenant_id=s.tenant_id LEFT JOIN partners partner ON partner.tenant_id=s.tenant_id AND partner.id=s.partner_id WHERE s.tenant_id=? AND (?='all' OR s.service_type=?) AND (CAST(? AS INTEGER) IS NULL OR s.active=CAST(? AS INTEGER)) AND (CAST(? AS TEXT) IS NULL OR s.commercial_category_id=CAST(? AS TEXT)) AND (CAST(? AS TEXT) IS NULL OR s.category_id=CAST(? AS TEXT)) AND (${searchColumn("s.name")} LIKE ? OR ${searchColumn("s.reference")} LIKE ? OR ${searchColumn("coalesce(s.description,'')")} LIKE ? OR ${searchColumn("coalesce(c.name,'')")} LIKE ?) ORDER BY s.name,s.id LIMIT 51 OFFSET ?`,
       )
       .all(ctx.tenantId, q.service_type, q.service_type, activeFilter, activeFilter, q.category_id || null, q.category_id || null, q.private_category_id || null, q.private_category_id || null, search, search, search, search, q.offset),
   );
@@ -646,12 +646,13 @@ export async function saveWorkshopService(
     price: cents.min(1),
     cost: cents.optional(),
     cost_known: z.boolean().optional(),
+    partner_id: uuid.nullable().optional(),
   }).safeParse(body);
   if (base.success) {
     const v = base.data;
     return tenantRead(db, ctx, async () => {
       const current = record
-        ? await db.prepare("SELECT id,name,active,reference,category_id,description,cost,cost_known FROM workshop_services WHERE tenant_id=? AND id=?").get(ctx.tenantId, record)
+        ? await db.prepare("SELECT id,name,active,reference,category_id,description,cost,cost_known,partner_id FROM workshop_services WHERE tenant_id=? AND id=?").get(ctx.tenantId, record)
         : null;
       if (record && !current) throw new Error("Serviço não encontrado nesta oficina.");
       if (!current || normalizedWorkshopServiceName(String(current.name)) !== normalizedWorkshopServiceName(v.name))
@@ -668,12 +669,19 @@ export async function saveWorkshopService(
       const costKnown = v.cost_known ?? (v.cost !== undefined ? true : current ? !!current.cost_known : false);
       const cost = v.cost ?? Number(current?.cost || 0);
       const description = v.description ?? String(current?.description || "");
+      const partnerId = v.partner_id === undefined ? current?.partner_id || null : v.partner_id;
+      if (partnerId) {
+        const partner = await db.prepare("SELECT active FROM partners WHERE tenant_id=? AND id=?").get(ctx.tenantId, partnerId);
+        if (!partner || (!partner.active && partnerId !== current?.partner_id))
+          throw new Error("Selecione um parceiro ativo desta oficina.");
+        if (!costKnown || cost <= 0) throw new Error("Informe o custo do serviço terceirizado.");
+      }
       if (record) {
-        await db.prepare("UPDATE workshop_services SET service_type='private',name=?,name_key=?,reference=?,category_id=?,description=?,price=?,cost=?,cost_known=? WHERE tenant_id=? AND id=?")
-           .run(v.name, normalizedWorkshopServiceName(v.name), reference, categoryId, description, v.price, cost, costKnown ? 1 : 0, ctx.tenantId, key);
+        await db.prepare("UPDATE workshop_services SET service_type='private',name=?,name_key=?,reference=?,category_id=?,description=?,price=?,cost=?,cost_known=?,partner_id=? WHERE tenant_id=? AND id=?")
+           .run(v.name, normalizedWorkshopServiceName(v.name), reference, categoryId, description, v.price, cost, costKnown ? 1 : 0, partnerId, ctx.tenantId, key);
       } else {
-        await db.prepare("INSERT INTO workshop_services(id,tenant_id,name,name_key,reference,category_id,description,service_type,execution,commercial_category_id,minutes,price,cost,cost_known,pricing_mode) VALUES(?,?,?,?,?,?,?,'private','internal',NULL,0,?,?,?,'price')")
-           .run(key, ctx.tenantId, v.name, normalizedWorkshopServiceName(v.name), reference, categoryId, description, v.price, cost, costKnown ? 1 : 0);
+        await db.prepare("INSERT INTO workshop_services(id,tenant_id,name,name_key,reference,category_id,description,service_type,execution,commercial_category_id,minutes,price,cost,cost_known,pricing_mode,partner_id) VALUES(?,?,?,?,?,?,?,'private','internal',NULL,0,?,?,?,'price',?)")
+           .run(key, ctx.tenantId, v.name, normalizedWorkshopServiceName(v.name), reference, categoryId, description, v.price, cost, costKnown ? 1 : 0, partnerId);
       }
       return key;
     });
@@ -762,6 +770,8 @@ export async function resolveService(
   if (selected.repair_service_id && selected.workshop_service_id)
     throw new Error("Escolha um serviço do catálogo ou da oficina.");
   let snapshot: Row | undefined;
+  let partnerId: string | null = null;
+  let partnerName = "";
   if (prior?.service_snapshot) {
     const saved = JSON.parse(prior.service_snapshot);
     if (
@@ -769,8 +779,11 @@ export async function resolveService(
         selected.repair_model_id === saved.model_id) ||
       (selected.workshop_service_id &&
         selected.workshop_service_id === saved.workshop_service_id)
-    )
+    ) {
       snapshot = { ...saved };
+      partnerId = prior.partner_id || null;
+      partnerName = prior.partner_name || "";
+    }
   }
   const existing = !!snapshot;
   if (!snapshot && selected.repair_service_id) {
@@ -819,6 +832,12 @@ export async function resolveService(
       )
       .get(selected.workshop_service_id, ctx.tenantId));
     if (!service) throw new Error("Serviço não encontrado nesta oficina.");
+    if (service.partner_id) {
+      const partner = await db.prepare("SELECT name,active FROM partners WHERE tenant_id=? AND id=?").get(ctx.tenantId, service.partner_id);
+      if (!partner?.active) throw new Error("O parceiro deste serviço está inativo. Atualize o cadastro antes de adicionar o serviço.");
+      partnerId = String(service.partner_id);
+      partnerName = String(partner.name);
+    }
     snapshot = {
       source: "manual",
       workshop_service_id: service.id,
@@ -844,6 +863,7 @@ export async function resolveService(
     const costOverride = cents.optional().parse(input.cost_override);
     const configuredPrice = Number(snapshot.fixed_price || 0);
     const chargedPrice = Number(selected.manual_price ?? configuredPrice);
+    if (partnerId && (costOverride ?? Number(snapshot.cost || 0)) <= 0) throw new Error("Informe o custo do serviço terceirizado.");
     if (!Number.isSafeInteger(chargedPrice) || chargedPrice < 0)
       throw new Error("Informe um preço de venda válido.");
     snapshot = {
@@ -858,7 +878,7 @@ export async function resolveService(
       calculated_price: chargedPrice,
       price_override: chargedPrice !== configuredPrice,
     };
-    return { ...snapshot, price: chargedPrice, service_snapshot: JSON.stringify(snapshot), kind: "service", catalog_id: null };
+    return { ...snapshot, partner_id: partnerId, partner_name: partnerName, price: chargedPrice, service_snapshot: JSON.stringify(snapshot), kind: "service", catalog_id: null };
   }
   let originalCategory = String(snapshot.original_commercial_category_id || snapshot.commercial_category_id || "");
   const categoryId = selected.commercial_category_id || originalCategory;
