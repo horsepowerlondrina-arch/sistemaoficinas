@@ -283,7 +283,7 @@ export function WorkshopServices({ embedded = false, newServiceTrigger = 0, onFo
           <div className="workshop-services-item-details"><strong>{row.name}</strong><small>Referência: {row.reference || "—"} · Categoria: {row.category_name || "Sem categoria"}</small></div>
           <strong className="workshop-services-price">{money(Number(row.price || 0))}</strong>
           <div className="workshop-services-item-actions">
-            {canEdit && <button type="button" className="text-button" onClick={() => setEditing(row)}><Pencil size={15} aria-hidden="true" /> Editar</button>}
+            {canEdit && <button type="button" className="button small" onClick={() => setEditing(row)}><Pencil size={15} aria-hidden="true" /> Editar</button>}
             {canRemove && <button type="button" className="text-button" onClick={async () => { try { await send(`/workshop-services/${row.id}/status`, { active: !row.active }, "PATCH"); refresh(); } catch (e) { setError((e as Error).message); } }}>{row.active ? "Inativar" : "Reativar"}</button>}
           </div>
         </div>)}</div> : <p className="workshop-services-empty">{hasFilters ? "Nenhum serviço corresponde à pesquisa ou aos filtros." : "Nenhum serviço ativo cadastrado."}</p>}
