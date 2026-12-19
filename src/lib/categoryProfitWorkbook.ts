@@ -11,7 +11,8 @@ export function categoryProfitWorkbook(report: CategoryProfitReport, company: st
     rows: [
       [{ value: report.title, style: "bold" }, company],
       ["Período de finalização", report.from + " a " + report.to],
-      ["Critério", report.explanation],
+      ...(report.search ? [["Nome do item", report.search]] : []),
+      ["Critério", report.explanation + (report.filterExplanation ? " " + report.filterExplanation : "")],
       ...(report.missingCostOrders ? [["Custos ausentes", missingCostNotice(report)]] : []),
       ...report.labels.map((label, index) => [label, amount(report.values[index])]),
       [],
