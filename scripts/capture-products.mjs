@@ -31,12 +31,16 @@ export async function captureProducts(page, entry) {
     }));
     expect(dimensions.right).toBeLessThanOrEqual(dimensions.viewport);
     expect(dimensions.pageWidth).toBeLessThanOrEqual(dimensions.viewport);
+    const edit = table.locator("tbody tr").first().getByRole("button", { name: /Editar/ });
+    await expect(edit).toHaveText("Editar");
+    await expect(edit.locator("svg")).toBeVisible();
     if (entry.viewport === "desktop") expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client + 1);
     else {
       expect(dimensions.scroll).toBeGreaterThan(dimensions.client);
       await page.getByRole("region", { name: "Tabela de produtos" }).evaluate(el => { el.scrollLeft = el.scrollWidth; });
-      const edit = table.locator("tbody tr").first().getByRole("button", { name: /Editar/ });
-      await expect(edit).toBeInViewport();
+    }
+    await expect(edit).toBeInViewport({ ratio: 1 });
+    if (entry.viewport !== "desktop") {
       await edit.click();
       await expect(page.getByRole("dialog")).toBeVisible();
       await page.getByRole("button", { name: "Cancelar", exact: true }).click();
