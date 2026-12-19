@@ -43,3 +43,22 @@ test("custo consolidado positivo de OS importada substitui detalhe de peça ause
 test("período invertido é recusado", () => {
   assert.throws(() => gainReport([], { from: "2026-11-30", to: "2026-11-01", kind: "both" }));
 });
+
+test("finalized gain report keeps gross profitability separate from incomplete receipts", () => {
+  const completed = order("1", "2026-11-05T15:00:00Z", 4000);
+  const data = {
+    receivables:[{id:"r",order_id:"1",status:"open",amount:15000,plan_configured:1,gross_total:15000}],
+    installments:[{id:"p",receivable_id:"r",method:"Pix",status:"paid",gross:5000,principal:5000,fee:0,paid_at:"2026-11-06"},
+      {id:"pending",receivable_id:"r",method:"Pix",status:"open",gross:10000,principal:10000,fee:0}],
+    cash:[{id:"c",receivable_id:"r",installment_id:"p",method:"Pix",gross_amount:5000,fee_amount:0,amount:5000,created_at:"2026-11-06"}],
+  };
+  const both = gainReport([completed], {from:"2026-11-01",to:"2026-11-30",kind:"both"},data);
+  assert.equal(both.totals.sale,15000);
+  assert.equal(both.totals.profit,9000);
+  assert.equal(both.fullOrder?.net,5000);
+  assert.equal(both.fullOrder?.balance,10000);
+  assert.equal(both.fullOrder?.result,9000);
+  const serviceOnly=gainReport([completed],{from:"2026-11-01",to:"2026-11-30",kind:"services"},data);
+  assert.equal(serviceOnly.totals.sale,5625);
+  assert.equal(serviceOnly.fullOrder?.net,5000); // customer receipts refer to the complete OS
+});
