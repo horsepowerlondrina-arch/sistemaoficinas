@@ -71,7 +71,7 @@ export function Suppliers({ partnersTab = false }: { partnersTab?: boolean }) {
         {rows.map(s=><tr key={s.id}><td><strong>{s.trade_name || s.name}</strong>{s.trade_name && <div className="muted">{s.name}</div>}</td>
           <td>{s.document || "Não informado"}</td><td>{s.phone || s.email || "Não informado"}{s.seller && <div className="muted">{s.seller}</div>}</td>
           <td>{s.segment || "Sem segmento"}</td>{!partnersTab && <td>{s.product_count}</td>}<td>{s.active ? "Ativo" : "Inativo"}</td><td><div className="capture-actions">
-            <button className="button" onClick={()=>edit(s)}><Pencil size={15}/>Editar</button>
+            <button type="button" className="button small" onClick={()=>edit(s)}><Pencil size={15} aria-hidden="true" /> Editar</button>
             {!partnersTab && <button className="button" onClick={()=>void show(s)}><Package size={15}/>Produtos</button>}
           </div></td></tr>)}
       </tbody></table></div> : !error && <Empty title={`Nenhum ${label} encontrado`} />}
