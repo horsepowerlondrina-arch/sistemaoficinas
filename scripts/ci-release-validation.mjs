@@ -1,3 +1,4 @@
+import { impact } from "./ci-impact.mjs";
 import { execFileSync } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";
 
@@ -20,6 +21,9 @@ const checklistFiles = new Set([
 
 async function validationMode(event) {
   const pr = event.pull_request;
+  if (pr?.base.ref === "main" || event.ref === "refs/heads/main") {
+    return impact(event, process.env.GITHUB_EVENT_NAME);
+  }
   if (process.env.GITHUB_EVENT_NAME !== "pull_request" || !pr || !targets.has(pr.base.ref) ||
       pr.head.repo?.full_name !== process.env.GITHUB_REPOSITORY) return "full";
 
