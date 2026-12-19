@@ -1,4 +1,5 @@
 import {can} from '../lib/userAccess';
+import { customerPhoneDigits } from "../../shared/customerIdentity";
 import { CustomerOrderLink } from "../components/ShareOrder";
 import { VehiclePlate } from "../components/VehiclePlate";
 import { productLabel, productDetails, matchesSearch } from "../../shared/productIdentity";
@@ -20,6 +21,7 @@ import {
   UserRound,
   ArrowUpRight,
   History,
+  MessageCircle,
 } from "lucide-react";
 import { useApp } from "../lib/context";
 import { api, send } from "../lib/api";
@@ -74,6 +76,8 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
   const [filter, setFilter] = useState("active");
   const [editing, setEditing] = useState<Entity | null | undefined>();
   const [historyVehicle, setHistoryVehicle] = useState<Entity | null>(null);
+  const maySeeContact = can(session, "personal.contact");
+  const customersById = new Map(data.customers.map(customer => [customer.id, customer]));
   const maySeeHistory = can(session, "personal.history") && can(session, "orders.view");
   const [vehicleOwner, setVehicleOwner] = useState<Entity | null>(null);
   const [editingCustomerVehicle, setEditingCustomerVehicle] = useState<Entity | null>(null);
@@ -202,8 +206,8 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
           </div>
         </div>
         {rows.length ? (
-          <div className={`table-scroll register-table-scroll${kind === "vehicles" ? " vehicle-register-scroll" : ""}`} tabIndex={0} role="region" aria-label={kind === "catalog" ? "Tabela de produtos" : kind === "customers" ? "Tabela de clientes" : kind === "vehicles" ? "Tabela de veículos" : "Tabela de profissionais"}>
-            <table className={kind === "catalog" ? "products-register-table" : kind === "vehicles" ? "people-register-table vehicle-register-table" : kind === "customers" ? "people-register-table" : undefined}>
+          <div className={`table-scroll register-table-scroll${kind === "vehicles" ? " vehicle-register-scroll" : kind === "customers" ? " customer-register-scroll" : ""}`} tabIndex={0} role="region" aria-label={kind === "catalog" ? "Tabela de produtos" : kind === "customers" ? "Tabela de clientes" : kind === "vehicles" ? "Tabela de veículos" : "Tabela de profissionais"}>
+            <table className={kind === "catalog" ? "products-register-table" : kind === "vehicles" ? "people-register-table vehicle-register-table" : kind === "customers" ? "people-register-table customer-register-table" : undefined}>
               {kind === "catalog" && <colgroup><col className="product-col-description" /><col className="product-col-reference" /><col className="product-col-cost" /><col className="product-col-price" /><col className="product-col-stock" /><col className="product-col-edit" /></colgroup>}
               <thead>
                 <tr>
@@ -259,8 +263,8 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
                             </div>
                           </div>
                         </td>
-                        <td>{r.phone || "—"}</td>
-                        <td>{r.email || "—"}</td>
+                        <td><span className="customer-mobile-label">Contato</span><RegisterContact phone={maySeeContact ? r.phone : undefined} name={r.name} /></td>
+                        <td><span className="customer-mobile-label">E-mail</span>{r.email || "—"}</td>
                         <td>
                           <button type="button" className="button small"
                             aria-label={`Visualizar veículos de ${r.name}`}
@@ -298,7 +302,14 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
                         <td>
                           <VehiclePlate value={r.plate} compact />
                         </td>
-                        <td><span className="vehicle-mobile-label">Proprietário</span>{r.customer_name || "—"}</td>
+                        <td>
+                          <span className="vehicle-mobile-label">Proprietário</span>
+                          {r.customer_name || "—"}
+                          {maySeeContact && (
+                            <RegisterContact phone={customersById.get(String(r.customer_id))?.phone}
+                              name={r.customer_name || "proprietário"} />
+                          )}
+                        </td>
                         <td><span className="vehicle-mobile-label">Quilometragem</span>{r.km.toLocaleString("pt-BR")} km</td>
                         <td>
                           <Active active={r.active} />
@@ -467,6 +478,22 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
     </>
   );
 }
+function RegisterContact({ phone, name }: { phone?: string; name: string }) {
+  const number = customerPhoneDigits((phone || "").split("/")[0]);
+  const canOpenWhatsapp = /^\d{10,11}$/.test(number);
+  return (
+    <div className="register-contact">
+      <span>{phone?.trim() || "—"}</span>
+      {canOpenWhatsapp && (
+        <a className="button small" href={`https://wa.me/55${number}`}
+          target="_blank" rel="noopener noreferrer" aria-label={`Abrir WhatsApp de ${name}`}>
+          <MessageCircle size={15} aria-hidden="true" /> WhatsApp
+        </a>
+      )}
+    </div>
+  );
+}
+
 function vehicleCountLabel(count: number) {
   return `${count} ${count === 1 ? "veículo" : "veículos"}`;
 }
