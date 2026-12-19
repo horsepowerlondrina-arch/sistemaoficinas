@@ -1,3 +1,4 @@
+import { itemDiscountTotal, generalDiscount } from "../../shared/orderItemDiscount";
 import { can } from "../lib/userAccess";
 import { ReceiptReversalHistory } from "../components/ReceiptReversalHistory";
 import { useCardMachines, CardMachineChoice } from "../components/CardMachines";
@@ -49,13 +50,15 @@ export function Payment() {
     (sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0),
     0,
   );
+  const courtesy = itemDiscountTotal(order?.items || []);
+  const chargeable = orderSubtotal - courtesy;
   const [discountMode, setDiscountMode] = useState<"money" | "percent">("money");
-  const [discountValue, setDiscountValue] = useState(() => Number(order?.discount || 0) / 100);
+  const [discountValue, setDiscountValue] = useState(() => generalDiscount(order?.discount || 0, order?.items || []) / 100);
   const discountInputValue = Math.round(Math.max(0, Number(discountValue) || 0) * 100);
-  const discountAmount = Math.min(
-    orderSubtotal,
+  const discountAmount = courtesy + Math.min(
+    chargeable,
     discountMode === "percent"
-      ? Math.round((orderSubtotal * discountInputValue) / 10000)
+      ? Math.round((chargeable * discountInputValue) / 10000)
       : discountInputValue,
   );
   const discountedTotal = orderSubtotal - discountAmount;
@@ -71,7 +74,7 @@ export function Payment() {
   useEffect(() => {
     if (order) {
       setDiscountMode("money");
-      setDiscountValue(Number(order.discount || 0) / 100);
+      setDiscountValue(generalDiscount(order.discount || 0, order.items || []) / 100);
     }
   }, [id, order?.discount]);
 
@@ -190,10 +193,10 @@ export function Payment() {
     setForm((current) => ({ ...current, ...patch }));
   const updateDiscountValue = (value: number, mode = discountMode) => {
     setDiscountValue(value);
-    const nextDiscount = Math.min(
-      orderSubtotal,
+    const nextDiscount = courtesy + Math.min(
+      chargeable,
       mode === "percent"
-        ? Math.round((orderSubtotal * Math.round(Math.max(0, value) * 100)) / 10000)
+        ? Math.round((chargeable * Math.round(Math.max(0, value) * 100)) / 10000)
         : Math.round(Math.max(0, value) * 100),
     );
     if (
@@ -225,6 +228,7 @@ export function Payment() {
       {order && (
         <div className="receipt-section">
           <h2>Desconto</h2>
+          {courtesy > 0 && <p>Desconto integral nos itens: {money(courtesy)}</p>}
           <div className="form-grid">
             <Field label="Tipo de desconto">
               <select
@@ -233,10 +237,10 @@ export function Payment() {
                 onChange={(event) => {
                   const mode = event.target.value as "money" | "percent";
                   const value = mode === "percent"
-                    ? orderSubtotal > 0
-                      ? Number(((discountAmount / orderSubtotal) * 100).toFixed(2))
+                    ? chargeable > 0
+                      ? Number((((discountAmount - courtesy) / chargeable) * 100).toFixed(2))
                       : 0
-                    : discountAmount / 100;
+                    : (discountAmount - courtesy) / 100;
                   setDiscountMode(mode);
                   updateDiscountValue(value, mode);
                 }}
@@ -249,7 +253,7 @@ export function Payment() {
               <NumericInput
                 type="number"
                 min={0}
-                max={discountMode === "percent" ? 100 : orderSubtotal / 100}
+                max={discountMode === "percent" ? 100 : chargeable / 100}
                 step="0.01"
                 value={discountValue}
                 disabled={busy || hasRegisteredPayment}

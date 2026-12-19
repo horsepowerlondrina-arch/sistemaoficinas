@@ -1,3 +1,4 @@
+import { itemDiscountTotal, itemNet, generalDiscount } from "../../shared/orderItemDiscount";
 import { today, type Entity, type Order, type Workspace } from "./types";
 import { displayStatus, workshopDate, hasMissingProductCost } from "./workflow";
 
@@ -13,7 +14,7 @@ export const dateBasisLabel = {
   payment: "Data de pagamento",
 };
 export const reportNote =
-  "Resultado estimado = valor da OS após desconto − custos registrados de peças e serviços de terceiros − taxas dos pagamentos realizados. Não inclui mão de obra interna, impostos ou despesas gerais. Peças com custo zero ou ausente são marcadas como custo não informado; essas OS ficam fora do total de resultado e da margem. Custos apresentados somam apenas os valores registrados. Peças e serviços são apresentados antes do desconto e das taxas, que são descontados uma única vez no total. O período seleciona as OS; os valores e pagamentos apresentados abrangem toda a OS, inclusive fora do período. Juros de parcelamento não são adicionados ao valor da OS. OS abertas ou canceladas não representam receita realizada.";
+  "Resultado estimado = valor da OS após desconto − custos registrados de peças e serviços de terceiros − taxas dos pagamentos realizados. Não inclui mão de obra interna, impostos ou despesas gerais. Peças com custo zero ou ausente são marcadas como custo não informado; essas OS ficam fora do total de resultado e da margem. Custos apresentados somam apenas os valores registrados. Peças e serviços incluem os descontos integrais dos itens. Desconto geral e taxas são descontados uma única vez no total. O período seleciona as OS; os valores e pagamentos apresentados abrangem toda a OS, inclusive fora do período. Juros de parcelamento não são adicionados ao valor da OS. OS abertas ou canceladas não representam receita realizada.";
 const number = (value: unknown) => Number(value || 0);
 const date = (value: string) =>
   /^\d{4}-\d{2}-\d{2}$/.test(value || "") ? value : workshopDate(value || "");
@@ -91,7 +92,8 @@ export function resultItem(item: Entity) {
   const quantity = number(item.quantity),
     price = number(item.price),
     cost = number(item.cost);
-  const sale = Math.round(price * quantity),
+  const grossSale = Math.round(price * quantity),
+    sale = itemNet(item),
     totalCost = Math.round(cost * quantity);
   return {
     ...item,
@@ -100,6 +102,9 @@ export function resultItem(item: Entity) {
     quantity,
     price,
     cost,
+    grossSale,
+    discounted: Boolean(item.discounted),
+    itemDiscount: grossSale - sale,
     sale,
     totalCost,
     missingCost: item.kind === "product" && !(cost > 0),
@@ -139,11 +144,15 @@ export function orderResult(
     payments,
     productSale,
     serviceSale,
+    productGross: products.reduce((sum, item) => sum + item.grossSale, 0),
+    serviceGross: services.reduce((sum, item) => sum + item.grossSale, 0),
     productCost,
     serviceCost,
     fees,
     total,
     discount: number(order.discount),
+    itemDiscount: itemDiscountTotal(order.items),
+    generalDiscount: generalDiscount(order.discount, order.items),
     result,
     margin: total && result !== null ? result / total : null,
   };

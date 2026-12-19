@@ -11,6 +11,7 @@ import {
   orderStateDigest,
   accessDenied,
 } from "./userAccess.js";
+import { itemDiscountTotal } from "../../shared/orderItemDiscount.js";
 import { calculateDiscountAmount } from "../domain/orders.js";
 
 export async function staffDirectory(db: DB, ctx: Context) {
@@ -208,6 +209,7 @@ async function discountState(db: DB, ctx: Context, id: string) {
   }
   return {
     order,
+    courtesy: itemDiscountTotal(order.items),
     subtotal,
     receivable,
     editable,
@@ -241,6 +243,7 @@ export async function requestDiscount(
       input.mode,
       input.value,
     );
+    if (discount < state.courtesy) throw new Error("O desconto solicitado deve incluir os descontos integrais dos itens.");
     const key = randomUUID();
     await db
       .prepare(
@@ -326,7 +329,7 @@ export async function decideDiscount(
           db,
           { ...ctx, action: "orders.discount" },
           state.receivable.id,
-          { mode: "money", value: Number(request.discount) },
+          { mode: "money", value: Number(request.discount) - state.courtesy },
         );
       else
         await db

@@ -8,6 +8,7 @@ import {
   mechanicWorkspace,
 } from "../server/services/workshop";
 import { filterOrders, revenueBreakdown } from "../src/lib/workflow";
+import { createShare, readShare } from "../server/services/sharing";
 import { selectReportOrders } from "../src/lib/orderReports";
 const owner = { userId: "u", tenantId: "a", role: "owner" };
 function fixture() {
@@ -232,4 +233,39 @@ test("editing an old quote keeps its hidden delivery date without enforcing it",
   } finally {
     db.close();
   }
+});
+
+test("integral item discount preserves stock and original price, permits reversal and reconciles revenue", async () => {
+  const db = fixture();
+  try {
+    const record = await saveOrder(db, owner, input({
+      customer_id: "c", vehicle_id: "v", general_discount: 0,
+      items: [{ catalog_id: "p", quantity: 1, price: 2000, discounted: 1 }],
+    }));
+    const discounted = (await listOrders(db, "a"))[0];
+    assert.equal(discounted.total, 0);
+    assert.equal(discounted.discount, 2000);
+    assert.equal(discounted.items[0].price, 2000);
+    assert.equal(discounted.items[0].discounted, 1);
+    await assert.rejects(saveOrder(db, {...owner, tenantId: "b"}, input(), record));
+    await saveOrder(db, owner, input({ customer_id: "c", vehicle_id: "v", general_discount: 100,
+      items: [{ ...discounted.items[0], discounted: 0 }] }), record);
+    const restored = (await listOrders(db, "a"))[0];
+    assert.equal(restored.total, 1900);
+    const share = await createShare(db, owner, record);
+    const token = share.path.slice(3);
+    await saveOrder(db, owner, input({ customer_id: "c", vehicle_id: "v", general_discount: 0,
+      items: [{ ...restored.items[0], discounted: 1 }, {catalog_id: "p", quantity: 1, price: 3000}] }), record);
+    const publicData = await readShare(db, token);
+    assert.ok(publicData && "items" in publicData);
+    assert.equal(publicData.total, 3000);
+    assert.equal(publicData.items.find(i => i.price === 2000)?.discounted, 1);
+    await transitionOrder(db, owner, record, "open", "2026-10-15");
+    await transitionOrder(db, owner, record, "completed");
+    const completed = (await listOrders(db, "a"))[0];
+    assert.equal(completed.total, 3000);
+    assert.equal(db.prepare("SELECT stock FROM catalog").get()!.stock, 3);
+    assert.equal(db.prepare("SELECT amount FROM receivables WHERE order_id=?").get(record)!.amount, 3000);
+    assert.equal(revenueBreakdown([completed as any], "2000-01-01", "2100-01-01").products, 3000);
+  } finally { db.close(); }
 });
