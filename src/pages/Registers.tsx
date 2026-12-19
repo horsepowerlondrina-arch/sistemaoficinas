@@ -1,5 +1,5 @@
 import {can} from '../lib/userAccess';
-import { customerPhoneDigits } from "../../shared/customerIdentity";
+import { RegisterContact } from "../components/RegisterContact";
 import { CustomerOrderLink } from "../components/ShareOrder";
 import { VehiclePlate } from "../components/VehiclePlate";
 import { productLabel, productDetails, matchesSearch } from "../../shared/productIdentity";
@@ -21,7 +21,6 @@ import {
   UserRound,
   ArrowUpRight,
   History,
-  MessageCircle,
 } from "lucide-react";
 import { useApp } from "../lib/context";
 import { api, send } from "../lib/api";
@@ -476,22 +475,6 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
     </>
   );
 }
-function RegisterContact({ phone, name }: { phone?: string; name: string }) {
-  const number = customerPhoneDigits((phone || "").split("/")[0]);
-  const canOpenWhatsapp = /^\d{10,11}$/.test(number);
-  return (
-    <div className="register-contact">
-      <span>{phone?.trim() || "—"}</span>
-      {canOpenWhatsapp && (
-        <a className="button small" href={`https://wa.me/55${number}`}
-          target="_blank" rel="noopener noreferrer" aria-label={`Abrir WhatsApp de ${name}`}>
-          <MessageCircle size={15} aria-hidden="true" /> WhatsApp
-        </a>
-      )}
-    </div>
-  );
-}
-
 function vehicleCountLabel(count: number) {
   return `${count} ${count === 1 ? "veículo" : "veículos"}`;
 }
