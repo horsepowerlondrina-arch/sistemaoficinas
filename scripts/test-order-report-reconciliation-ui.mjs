@@ -15,6 +15,8 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { OrderResultReport } from "./src/components/OrderResultReport";
 import { GainsReport } from "./src/pages/GainsReport";
+import { PartsProfit } from "./src/pages/PartsProfit";
+import { ServicesProfit } from "./src/pages/ServicesProfit";
 import { AppContext } from "./src/lib/context";
 import { BrowserRouter } from "react-router-dom";
 import { orderResult, selectReportOrders, finalizedReportOrders } from "./src/lib/orderReports";
@@ -28,6 +30,8 @@ const orders = ["Sem pagamento","Pagamento parcial","Quitada","Cartão confirmad
  {id:"p"+index,kind:"product",name:"Peça cortesia",price:10000,quantity:1,cost:4000,discounted:1},
  {id:"s"+index,kind:"service",name:"Serviço cobrado",price:50000,quantity:1,cost:15000,discounted:0}]
 }));
+orders[0].items.push({id:"gift-service",kind:"service",name:"Serviço de cortesia",price:10000,quantity:1,cost:0,discounted:1});
+orders[0].discount+=10000;
 const data = {receivables:[],installments:[],cash:[]};
 for (let index=0;index<orders.length;index++){
  const id="r"+index, method=index>2?"Cartão de crédito":"Pix";
@@ -42,7 +46,7 @@ for (let index=0;index<orders.length;index++){
 }
 const results = finalizedReportOrders(selectReportOrders(orders as any,filters as any,data)).map(o=>orderResult(o,data));
 const ctx={data:{...data,orders},session:{role:"owner",tenant:{name:"Oficina Fictícia"}},notify:()=>{}};
-createRoot(document.getElementById("root")!).render(params.has("gains") ? <BrowserRouter><AppContext.Provider value={ctx as any}><main style={{padding:24,maxWidth:1200,margin:"auto"}}><GainsReport/></main></AppContext.Provider></BrowserRouter> : <OrderResultReport results={results} filters={filters as any} search="" company="Oficina Fictícia" initialHourlyRate={10000} onClose={()=>{}} onExcel={()=>{}} exporting={false}/>);
+createRoot(document.getElementById("root")!).render((params.has("gains")||params.has("parts")||params.has("services")) ? <BrowserRouter><AppContext.Provider value={ctx as any}><main style={{padding:24,maxWidth:1200,margin:"auto"}}>{params.has("parts")?<PartsProfit/>:params.has("services")?<ServicesProfit/>:<GainsReport/>}</main></AppContext.Provider></BrowserRouter> : <OrderResultReport results={results} filters={filters as any} search="" company="Oficina Fictícia" initialHourlyRate={10000} onClose={()=>{}} onExcel={()=>{}} exporting={false}/>);
 `);
 const server = spawn(process.execPath, ["node_modules/vite/bin/vite.js", "--host", "127.0.0.1", "--port", "5197", "--strictPort"], { stdio: "ignore" });
 let browser;
@@ -94,6 +98,16 @@ try {
   await page.screenshot({path:resolve(output,"gains-desktop.png"),fullPage:true,animations:"disabled"});
   await page.setViewportSize({width:390,height:844});
   await page.screenshot({path:resolve(output,"gains-mobile.png"),fullPage:true,animations:"disabled"});
+  for(const [kind,description] of [["parts","Peça cortesia"],["services","Serviço de cortesia"]]){
+    await page.goto(url+"?"+kind);
+    await page.getByLabel("Finalizadas de",{exact:true}).fill("2024-12-01");
+    await page.getByLabel("Até",{exact:true}).fill("2024-12-31");
+    await expect(page.getByRole("row").filter({hasText:description}).first()).toContainText("Desconto integral");
+    await page.screenshot({path:resolve(output,kind+"-mobile.png"),fullPage:true,animations:"disabled"});
+    await page.setViewportSize({width:1440,height:1000});
+    await page.screenshot({path:resolve(output,kind+"-desktop.png"),fullPage:true,animations:"disabled"});
+    await page.setViewportSize({width:390,height:844});
+  }
   console.log("Relatório de OS e ganhos, pagamentos parciais, cartão a liquidar e taxa repassada verificados.");
 } finally {
   await browser?.close();
