@@ -130,6 +130,15 @@ try {
     const executionErrors = [];
     const collectError = error => executionErrors.push(error.message);
     page.on("pageerror", collectError);
+    const contactCapture = /^(clientes|veiculos)-lista-a(?:-desktop)?$/.test(entry.id);
+    const contactRoute = async (route) => {
+      const response = await route.fetch();
+      const workspace = await response.json();
+      const customer = workspace.customers.find(item => item.id === `${fixtureTenant}-customer`);
+      if (customer) customer.phone = "(00) 90000-0000";
+      await route.fulfill({ response, json: workspace });
+    };
+    if (contactCapture) await page.route("**/api/workspace", contactRoute);
     const status = await page.goto(new URL(entry.route, baseUrl).toString(), { waitUntil: "domcontentloaded", timeout: 30000 });
     if (!status?.ok()) throw new Error(`A tela ${entry.id} respondeu HTTP ${status?.status() || "sem resposta"}.`);
     await assertCapturePage(page, entry, expect);
@@ -208,6 +217,12 @@ try {
     await captureCardMachines(page, entry);
     await captureSettings(page, entry);
     await captureCad005(page, entry);
+    if (contactCapture) {
+      const whatsapp = page.getByRole("link", { name: /^Abrir WhatsApp de / }).first();
+      await expect(whatsapp).toHaveAttribute("href", "https://wa.me/5500900000000");
+      await expect(whatsapp).toHaveAttribute("target", "_blank");
+      await expect(whatsapp).toBeVisible();
+    }
     if (entry.id === "clientes-lista-a" || entry.id === "clientes-lista-a-desktop") {
       const button = page.getByRole("button", { name: /^Visualizar veículos de / }).filter({ hasText: /^[1-9]/ }).first();
       await expect(button).toBeVisible();
@@ -348,6 +363,7 @@ try {
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path, fullPage: !(entry.id.startsWith("cad005-") && /register|review/.test(entry.id)), animations: "disabled" });
     if (stockRoute) await page.unroute("**/api/workspace", stockRoute);
+    if (contactCapture) await page.unroute("**/api/workspace", contactRoute);
     page.off("pageerror", collectError);
     return path;
   };
