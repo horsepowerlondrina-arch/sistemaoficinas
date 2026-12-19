@@ -93,6 +93,17 @@ for (const viewport of ["desktop", "mobile"]) {
     if (!catalog.entries.some((existing) => existing.id === id)) catalog.entries.push(entry);
   }
 }
+for (const viewport of ["desktop", "mobile"]) {
+  const module = "11-fornecedores";
+  const id = `parceiros-lista-${viewport}`;
+  if ((selectedModules && !selectedModules.has(module)) || candidates.some(entry => entry.id === id)) continue;
+  const entry = {
+    id, module, viewport, title: "Parceiros", description: "Prestadores de serviços com ação de edição.",
+    route: "/parceiros", kind: "Lista", image: `docs/mapeamento-visual/capturas/${module}/${id}.png`,
+  };
+  candidates.push(entry);
+  if (!catalog.entries.some(existing => existing.id === id)) catalog.entries.push(entry);
+}
 if (!candidates.length) throw new Error("Nenhuma interação com rota automatizável corresponde ao filtro.");
 if (!/^[a-z0-9-]+$/.test(fixtureTenant)) throw new Error("VISUAL_TEST_TENANT inválido.");
 if (!noWrite) {
@@ -152,6 +163,22 @@ try {
       await route.fulfill({ response, json: workspace });
     };
     if (contactCapture) await page.route("**/api/workspace", contactRoute);
+    const editFixture = {
+      "/profissionais": { key: "professionals", name: "Profissional fictício", role: "Mecânico" },
+      "/fornecedores": { key: "suppliers", name: "Distribuidora fictícia", segment: "Peças", product_count: 0 },
+      "/parceiros": { name: "Parceiro fictício", segment: "Retífica" },
+      "/servicos": { name: "Alinhamento fictício", price: 6500, reference: "SRV-TESTE" },
+    }[entry.route];
+    const editUrl = entry.route === "/servicos" ? "**/api/workshop-services?*" :
+      entry.route === "/parceiros" ? "**/api/partners" : "**/api/workspace";
+    const editRoute = async route => {
+      const { key, ...fields } = editFixture;
+      const row = { id: "visual-edit", active: 1, ...fields };
+      if (!key) return route.fulfill({ json: entry.route === "/servicos" ? { items: [row] } : [row] });
+      const response = await route.fetch();
+      await route.fulfill({ response, json: { ...await response.json(), [key]: [row] } });
+    };
+    if (editFixture) await page.route(editUrl, editRoute);
     const status = await page.goto(new URL(entry.route, baseUrl).toString(), { waitUntil: "domcontentloaded", timeout: 30000 });
     if (!status?.ok()) throw new Error(`A tela ${entry.id} respondeu HTTP ${status?.status() || "sem resposta"}.`);
     await assertCapturePage(page, entry, expect);
@@ -348,7 +375,20 @@ try {
         await expect(dialog).toBeVisible();
       }
     }
-    if (entry.route === "/catalogo") await captureProducts(page, entry);
+    if (entry.route === "/catalogo") {
+      await captureProducts(page, entry);
+      await page.locator(".products-register-table .register-row-actions button").first().scrollIntoViewIfNeeded();
+    }
+    if (editFixture) {
+      const edit = page.locator("button.button.small").filter({ hasText: /^\s*Editar\s*$/ }).first();
+      await expect(edit.locator("svg")).toBeVisible();
+      await edit.click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      await page.getByRole("dialog").getByRole("button", { name: "Cancelar", exact: true }).click();
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await edit.scrollIntoViewIfNeeded();
+      await expect(edit).toBeInViewport({ ratio: 1 });
+    }
     let stockRoute;
     if (entry.module === "10-estoque" && entry.image) {
       const workspaceUrl = new URL("/api/workspace", page.url()).toString();
@@ -386,6 +426,7 @@ try {
     mkdirSync(dirname(path), { recursive: true });
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path, fullPage: !(entry.id.startsWith("cad005-") && /register|review/.test(entry.id)), animations: "disabled" });
+    if (editFixture) await page.unroute(editUrl, editRoute);
     if (stockRoute) await page.unroute("**/api/workspace", stockRoute);
     if (contactCapture) await page.unroute("**/api/workspace", contactRoute);
     page.off("pageerror", collectError);
