@@ -106,6 +106,23 @@ try {
     await page.screenshot({path:resolve(output,kind+"-mobile.png"),fullPage:true,animations:"disabled"});
     await page.setViewportSize({width:1440,height:1000});
     await page.screenshot({path:resolve(output,kind+"-desktop.png"),fullPage:true,animations:"disabled"});
+    const download = page.waitForEvent("download");
+    await page.getByRole("button",{name:"Baixar Excel",exact:true}).click();
+    const workbook = await download;
+    await workbook.saveAs(resolve(output,kind+".xlsx"));
+    await page.getByRole("button",{name:"Relatório / PDF"}).click();
+    await expect(dialog.getByText("Oficina Fictícia",{exact:false})).toContainText("01/12/2024");
+    await expect(dialog.getByText(description,{exact:false}).first()).toBeVisible();
+    await expect(dialog.locator(".report-summary")).toContainText(kind==="parts"?"200,00":"1.750,00");
+    await page.emulateMedia({media:"print"});
+    await page.pdf({path:resolve(output,kind+".pdf"),preferCSSPageSize:true,printBackground:false});
+    await page.emulateMedia({media:"screen"});
+    await page.goto(url+"?"+kind);
+    await page.getByLabel("Finalizadas de",{exact:true}).fill("2024-12-06");
+    await page.getByLabel("Até",{exact:true}).fill("2024-12-31");
+    await expect(page.getByRole("row")).toHaveCount(0);
+    await page.getByRole("button",{name:"Relatório / PDF"}).click();
+    await expect(dialog.getByText(/Nenhuma venda/)).toBeVisible();
     await page.setViewportSize({width:390,height:844});
   }
   console.log("Relatório de OS e ganhos, pagamentos parciais, cartão a liquidar e taxa repassada verificados.");
