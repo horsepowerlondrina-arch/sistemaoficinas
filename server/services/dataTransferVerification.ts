@@ -41,7 +41,7 @@ const UNIQUE_FIELDS: Partial<Record<TransferTable, string[][]>> = {
   cash_entries: [["installment_id"]],
   payment_installments: [["receivable_id", "sequence"]],
   product_categories: [["name_key"]],
-  suppliers: [["document"]],
+  suppliers: [["document"]], partners: [["document"]],
   cash_movements: [["origin", "source_id"]],
   service_times: [["capture_id"]],
   service_aliases: [["alias_key"]],

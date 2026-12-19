@@ -889,7 +889,7 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
                                   </strong>
                                 </div>
                               </div>
-                              {admin && item.service_details?.service_type === "private" && <small className="muted private-service-note">Custo neste atendimento: {item.service_details.cost_known === false && item.cost_override === undefined ? "não informado" : money(item.cost_override ?? item.cost ?? 0)} por unidade.</small>}
+                              {admin && item.service_details?.service_type === "private" && <small className="muted private-service-note">Custo neste atendimento: {item.service_details.cost_known === false && item.cost_override === undefined ? "não informado" : money(item.cost_override ?? item.cost ?? 0)} por unidade.{item.partner_name && ` · Parceiro: ${item.partner_name}`}</small>}
                             </div>
                           ),
                       )}
