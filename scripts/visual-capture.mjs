@@ -165,8 +165,8 @@ try {
     if (contactCapture) await page.route("**/api/workspace", contactRoute);
     const editFixture = {
       "/profissionais": { key: "professionals", name: "Profissional fictício", role: "Mecânico" },
-      "/fornecedores": { key: "suppliers", name: "Distribuidora fictícia", segment: "Peças", product_count: 0 },
-      "/parceiros": { name: "Parceiro fictício", segment: "Retífica" },
+      "/fornecedores": { key: "suppliers", name: "Distribuidora fictícia", phone: "(00) 90000-0000", seller: "Vendedor fictício", segment: "Peças", product_count: 0 },
+      "/parceiros": { name: "Parceiro fictício", phone: "+55 (00) 90000-0000", segment: "Retífica" },
       "/servicos": { name: "Alinhamento fictício", price: 6500, reference: "SRV-TESTE" },
     }[entry.route];
     const editUrl = entry.route === "/servicos" ? "**/api/workshop-services?*" :
@@ -174,9 +174,14 @@ try {
     const editRoute = async route => {
       const { key, ...fields } = editFixture;
       const row = { id: "visual-edit", active: 1, ...fields };
-      if (!key) return route.fulfill({ json: entry.route === "/servicos" ? { items: [row] } : [row] });
+      const rows = editFixture.phone ? [
+        row,
+        { id: "visual-email", active: 1, name: "Contato por e-mail", email: "contato@example.test", product_count: 0 },
+        { id: "visual-short", active: 1, name: "Sem DDD", phone: "90000-0000", product_count: 0 },
+      ] : [row];
+      if (!key) return route.fulfill({ json: entry.route === "/servicos" ? { items: rows } : rows });
       const response = await route.fetch();
-      await route.fulfill({ response, json: { ...await response.json(), [key]: [row] } });
+      await route.fulfill({ response, json: { ...await response.json(), [key]: rows } });
     };
     if (editFixture) await page.route(editUrl, editRoute);
     const status = await page.goto(new URL(entry.route, baseUrl).toString(), { waitUntil: "domcontentloaded", timeout: 30000 });
@@ -388,6 +393,18 @@ try {
       await expect(page.getByRole("dialog")).toHaveCount(0);
       await edit.scrollIntoViewIfNeeded();
       await expect(edit).toBeInViewport({ ratio: 1 });
+      if (editFixture.phone) {
+        const contacts = page.locator("td.supplier-contact");
+        await expect(contacts.getByRole("link")).toHaveCount(1);
+        await expect(contacts.getByText("contato@example.test")).toBeVisible();
+        await expect(contacts.getByText("90000-0000", { exact: true })).toBeVisible();
+        if (editFixture.seller) await expect(contacts.getByText(editFixture.seller)).toBeVisible();
+        const link = contacts.getByRole("link", { name: "Abrir WhatsApp de " + editFixture.name });
+        await expect(link).toHaveAttribute("href", "https://wa.me/5500900000000");
+        await expect(link).toHaveAttribute("target", "_blank");
+        await link.scrollIntoViewIfNeeded();
+        await expect(link).toBeInViewport({ ratio: 1 });
+      }
     }
     let stockRoute;
     if (entry.module === "10-estoque" && entry.image) {
