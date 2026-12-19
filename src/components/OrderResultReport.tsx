@@ -47,6 +47,7 @@ function ReportContent({
       <div className="report-summary os-category-summary">
         <span>Número de OS <b>{results.length}</b></span>
         <span>Valor das OS <b>{money(totals.total)}</b></span>
+        <span>Descontos <b>{money(results.reduce((sum, r) => sum + r.discount, 0))}</b></span>
         <span>Custo de peças <b>{money(categories.productCost)}</b></span>
         <span>Custo terceiros <b>{money(categories.serviceCost)}</b></span>
         <span>Resultado peças <b>{categories.productResult === null ? "Custo não informado" : money(categories.productResult)}</b></span>
@@ -58,7 +59,7 @@ function ReportContent({
         <span>Resultado total <b>{money(totals.result)}</b></span>
       </div>
       <p>
-        Resultados por categoria antes de descontos e taxas. A taxa do cartão entra na venda confirmada, mesmo antes do crédito em conta.
+        Resultados por categoria após descontos integrais dos itens, antes do desconto geral e taxas. A taxa do cartão entra na venda confirmada, mesmo antes do crédito em conta.
         {hourlyRate > 0 && ` Horas equivalentes = resultado da mão de obra ÷ ${money(hourlyRate)}/h.`}
       </p>
       {mode === "compact" ? (
@@ -111,14 +112,14 @@ function ReportContent({
                   <tbody>
                     {r[kind].map((i) => (
                       <tr key={i.id}>
-                        <td>{i.name}</td>
+                        <td>{i.discounted ? <><s>{i.name}</s> (Desconto integral)</> : i.name}</td>
                         <td>{i.quantity}</td>
                         {kind === "services" && (
                           <td>{durationLabel(i.duration_seconds)}</td>
                         )}
                         <td>{money(i.price)}</td>
                         <td>{i.missingCost ? "Custo não informado" : money(i.cost)}</td>
-                        <td>{money(i.sale)}</td>
+                        <td>{i.discounted ? <><s>{money(i.grossSale)}</s> {money(i.sale)}</> : money(i.sale)}</td>
                         <td>{i.missingCost ? "Custo não informado" : money(i.totalCost)}</td>
                         <td>{i.result === null ? "Custo não informado" : money(i.result)}</td>
                       </tr>
@@ -151,7 +152,7 @@ function ReportContent({
               </div>
             </section>
           ))}
-          <p>* Antes do desconto e das taxas.</p>
+          <p>* Após desconto integral do item, antes do desconto geral e das taxas.</p>
           <h3>Pagamentos realizados</h3>
           <div className="report-table-scroll">
             <table>
@@ -184,7 +185,7 @@ function ReportContent({
           </div>
           <div className="report-summary">
             <span>
-              Desconto <b>{money(r.discount)}</b>
+              Desconto total <b>{money(r.discount)}</b>
             </span>
             <span>
               Valor da OS <b>{money(r.total)}</b>

@@ -177,3 +177,17 @@ test("receipt API previews the discounted amount without writing and persists it
     db.close();
   }
 });
+
+test("receipt general discount never reverses an integral item discount", async () => {
+  const db = fixture();
+  try {
+    db.exec("UPDATE order_items SET discounted=1 WHERE id='oi'; INSERT INTO order_items(id,tenant_id,order_id,catalog_id,kind,name,quantity,price,cost) VALUES('oi2','a','o','part','product','Outra peça',1,30000,10000); UPDATE orders SET discount=70000,total=30000 WHERE id='o'; UPDATE receivables SET amount=30000 WHERE id='r';");
+    const applied = await updateReceivableDiscount(db, ctx, "r", { mode: "percent", value: 1000 });
+    assert.equal(applied.discount, 73000);
+    assert.equal(applied.total, 27000);
+    const cleared = await updateReceivableDiscount(db, ctx, "r", { mode: "money", value: 0 });
+    assert.equal(cleared.discount, 70000);
+    assert.equal(cleared.total, 30000);
+    assert.equal(db.prepare("SELECT discounted FROM order_items WHERE id='oi'").get()!.discounted, 1);
+  } finally { db.close(); }
+});

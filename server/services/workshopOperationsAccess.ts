@@ -11,6 +11,7 @@ import {
   orderStateDigest,
   accessDenied,
 } from "./userAccess.js";
+import { itemDiscountTotal } from "../../shared/orderItemDiscount.js";
 import { calculateDiscountAmount } from "../domain/orders.js";
 
 export async function staffDirectory(db: DB, ctx: Context) {
@@ -208,6 +209,7 @@ async function discountState(db: DB, ctx: Context, id: string) {
   }
   return {
     order,
+    courtesy: itemDiscountTotal(order.items),
     subtotal,
     receivable,
     editable,
@@ -236,8 +238,8 @@ export async function requestDiscount(
       throw new Error(
         "Não é possível solicitar desconto após recebimento confirmado.",
       );
-    const discount = calculateDiscountAmount(
-      state.subtotal,
+    const discount = state.courtesy + calculateDiscountAmount(
+      state.subtotal - state.courtesy,
       input.mode,
       input.value,
     );
@@ -326,7 +328,7 @@ export async function decideDiscount(
           db,
           { ...ctx, action: "orders.discount" },
           state.receivable.id,
-          { mode: "money", value: Number(request.discount) },
+          { mode: "money", value: Number(request.discount) - state.courtesy },
         );
       else
         await db
