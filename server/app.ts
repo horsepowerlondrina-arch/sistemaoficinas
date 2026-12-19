@@ -187,6 +187,7 @@ const orderSchema = z.object({
   problem: text,
   notes: z.string().trim().max(4000).default(""),
   discount: integer,
+  general_discount: integer.optional(),
   items: z
     .array(
       z.object({
@@ -196,6 +197,7 @@ const orderSchema = z.object({
         professional_id: z.string().nullable().optional(),
         quantity: z.number().int().min(1).max(10000),
         price: integer,
+        discounted: z.union([z.boolean(), z.literal(0), z.literal(1)]).optional(),
         cost_override: integer.optional(),
         refresh_catalog: z.boolean().optional(),
       }),

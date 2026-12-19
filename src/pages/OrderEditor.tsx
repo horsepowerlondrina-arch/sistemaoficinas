@@ -1,3 +1,4 @@
+import { itemDiscountTotal, itemGross, generalDiscount } from "../../shared/orderItemDiscount";
 import { workshopIdentity } from "../../shared/workshopIdentity";
 import {can} from '../lib/userAccess';
 import { VehiclePlate } from "../components/VehiclePlate";
@@ -95,7 +96,7 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
     km: order?.km || 0,
     problem: order?.problem || "",
     notes: order?.notes || "",
-    discount: order?.discount || 0,
+    discount: generalDiscount(order?.discount || 0, order?.items || []),
     items: (order?.items || []) as Entity[],
   });
   const editorLocation = useLocation();
@@ -136,6 +137,8 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState("");
+  const [discountItemId, setDiscountItemId] = useState<string | null>(null);
+  const discountItem = form.items.find(item => item.id === discountItemId);
   const [approvalDueOn, setApprovalDueOn] = useState("");
   const [statusPicker, setStatusPicker] = useState(false);
   const [reversalReason, setReversalReason] = useState("");
@@ -163,19 +166,25 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
     .filter((i) => i.kind === "service")
     .reduce((s, i) => s + i.price * i.quantity, 0);
   const subtotal = products + services;
-  const total = subtotal - form.discount;
+  const courtesy = itemDiscountTotal(form.items);
+  const chargeableSubtotal = subtotal - courtesy;
+  const general = Math.min(form.discount, chargeableSubtotal);
+  const total = chargeableSubtotal - general;
   useEffect(() => {
-    if (discountMode !== "percent") return;
+    if (discountMode !== "percent") {
+      setForm(current => current.discount > chargeableSubtotal ? { ...current, discount: chargeableSubtotal } : current);
+      return;
+    }
     const discount = Math.min(
-      subtotal,
+      chargeableSubtotal,
       Math.round(
-        (subtotal * Math.max(0, Math.min(100, discountPercent))) / 100,
+        (chargeableSubtotal * Math.max(0, Math.min(100, discountPercent))) / 100,
       ),
     );
     setForm((current) =>
       current.discount === discount ? current : { ...current, discount },
     );
-  }, [discountMode, discountPercent, subtotal]);
+  }, [discountMode, discountPercent, chargeableSubtotal]);
   const customer = data.customers.find((c) => c.id === form.customer_id);
   const vehicle = data.vehicles.find((v) => v.id === form.vehicle_id);
   const [vehicleQuery, setVehicleQuery] = useState("");
@@ -266,6 +275,8 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
     return {
       ...form,
       ...prismChange(),
+      general_discount: general,
+      discount: general + courtesy,
       items: form.items.map((item) => {
         if (item.service_details?.service_type !== "private") return item;
         const { porte_id, commercial_category_id, ...privateItem } = item;
@@ -728,7 +739,7 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
                                   )}
                                 </span>
                                 <div>
-                                  <strong>{item.name}</strong>
+                                  <strong>{item.discounted ? <><s>{item.name}</s> <small>Desconto integral</small></> : item.name}</strong>
                                   <small>
                                     {item.kind === "service"
                                       ? "Serviço"
@@ -779,6 +790,12 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
                                     aria-label={`Editar valores de ${item.name}`}
                                     onClick={() => setEditingService(item)}>
                                     <Pencil size={15} /> Editar valores
+                                  </button>
+                                )}
+                                {!locked && can(session,"orders.discount") && (
+                                  <button type="button" className="button item-discount-action" aria-pressed={!!item.discounted}
+                                    onClick={() => setDiscountItemId(item.id)}>
+                                    {item.discounted ? "Reverter desconto" : "Desconto"}
                                   </button>
                                 )}
                                 {!locked && (
@@ -864,7 +881,7 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
                                 <div className="item-total">
                                   <span>Total</span>
                                   <strong>
-                                    {money(item.price * item.quantity)}
+                                    {item.discounted ? <><s>{money(itemGross(item))}</s> · {money(0)}</> : money(itemGross(item))}
                                   </strong>
                                 </div>
                               </div>
@@ -931,8 +948,8 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
                   const mode = e.target.value as "money" | "percent";
                   if (mode === "percent")
                     setDiscountPercent(
-                      subtotal > 0
-                        ? Number(((form.discount / subtotal) * 100).toFixed(2))
+                      chargeableSubtotal > 0
+                        ? Number(((general / chargeableSubtotal) * 100).toFixed(2))
                         : 0,
                     );
                   setDiscountMode(mode);
@@ -951,7 +968,7 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
                 disabled={!!locked}
                 type="number"
                 min="0"
-                max={discountMode === "percent" ? 100 : subtotal / 100}
+                max={discountMode === "percent" ? 100 : chargeableSubtotal / 100}
                 step={discountMode === "percent" ? "0.01" : "0.01"}
                 value={
                   discountMode === "percent"
@@ -965,14 +982,15 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
                   else
                     set(
                       "discount",
-                      Math.min(subtotal, Math.round(value * 100)),
+                      Math.min(chargeableSubtotal, Math.round(value * 100)),
                     );
                 }}
               />
             </Field>
-            {form.discount > 0 && (
+            {courtesy > 0 && <div><span>Desconto nos itens</span><strong>{money(courtesy)}</strong></div>}
+            {general + courtesy > 0 && (
               <small className="muted">
-                Desconto aplicado: {money(form.discount)}
+                Desconto total: {money(general + courtesy)}
               </small>
             )}
           </div>
@@ -1165,6 +1183,20 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
             }
           }}
         />
+      )}
+      {discountItem && (
+        <Modal title={discountItem.discounted ? "Reverter desconto integral" : "Conceder desconto integral"} description={discountItem.discounted ? "O valor integral deste item voltará ao atendimento." : "O item permanecerá na OS e seu valor integral será incluído nos descontos."} onClose={() => setDiscountItemId(null)}>
+          <div className="modal-body">
+            <p>{discountItem.name} · {money(itemGross(discountItem))}</p>
+          </div>
+            <div className="modal-footer">
+              <button className="button" onClick={() => setDiscountItemId(null)}>Cancelar</button>
+              <button className="button primary" onClick={() => {
+                setForm(current => ({ ...current, items: current.items.map(item => item.id === discountItemId ? { ...item, discounted: item.discounted ? 0 : 1 } : item) }));
+                setDiscountItemId(null);
+              }}>{discountItem.discounted ? "Reverter desconto" : "Confirmar desconto"}</button>
+            </div>
+        </Modal>
       )}
       {statusPicker && order && (
         <Modal

@@ -4588,6 +4588,7 @@ body {
   margin-top: 10px;
 }
 /* OS result reports */
+.order-item-head .item-discount-action { font-size: 11px; padding: 7px 10px; flex-shrink: 0; }
 .order-item-head .item-edit-catalog { margin-left: auto; font-size: 11px; padding: 7px 10px; flex-shrink: 0; }
 @media (max-width: 640px) {
   .order-item-head { flex-wrap: wrap; }

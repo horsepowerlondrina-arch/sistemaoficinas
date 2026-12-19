@@ -1,3 +1,4 @@
+import { itemNet, generalDiscount } from "../../shared/orderItemDiscount";
 import type { Order } from "./types";
 export const workshopDate = (timestamp: string) => {
   if (!timestamp) return "";
@@ -40,10 +41,10 @@ export function revenueBreakdown(orders: Order[], from: string, to: string) {
     .reduce(
       (sum, o) => {
         const products = o.items.filter((i) => i.kind === "product");
-        const gross = products.reduce((s, i) => s + i.price * i.quantity, 0);
-        const subtotal = o.items.reduce((s, i) => s + i.price * i.quantity, 0);
+        const gross = products.reduce((s, i) => s + itemNet(i), 0);
+        const subtotal = o.items.reduce((s, i) => s + itemNet(i), 0);
         const productRevenue =
-          gross - (subtotal ? Math.round((o.discount * gross) / subtotal) : 0);
+          gross - (subtotal ? Math.round((generalDiscount(o.discount, o.items) * gross) / subtotal) : 0);
         const productCost = Number(o.product_cost_total) > 0
           ? Number(o.product_cost_total)
           : products.reduce((s, i) => s + i.cost * i.quantity, 0);
