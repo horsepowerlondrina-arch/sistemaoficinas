@@ -10,6 +10,12 @@ import {
   durationLabel,
   reportDate,
   reportTotals,
+  reportPaymentTotals,
+  paymentsInPeriod,
+  categoryRevenue,
+  reportNote,
+  paymentPeriodNote,
+  completionPeriodNote,
   type OrderFilters,
   type OrderResult,
 } from "../lib/orderReports";
@@ -32,9 +38,11 @@ function ReportContent({
   const totals = reportTotals(results);
   const categories = categoryTotals(results, hourlyRate);
   const missing = results.filter((r) => r.missingCost).length;
+  const paymentBasis = filters.basis === "payment";
+  const receipts = reportPaymentTotals(results, filters);
   return (
     <div className="os-result-content">
-      <h1>Resultado estimado da OS · {mode === "compact" ? "compacto" : "detalhado"}</h1>
+      <h1>{paymentBasis ? "Recebimentos das OS" : "Resultado estimado das OS"} · {mode === "compact" ? "compacto" : "detalhado"}</h1>
       <p>{company}</p>
       <p>
         {dateBasisLabel[filters.basis]}:{" "}
@@ -43,41 +51,72 @@ function ReportContent({
         {filters.statuses.map((s) => statusLabel[s]).join(", ") || "todas"}.
         {search && ` Pesquisa: ${search}.`}
       </p>
-      {missing > 0 && <p>{missing} OS com custo de peças não informado, excluídas do total de resultado. Custos apresentados são parciais.</p>}
+      {!paymentBasis && missing > 0 && <p>{missing} OS com custo de peças não informado, excluídas do total de resultado e da margem. Custos apresentados são parciais.</p>}
+      <p className="report-explanation">{paymentBasis ? paymentPeriodNote : completionPeriodNote}</p>
       <div className="report-summary os-category-summary">
         <span>Número de OS <b>{results.length}</b></span>
-        <span>Valor das OS <b>{money(totals.total)}</b></span>
-        <span>Descontos <b>{money(results.reduce((sum, r) => sum + r.discount, 0))}</b></span>
-        <span>Custo de peças <b>{money(categories.productCost)}</b></span>
-        <span>Custo terceiros <b>{money(categories.serviceCost)}</b></span>
-        <span>Resultado peças <b>{categories.productResult === null ? "Custo não informado" : money(categories.productResult)}</b></span>
-        <span>Resultado mão de obra / horas
-          <b>{money(categories.serviceResult)} / {categories.hours === null ? "Tarifa não informada" : categories.hours.toLocaleString("pt-BR", { minimumFractionDigits: 2 }) + "\u00a0h"}</b>
-        </span>
-        <span>Custos totais <b>{money(totals.cost)}</b></span>
-        <span>Taxas realizadas <b>{money(totals.fees)}</b></span>
-        <span>Resultado total <b>{money(totals.result)}</b></span>
+        {!paymentBasis && <>
+          <span>Faturamento das OS <b>{money(totals.total)}</b></span>
+          <span>Descontos integrais <b>{money(results.reduce((sum, r) => sum + r.itemDiscount, 0))}</b></span>
+          <span>Descontos gerais <b>{money(results.reduce((sum, r) => sum + r.generalDiscount, 0))}</b></span>
+          <span>Custo de peças <b>{money(categories.productCost)}</b></span>
+          <span>Custo de serviços <b>{money(categories.serviceCost)}</b></span>
+          <span>Resultado peças antes das taxas <b>{categories.productResult === null ? "Custo não informado" : money(categories.productResult)}</b></span>
+          <span>Resultado serviços antes das taxas <b>{money(categories.serviceResult)}</b></span>
+          <span>Horas equivalentes <b>{categories.hours === null ? "Tarifa não informada" : categories.hours.toLocaleString("pt-BR", { minimumFractionDigits: 2 }) + " h"}</b></span>
+          <span>Custos totais <b>{money(totals.cost)}</b></span>
+          <span>Taxas operadora confirmadas <b>{money(results.reduce((sum,r)=>sum+r.operatorFees,0))}</b></span>
+          <span>Taxas repassadas confirmadas <b>{money(results.reduce((sum,r)=>sum+r.passedFees,0))}</b></span>
+          <span>Taxas suportadas (vendas confirmadas) <b>{money(totals.fees)}</b></span>
+          <span>Lucro estimado total <b>{money(totals.result)}</b></span>
+        </>}
+        <span>Pago pelo cliente (total atual) <b>{money(receipts.customerPaid)}</b></span>
+        <span>Principal recebido <b>{money(receipts.principal)}</b></span>
+        <span>Recebido bruto {paymentBasis ? "no período" : ""} <b>{money(receipts.gross)}</b></span>
+        <span>Recebido líquido {paymentBasis ? "no período" : ""} <b>{money(receipts.net)}</b></span>
+        <span>Taxas da operadora nos recebimentos <b>{money(receipts.operatorFees)}</b></span>
+        <span>Taxas repassadas nos recebimentos <b>{money(receipts.surcharge)}</b></span>
+        <span>Taxas suportadas nos recebimentos <b>{money(receipts.fees)}</b></span>
+        <span>Juros recebidos <b>{money(receipts.interest)}</b></span>
+        <span>Saldo atual dos clientes <b>{money(receipts.balance)}</b></span>
+        <span>Cartão a liquidar (líquido) <b>{money(receipts.pendingCard)}</b></span>
       </div>
-      <p>
-        Resultados por categoria após descontos integrais dos itens, antes do desconto geral e taxas. A taxa do cartão entra na venda confirmada, mesmo antes do crédito em conta.
-        {hourlyRate > 0 && ` Horas equivalentes = resultado da mão de obra ÷ ${money(hourlyRate)}/h.`}
-      </p>
+      {!paymentBasis && <p className="report-explanation">{reportNote} Resultados por categoria incluem o desconto geral proporcional, antes das taxas. {hourlyRate > 0 && `Horas equivalentes = resultado dos serviços ÷ ${money(hourlyRate)}/h.`}</p>}
       {mode === "compact" ? (
-        <div className="report-table-scroll">
-          <table>
-            <thead><tr><th>OS</th><th>Valor da OS</th><th>Custos conhecidos</th><th>Taxas realizadas</th><th>Resultado estimado</th><th>Margem</th></tr></thead>
-            <tbody>
-              {results.map((r) => <tr key={r.order.id}>
-                <td>{r.order.number}</td>
-                <td>{money(r.total)}</td>
-                <td>{r.missingCost ? "Custo não informado" : money(r.productCost + r.serviceCost)}</td>
-                <td>{money(r.fees)}</td>
-                <td>{r.result === null ? "Custo não informado" : money(r.result)}</td>
-                <td>{r.margin === null ? "—" : `${(r.margin * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`}</td>
-              </tr>)}
-            </tbody>
-          </table>
-        </div>
+        <>
+          {!paymentBasis && <section>
+            <h3>Faturamento e resultado</h3>
+            <div className="report-table-scroll">
+              <table className="os-report-compact">
+                <thead><tr><th>OS</th><th>Faturamento</th><th>Desconto total</th><th>Custos</th><th>Taxas suportadas</th><th>Lucro estimado</th><th>Margem</th></tr></thead>
+                <tbody>{results.map(r => <tr key={r.order.id}>
+                  <td>{r.order.number}</td><td>{money(r.total)}</td><td>{money(r.discount)}</td>
+                  <td>{r.missingCost ? "Não informado" : money(r.productCost + r.serviceCost)}</td>
+                  <td>{money(r.fees)}</td><td>{r.result === null ? "Não informado" : money(r.result)}</td>
+                  <td>{r.margin === null ? "—" : `${(r.margin * 100).toLocaleString("pt-BR", {maximumFractionDigits:2})}%`}</td>
+                </tr>)}</tbody>
+              </table>
+            </div>
+          </section>}
+          <section>
+            <h3>Recebimentos e saldos {paymentBasis ? "(período selecionado)" : ""}</h3>
+            <div className="report-table-scroll">
+              <table className="os-report-compact">
+                <thead><tr><th>OS</th><th>Recebimento</th><th>Recebido bruto</th><th>Recebido líquido</th><th>Pago pelo cliente</th><th>Saldo cliente</th><th>Cartão a liquidar</th>{paymentBasis && <th>Taxa suportada</th>}</tr></thead>
+                <tbody>
+                  {results.map(r => {
+                    const received = reportPaymentTotals([r], filters);
+                    return <tr key={r.order.id}>
+                      <td>{r.order.number}</td><td>{r.paymentStatus}</td>
+                      <td>{money(received.gross)}</td><td>{money(received.net)}</td><td>{money(r.customerPaid)}</td>
+                      <td>{money(r.balance)}</td><td>{money(r.pendingCard)}</td>{paymentBasis && <td>{money(received.fees)}</td>}
+                    </tr>;
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </>
       ) : results.map((r) => (
         <article className="os-result-order" key={r.order.id}>
           <h2>
@@ -88,9 +127,17 @@ function ReportContent({
             {reportDate(r.order.entered_on)} · Finalização:{" "}
             {reportDate(r.order.completed_on)}
           </p>
+          <div className="report-summary os-payment-reference">
+            <span>Recebimento <b>{r.paymentStatus}</b></span>
+            <span>Total cobrado <b>{money(r.amountToCharge)}</b></span>
+            <span>Pago pelo cliente (total) <b>{money(r.customerPaid)}</b></span>
+            <span>Saldo atual do cliente <b>{money(r.balance)}</b></span>
+            <span>Cartão a liquidar (líquido) <b>{money(r.pendingCard)}</b></span>
+          </div>
+          {paymentBasis && <p className="report-explanation">Itens, custos e resultado integral da OS apresentados como referência, fora dos totais de recebimento do período.</p>}
           {(["products", "services"] as const).map((kind) => (
             <section key={kind}>
-              <h3>{kind === "products" ? "Peças" : "Serviços"}</h3>
+              <h3>{kind === "products" ? "Peças" : "Serviços"} · OS {r.order.number}</h3>
               <div className="report-table-scroll">
                 <table>
                   <thead>
@@ -153,7 +200,9 @@ function ReportContent({
             </section>
           ))}
           <p>* Após desconto integral do item, antes do desconto geral e das taxas.</p>
-          <h3>Pagamentos realizados</h3>
+          <p>Receita de peças após todos os descontos: {money(categoryRevenue(r).products)} · Receita de serviços: {money(categoryRevenue(r).services)}</p>
+          <div className="os-payment-report-block">
+          <h3>Recebimentos {paymentBasis ? "no período" : "creditados"} · OS {r.order.number}</h3>
           <div className="report-table-scroll">
             <table>
               <thead>
@@ -161,29 +210,37 @@ function ReportContent({
                   <th>Data</th>
                   <th>Forma</th>
                   <th>Valor bruto</th>
-                  <th>Taxa</th>
+                  <th>Taxa da operadora</th>
+                  <th>Taxa repassada</th>
+                  <th>Taxa suportada</th>
                   <th>Valor líquido</th>
                 </tr>
               </thead>
               <tbody>
-                {r.payments.map((p) => (
+                {paymentsInPeriod(r, filters).map((p) => (
                   <tr key={p.id}>
                     <td>{reportDate(p.day)}</td>
                     <td>{p.method}</td>
                     <td>{money(p.gross)}</td>
                     <td>{money(p.fee)}</td>
+                    <td>{money(p.surcharge)}</td>
+                    <td>{money(p.workshopFee)}</td>
                     <td>{money(p.net)}</td>
                   </tr>
                 ))}
-                {!r.payments.length && (
+                {!paymentsInPeriod(r, filters).length && (
                   <tr>
-                    <td colSpan={5}>Nenhum pagamento realizado.</td>
+                    <td colSpan={7}>{r.pendingCard > 0 ? "Cartão confirmado, aguardando liquidação." : "Nenhum recebimento creditado" + (paymentBasis ? " no período." : ".")}</td>
                   </tr>
                 )}
               </tbody>
             </table>
           </div>
           <div className="report-summary">
+            <span>Recebido bruto <b>{money(reportPaymentTotals([r],filters).gross)}</b></span>
+            <span>Recebido líquido <b>{money(reportPaymentTotals([r],filters).net)}</b></span>
+            <span>Taxas repassadas confirmadas <b>{money(r.passedFees)}</b></span>
+            <span>Juros recebidos <b>{money(reportPaymentTotals([r],filters).interest)}</b></span>
             <span>
               Desconto total <b>{money(r.discount)}</b>
             </span>
@@ -194,10 +251,10 @@ function ReportContent({
               Custos <b>{r.missingCost ? "Custo de peças não informado" : money(r.productCost + r.serviceCost)}</b>
             </span>
             <span>
-              Taxas realizadas <b>{money(r.fees)}</b>
+              Taxas suportadas confirmadas <b>{money(r.fees)}</b>
             </span>
             <span>
-              Resultado estimado <b>{r.result === null ? "Custo não informado" : money(r.result)}</b>
+              Lucro estimado da OS <b>{r.result === null ? "Custo não informado" : money(r.result)}</b>
             </span>
             <span>
               Margem estimada{" "}
@@ -207,6 +264,7 @@ function ReportContent({
                   : `${(r.margin * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%`}
               </b>
             </span>
+          </div>
           </div>
         </article>
       ))}

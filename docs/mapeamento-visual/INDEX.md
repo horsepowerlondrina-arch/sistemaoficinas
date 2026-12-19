@@ -494,6 +494,38 @@ Componente real, dados fictícios. Desconto integral identifica o item e mantém
 
 Estado: capturada · desktop · captura 2026-12-19 · commit de origem: 5c8fe44d1f00feb008c9d7a48d682933aef1647b · [arquivo completo](./capturas/07-ordens-servico/os-item-discount-document.png)
 
+### Relatório detalhado de OS
+
+Relatório real com OS sem pagamento, parcial, quitada, cartão a liquidar e taxa repassada.
+
+[![Relatório detalhado de OS](./capturas/07-ordens-servico/os-relatorio-detailed-desktop.png)](./capturas/07-ordens-servico/os-relatorio-detailed-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-19 · commit de origem: a254236957d424965a2eb6c02ebe62740feab729 · [arquivo completo](./capturas/07-ordens-servico/os-relatorio-detailed-desktop.png)
+
+### Relatório compacto de OS
+
+Relatório real com OS sem pagamento, parcial, quitada, cartão a liquidar e taxa repassada.
+
+[![Relatório compacto de OS](./capturas/07-ordens-servico/os-relatorio-compact-desktop.png)](./capturas/07-ordens-servico/os-relatorio-compact-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-19 · commit de origem: a254236957d424965a2eb6c02ebe62740feab729 · [arquivo completo](./capturas/07-ordens-servico/os-relatorio-compact-desktop.png)
+
+### Relatório compacto de OS no celular
+
+Relatório real com OS sem pagamento, parcial, quitada, cartão a liquidar e taxa repassada.
+
+[![Relatório compacto de OS no celular](./capturas/07-ordens-servico/os-relatorio-compact-mobile.png)](./capturas/07-ordens-servico/os-relatorio-compact-mobile.png)
+
+Estado: capturada · mobile · captura 2026-12-19 · commit de origem: a254236957d424965a2eb6c02ebe62740feab729 · [arquivo completo](./capturas/07-ordens-servico/os-relatorio-compact-mobile.png)
+
+### Relatório de OS por data de recebimento
+
+Relatório real com OS sem pagamento, parcial, quitada, cartão a liquidar e taxa repassada.
+
+[![Relatório de OS por data de recebimento](./capturas/07-ordens-servico/os-relatorio-payment-desktop.png)](./capturas/07-ordens-servico/os-relatorio-payment-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-19 · commit de origem: a254236957d424965a2eb6c02ebe62740feab729 · [arquivo completo](./capturas/07-ordens-servico/os-relatorio-payment-desktop.png)
+
 ## 08 — Financeiro
 
 Contas, caixa, recebíveis e relatórios.
@@ -529,22 +561,6 @@ Sem movimentos confirmados na demonstração.
 [![Histórico do caixa](./capturas/08-financeiro/historico-caixa.png)](./capturas/08-financeiro/historico-caixa.png)
 
 Estado: capturada · mobile · captura 2026-10-22 · commit de origem: não registrado · [arquivo completo](./capturas/08-financeiro/historico-caixa.png)
-
-### Lucro das peças
-
-Relatório sem vendas no período demonstrado.
-
-[![Lucro das peças](./capturas/08-financeiro/lucro-pecas.png)](./capturas/08-financeiro/lucro-pecas.png)
-
-Estado: capturada · mobile · captura 2026-10-22 · commit de origem: não registrado · [arquivo completo](./capturas/08-financeiro/lucro-pecas.png)
-
-### Lucro dos serviços
-
-Relatório sem vendas no período demonstrado.
-
-[![Lucro dos serviços](./capturas/08-financeiro/lucro-servicos.png)](./capturas/08-financeiro/lucro-servicos.png)
-
-Estado: capturada · mobile · captura 2026-10-22 · commit de origem: não registrado · [arquivo completo](./capturas/08-financeiro/lucro-servicos.png)
 
 ### Recebimento com máquina e repasse
 
@@ -809,6 +825,54 @@ Componentes reais com API fictícia: entrada, saída, aviso de duplicidade e con
 [![Contas a pagar filtradas pela OS](./capturas/08-financeiro/cash-entries-payables-mobile.png)](./capturas/08-financeiro/cash-entries-payables-mobile.png)
 
 Estado: capturada · mobile · captura 2026-12-17 · commit de origem: 1df9c8d31f2d158241e52283ded7b4d25db33fbc · [arquivo completo](./capturas/08-financeiro/cash-entries-payables-mobile.png)
+
+### Lucro das peças
+
+Relatório com desconto integral, custos preservados e resultados separados de recebimentos e saldos.
+
+[![Lucro das peças](./capturas/08-financeiro/lucro-pecas.png)](./capturas/08-financeiro/lucro-pecas.png)
+
+Estado: capturada · mobile · captura 2026-12-19 · commit de origem: a254236957d424965a2eb6c02ebe62740feab729 · [arquivo completo](./capturas/08-financeiro/lucro-pecas.png)
+
+### Lucro dos serviços
+
+Relatório com desconto integral, custos preservados e resultados separados de recebimentos e saldos.
+
+[![Lucro dos serviços](./capturas/08-financeiro/lucro-servicos.png)](./capturas/08-financeiro/lucro-servicos.png)
+
+Estado: capturada · mobile · captura 2026-12-19 · commit de origem: a254236957d424965a2eb6c02ebe62740feab729 · [arquivo completo](./capturas/08-financeiro/lucro-servicos.png)
+
+### Lucro das peças
+
+Relatório com desconto integral, custos preservados e resultados separados de recebimentos e saldos.
+
+[![Lucro das peças](./capturas/08-financeiro/lucro-pecas-desktop.png)](./capturas/08-financeiro/lucro-pecas-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-19 · commit de origem: a254236957d424965a2eb6c02ebe62740feab729 · [arquivo completo](./capturas/08-financeiro/lucro-pecas-desktop.png)
+
+### Lucro dos serviços
+
+Relatório com desconto integral, custos preservados e resultados separados de recebimentos e saldos.
+
+[![Lucro dos serviços](./capturas/08-financeiro/lucro-servicos-desktop.png)](./capturas/08-financeiro/lucro-servicos-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-19 · commit de origem: a254236957d424965a2eb6c02ebe62740feab729 · [arquivo completo](./capturas/08-financeiro/lucro-servicos-desktop.png)
+
+### Ganhos por período
+
+Relatório com desconto integral, custos preservados e resultados separados de recebimentos e saldos.
+
+[![Ganhos por período](./capturas/08-financeiro/financeiro-ganhos-desktop.png)](./capturas/08-financeiro/financeiro-ganhos-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-19 · commit de origem: a254236957d424965a2eb6c02ebe62740feab729 · [arquivo completo](./capturas/08-financeiro/financeiro-ganhos-desktop.png)
+
+### Ganhos por período
+
+Relatório com desconto integral, custos preservados e resultados separados de recebimentos e saldos.
+
+[![Ganhos por período](./capturas/08-financeiro/financeiro-ganhos-mobile.png)](./capturas/08-financeiro/financeiro-ganhos-mobile.png)
+
+Estado: capturada · mobile · captura 2026-12-19 · commit de origem: a254236957d424965a2eb6c02ebe62740feab729 · [arquivo completo](./capturas/08-financeiro/financeiro-ganhos-mobile.png)
 
 ## 09 — Cadastros e serviços
 
