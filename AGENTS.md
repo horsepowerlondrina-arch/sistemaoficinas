@@ -119,3 +119,5 @@ O modo consolidado da INF-010 é histórico. Com eventos Git pausados, o agente 
 ## CI de correções nas branches de publicação
 
 Use a seção **Validação de correções por ambiente** de [docs/PUBLICACAO.md](docs/PUBLICACAO.md) em todas as conversas. Valide a correção no OSDrive Testes e registre o SHA no PR de cada produção. O workflow escolhe build, build com regressão específica ou suíte completa conforme a evidência e as diferenças entre as branches.
+
+Na main, use a seleção automática do GitHub Actions para correções isoladas de tela. Consulte os grupos em scripts/ci-impact.mjs. Para impacto maior que a cobertura do grupo, execute também a suíte completa via workflow_dispatch antes de promover.

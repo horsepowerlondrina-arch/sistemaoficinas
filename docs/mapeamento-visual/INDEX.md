@@ -964,7 +964,7 @@ Tela de produtos sem rótulo redundante acima do título.
 
 [![Produtos](./capturas/09-cadastros-servicos/produtos.png)](./capturas/09-cadastros-servicos/produtos.png)
 
-Estado: capturada · mobile · captura 2026-11-14 · commit de origem: 3f53da28177e3d9d5cca9811e7a403e008863a9a · [arquivo completo](./capturas/09-cadastros-servicos/produtos.png)
+Estado: capturada · mobile · captura 2026-12-19 · commit de origem: f1d1e5c0ee81c16cab13ed60d2b5a688feea93ea · [arquivo completo](./capturas/09-cadastros-servicos/produtos.png)
 
 ### Catálogo de tempos
 
@@ -988,7 +988,7 @@ Lista sem serviços próprios cadastrados.
 
 [![Serviços particulares](./capturas/09-cadastros-servicos/servicos-oficina.png)](./capturas/09-cadastros-servicos/servicos-oficina.png)
 
-Estado: capturada · mobile · captura 2026-11-14 · commit de origem: 3f53da28177e3d9d5cca9811e7a403e008863a9a · [arquivo completo](./capturas/09-cadastros-servicos/servicos-oficina.png)
+Estado: capturada · mobile · captura 2026-12-19 · commit de origem: f1d1e5c0ee81c16cab13ed60d2b5a688feea93ea · [arquivo completo](./capturas/09-cadastros-servicos/servicos-oficina.png)
 
 ### Profissionais
 
@@ -996,7 +996,7 @@ Tela de profissionais sem rótulo redundante acima do título.
 
 [![Profissionais](./capturas/09-cadastros-servicos/profissionais.png)](./capturas/09-cadastros-servicos/profissionais.png)
 
-Estado: capturada · mobile · captura 2026-11-14 · commit de origem: 3f53da28177e3d9d5cca9811e7a403e008863a9a · [arquivo completo](./capturas/09-cadastros-servicos/profissionais.png)
+Estado: capturada · mobile · captura 2026-12-19 · commit de origem: f1d1e5c0ee81c16cab13ed60d2b5a688feea93ea · [arquivo completo](./capturas/09-cadastros-servicos/profissionais.png)
 
 ### Produtos
 
@@ -1004,7 +1004,7 @@ Tela de produtos sem rótulo redundante acima do título.
 
 [![Produtos](./capturas/09-cadastros-servicos/produtos-desktop.png)](./capturas/09-cadastros-servicos/produtos-desktop.png)
 
-Estado: capturada · desktop · captura 2026-11-14 · commit de origem: 3f53da28177e3d9d5cca9811e7a403e008863a9a · [arquivo completo](./capturas/09-cadastros-servicos/produtos-desktop.png)
+Estado: capturada · desktop · captura 2026-12-19 · commit de origem: f1d1e5c0ee81c16cab13ed60d2b5a688feea93ea · [arquivo completo](./capturas/09-cadastros-servicos/produtos-desktop.png)
 
 ### Catálogo de tempos
 
@@ -1028,7 +1028,7 @@ Lista sem serviços próprios cadastrados.
 
 [![Serviços particulares](./capturas/09-cadastros-servicos/servicos-oficina-desktop.png)](./capturas/09-cadastros-servicos/servicos-oficina-desktop.png)
 
-Estado: capturada · desktop · captura 2026-11-14 · commit de origem: 3f53da28177e3d9d5cca9811e7a403e008863a9a · [arquivo completo](./capturas/09-cadastros-servicos/servicos-oficina-desktop.png)
+Estado: capturada · desktop · captura 2026-12-19 · commit de origem: f1d1e5c0ee81c16cab13ed60d2b5a688feea93ea · [arquivo completo](./capturas/09-cadastros-servicos/servicos-oficina-desktop.png)
 
 ### Catálogo de Tempos em Serviços
 
@@ -1052,7 +1052,7 @@ Tela de profissionais sem rótulo redundante acima do título.
 
 [![Profissionais](./capturas/09-cadastros-servicos/profissionais-desktop.png)](./capturas/09-cadastros-servicos/profissionais-desktop.png)
 
-Estado: capturada · desktop · captura 2026-11-14 · commit de origem: 3f53da28177e3d9d5cca9811e7a403e008863a9a · [arquivo completo](./capturas/09-cadastros-servicos/profissionais-desktop.png)
+Estado: capturada · desktop · captura 2026-12-19 · commit de origem: f1d1e5c0ee81c16cab13ed60d2b5a688feea93ea · [arquivo completo](./capturas/09-cadastros-servicos/profissionais-desktop.png)
 
 ## 10 — Estoque
 
@@ -1100,7 +1100,7 @@ Tela de fornecedores sem rótulo redundante acima do título.
 
 [![Fornecedores](./capturas/11-fornecedores/lista-fornecedores.png)](./capturas/11-fornecedores/lista-fornecedores.png)
 
-Estado: capturada · mobile · captura 2026-12-17 · commit de origem: 9e093d000ad676105ab9d604e4bc0af62d60d243 · [arquivo completo](./capturas/11-fornecedores/lista-fornecedores.png)
+Estado: capturada · mobile · captura 2026-12-19 · commit de origem: f1d1e5c0ee81c16cab13ed60d2b5a688feea93ea · [arquivo completo](./capturas/11-fornecedores/lista-fornecedores.png)
 
 ### Fornecedores
 
@@ -1108,7 +1108,23 @@ Tela de fornecedores sem rótulo redundante acima do título.
 
 [![Fornecedores](./capturas/11-fornecedores/lista-fornecedores-desktop.png)](./capturas/11-fornecedores/lista-fornecedores-desktop.png)
 
-Estado: capturada · desktop · captura 2026-12-17 · commit de origem: 9e093d000ad676105ab9d604e4bc0af62d60d243 · [arquivo completo](./capturas/11-fornecedores/lista-fornecedores-desktop.png)
+Estado: capturada · desktop · captura 2026-12-19 · commit de origem: f1d1e5c0ee81c16cab13ed60d2b5a688feea93ea · [arquivo completo](./capturas/11-fornecedores/lista-fornecedores-desktop.png)
+
+### Parceiros
+
+Prestadores de serviços com ação de edição.
+
+[![Parceiros](./capturas/11-fornecedores/parceiros-lista-desktop.png)](./capturas/11-fornecedores/parceiros-lista-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-19 · commit de origem: f1d1e5c0ee81c16cab13ed60d2b5a688feea93ea · [arquivo completo](./capturas/11-fornecedores/parceiros-lista-desktop.png)
+
+### Parceiros
+
+Prestadores de serviços com ação de edição.
+
+[![Parceiros](./capturas/11-fornecedores/parceiros-lista-mobile.png)](./capturas/11-fornecedores/parceiros-lista-mobile.png)
+
+Estado: capturada · mobile · captura 2026-12-19 · commit de origem: f1d1e5c0ee81c16cab13ed60d2b5a688feea93ea · [arquivo completo](./capturas/11-fornecedores/parceiros-lista-mobile.png)
 
 ## 12 — Documentos e compartilhamento
 

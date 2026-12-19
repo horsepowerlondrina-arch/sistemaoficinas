@@ -35,3 +35,9 @@ Política vigente desde 16/11/2026 para toda tarefa no repositório oficial. Usa
 Em 16/11/2026, a configuração versionada da `main` tem `git.deploymentEnabled: false`. O agente deve iniciar as publicações autorizadas pela Vercel e confirmar o resultado. Um merge sozinho não executa esta política. A disponibilidade depende também da Vercel, do banco e das integrações. A estratégia evita parada programada nas entregas compatíveis.
 
 Referências operacionais da Vercel: [preparação e promoção](https://vercel.com/docs/deployments/promoting-a-deployment) e [reversão de deployment](https://vercel.com/docs/deployments/instant-rollback).
+
+## Seleção de testes no OSDrive Testes
+
+Em PRs para a main e no push de integração, o CI compara a árvore resultante com a base. Para alterações restritas a um grupo, executa build com TypeScript, testes unitários relacionados e regressões Chromium com dados fictícios. Os grupos cobrem editor de checklist, agenda e cadastros, relatórios operacionais e despesas (incluindo caixa). A lista exata de páginas e testes está em scripts/ci-impact.mjs. Podem acompanhar a mudança os testes correspondentes modificados e evidências visuais adicionadas ou atualizadas.
+
+Alterações compartilhadas, backend, banco, autenticação, configuração, exclusões, grupos mistos, comparação incerta e execução manual usam a suíte completa com PostgreSQL 17 temporário. Se a mudança envolver regras sensíveis dentro da própria tela ou fluxos além dos testes selecionados, execute a suíte completa manualmente no mesmo SHA antes de promover. Mantenha a evidência do push da main nos PRs de produção.
