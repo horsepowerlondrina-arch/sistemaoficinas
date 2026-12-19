@@ -5879,3 +5879,13 @@ body {
     color: var(--muted);
   }
 }
+
+.register-contact {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.vehicle-register-table .register-contact { margin-top: 5px; }
+.register-contact .button { text-decoration: none; color: inherit; }

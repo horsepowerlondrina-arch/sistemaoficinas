@@ -19,10 +19,12 @@ import {PeopleRegisters} from './src/pages/PeopleRegisters';
 import './src/styles.css';
 const hours=Array.from({length:7},(_,day)=>({day,closed:[0,2,6].includes(day),open:'09:00',close:'17:00',break_start:'12:00',break_end:'13:00'}));
 const name='Cliente Fictício com Nome Extenso '.repeat(3).trim();
-const data={orders:[],catalog:[],professionals:[{id:'m1',name:'Mecânico Fictício',active:1,productive:1}],customers:[{id:'c1',name,phone:'(00) 00000-0000',email:'contato-ficticio-com-endereco-extenso@example.invalid',active:1,document:'',address:''}],vehicles:[{id:'v1',customer_id:'c1',customer_name:name,plate:'ABC1D23',brand:'Marca Fictícia',model:'Modelo Fictício de descrição extensa '.repeat(3),year:2025,km:12345,color:'Branco',active:1}],movements:[],receivables:[],cash:[],installments:[],suppliers:[],product_categories:[]};
+const data={orders:[],catalog:[],professionals:[{id:'m1',name:'Mecânico Fictício',active:1,productive:1}],customers:[{id:'c1',name,phone:'+55 (00) 90000-0000 / (00) 0000-0000',email:'contato-ficticio-com-endereco-extenso@example.invalid',active:1,document:'',address:''}],vehicles:[{id:'v1',customer_id:'c1',customer_name:name,plate:'ABC1D23',brand:'Marca Fictícia',model:'Modelo Fictício de descrição extensa '.repeat(3),year:2025,km:12345,color:'Branco',active:1}],movements:[],receivables:[],cash:[],installments:[],suppliers:[],product_categories:[]};
 const mode=new URLSearchParams(window.location.search).get('mode');
 if(mode==='nostaff')data.professionals=[];
-const ctx={data,session:{user:{name:'Responsável Fictício'},role:'owner',tenant:{id:'fictional',name:'Oficina Fictícia',business_hours:hours},modules:{agenda:true},...(mode==='readonly'?{access:{profile:'mechanic',orderScope:'all',permissions:{'checklists.view':true}}}: {})},notify:()=>{},refresh:async()=>{}};
+if(mode==='nocontact'){ data.customers[0].phone=''; }
+if(mode==='invalidcontact'){ data.customers[0].phone='123'; }
+const ctx={data,session:{user:{name:'Responsável Fictício'},role:'owner',tenant:{id:'fictional',name:'Oficina Fictícia',business_hours:hours},modules:{agenda:true},...(mode==='readonly'?{access:{profile:'mechanic',orderScope:'all',permissions:{'checklists.view':true}}}: mode==='restrictedcontact'?{access:{profile:'mechanic',orderScope:'all',permissions:{'customers.view':true,'personal.contact':false}}}: {})},notify:()=>{},refresh:async()=>{}};
 const screen=new URLSearchParams(window.location.search).get('screen');
 createRoot(document.getElementById('root')!).render(<MemoryRouter initialEntries={[screen==='agenda'?'/agenda':'/cadastros?aba=clientes']}><AppContext.Provider value={ctx as any}><div className="app-shell"><div className="app-main" style={{marginLeft:0}}><main className="page-content"><Routes><Route path="/agenda" element={<Agenda/>}/><Route path="/cadastros" element={<PeopleRegisters/>}/></Routes></main></div></div></AppContext.Provider></MemoryRouter>);
 `);
@@ -145,6 +147,12 @@ try {
       }else if(width<=390){
         await expect.poll(()=>region.evaluate(el=>el.scrollWidth>el.clientWidth)).toBe(true);
       }
+      const whatsapp=region.getByRole("link",{name:/^Abrir WhatsApp de /}).first();
+      await expect(whatsapp).toHaveAttribute("href","https://wa.me/5500900000000");
+      await expect(whatsapp).toHaveAttribute("target","_blank");
+      await expect(region.getByText("+55 (00) 90000-0000 / (00) 0000-0000",{exact:true})).toBeVisible();
+      await whatsapp.scrollIntoViewIfNeeded();
+      await expect(whatsapp).toBeInViewport();
       const edit=region.getByRole("button",{name:/^Editar /}).first();
       await edit.scrollIntoViewIfNeeded();
       await expect(edit).toBeInViewport();
@@ -161,6 +169,14 @@ try {
     await expect(page.getByRole("button",{name:/^#1002/})).toBeVisible();
     await expect(page.getByRole("button",{name:"Carregar mais atendimentos"})).toHaveCount(0);
     await page.getByRole("button",{name:"Fechar",exact:true}).click();
+  }
+  for(const mode of ["nocontact","invalidcontact","restrictedcontact"]){
+    await page.goto(`http://127.0.0.1:5191/audit-ui-fixture.html?screen=people&mode=${mode}`);
+    for(const tab of ["Clientes","Veículos"]){
+      await page.getByRole("tab",{name:tab,exact:true}).click();
+      await expect(page.getByRole("link",{name:/^Abrir WhatsApp de /})).toHaveCount(0);
+      if(mode==="restrictedcontact")await expect(page.getByText("+55 (00) 90000-0000 / (00) 0000-0000",{exact:true})).toHaveCount(0);
+    }
   }
   expect(errors).toEqual([]);
   console.log("AUD-03/04: reservas preservadas, bloqueio do dia fechado, cancelamento, horários livres e tabelas responsivas conferidos com fixtures fictícias.");
