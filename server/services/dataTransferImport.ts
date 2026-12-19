@@ -12,7 +12,7 @@ import type { TransferPayload, TransferRow, TransferTable } from "../../shared/t
 
 export type WorkshopImportMode = "empty" | "merge" | "replace";
 const insertOrder: TransferTable[] = [
-  "product_categories", "professionals", "suppliers", "catalog", "workshop_service_categories", "workshop_services",
+  "product_categories", "professionals", "suppliers", "partners", "catalog", "workshop_service_categories", "workshop_services",
   "labor_rates", "labor_commercial_rates", "customers", "vehicles", "expense_templates",
   "payment_settings", "card_rates", "card_machines", "card_machine_rates", "cash_accounts", "orders", "order_items",
   "stock_invoices", "stock_invoice_products", "stock_movements", "receivables",
@@ -29,7 +29,7 @@ const retainedHistory = new Set<TransferTable>(["document_revisions", "data_tran
 const BACKUP_RETENTION_DAYS = 30;
 const MAX_WORKSHOP_BACKUPS = 5;
 const safelyUpdatable = new Set<TransferTable>([
-  "customers", "vehicles", "professionals", "suppliers", "product_categories", "catalog",
+  "customers", "vehicles", "professionals", "suppliers", "partners", "product_categories", "catalog",
   "workshop_service_categories", "workshop_services", "labor_rates", "labor_commercial_rates", "payment_settings", "card_rates",
 ]);
 
@@ -38,9 +38,9 @@ const safelyUpdatable = new Set<TransferTable>([
 const linkedIdFields: Partial<Record<TransferTable, Record<string, TransferTable>>> = {
   vehicles: { customer_id: "customers" },
   catalog: { merged_into: "catalog" },
-  workshop_services: { category_id: "workshop_service_categories" },
+  workshop_services: { category_id: "workshop_service_categories", partner_id: "partners" },
   orders: { customer_id: "customers", vehicle_id: "vehicles" },
-  order_items: { order_id: "orders", catalog_id: "catalog", professional_id: "professionals" },
+  order_items: { order_id: "orders", catalog_id: "catalog", professional_id: "professionals", partner_id: "partners" },
   stock_invoices: { supplier_id: "suppliers" },
   stock_invoice_products: { catalog_id: "catalog", supplier_id: "suppliers" },
   stock_movements: { catalog_id: "catalog", order_id: "orders" },
@@ -49,7 +49,7 @@ const linkedIdFields: Partial<Record<TransferTable, Record<string, TransferTable
   card_machine_rates: { machine_id: "card_machines" },
   payment_installments: { receivable_id: "receivables", machine_id: "card_machines" },
   cash_entries: { receivable_id: "receivables", installment_id: "payment_installments" },
-  payables: { template_id: "expense_templates", order_id: "orders" },
+  payables: { template_id: "expense_templates", order_id: "orders", partner_id: "partners", order_item_id: "order_items" },
   cash_movements: { account_id: "cash_accounts" },
   service_aliases: { catalog_id: "catalog" },
   service_merge_history: { canonical_id: "catalog" },
@@ -94,7 +94,7 @@ const uniqueKeys: Partial<Record<TransferTable, string[][]>> = {
   card_machines: [["name_key"]],
   vehicles: [["plate"]], catalog: [["sku"]], orders: [["number"]], receivables: [["order_id"]],
   cash_entries: [["installment_id"]], payment_installments: [["receivable_id", "sequence"]],
-  product_categories: [["name_key"]], workshop_service_categories: [["name_key"]], suppliers: [["document"]],
+  product_categories: [["name_key"]], workshop_service_categories: [["name_key"]], suppliers: [["document"]], partners: [["document"]],
   cash_movements: [["origin", "source_id"]], service_times: [["capture_id"]],
   service_aliases: [["alias_key"]], external_catalog_links: [["source", "external_key"]],
   external_captures: [["capture_id"]], stock_invoices: [["invoice_key"]],
@@ -214,7 +214,7 @@ async function buildPlan(db: DB, tenantId: string, payload: TransferPayload, mod
     if (!columns.has("tenant_id")) { if (sourceRows.length) issues.push(`A entidade ${table} não está isolada por oficina no destino.`); continue; }
     const existingRows = await existingTenantRows(db, table, tenantId);
     existingByTable[table] = existingRows;
-    const summary: EntitySummary = { existing: existingRows.length, source: sourceRows.length, new: 0, equal: 0, updates: 0, conflicts: 0, removed: mode === "replace" && !retainedHistory.has(table) ? existingRows.length : 0 };
+    const summary: EntitySummary = { existing: existingRows.length, source: sourceRows.length, new: 0, equal: 0, updates: 0, conflicts: 0, removed: mode === "replace" && !retainedHistory.has(table) && !(table === "partners" && payload.records.partners === undefined) ? existingRows.length : 0 };
     entitySummaries[table] = summary;
     if (mode === "empty" && existingRows.length) issues.push(`A oficina de destino já possui registros em ${table}; escolha Mesclar ou Substituir.`);
 
@@ -226,7 +226,7 @@ async function buildPlan(db: DB, tenantId: string, payload: TransferPayload, mod
     }
     const packageKeys = new Set<string>();
     for (const sourceRow of sourceRows) {
-      const keys = [...new Set([recordKey(table, sourceRow), ...(uniqueKeys[table] || []).map((fields) => stable(fields.map((field) => sourceRow[field])))])];
+      const keys = [...new Set([recordKey(table, sourceRow), ...(uniqueKeys[table] || []).filter(fields => fields.every(field => sourceRow[field] != null)).map((fields) => stable(fields.map((field) => sourceRow[field])))])];
       for (const key of keys) {
         if (packageKeys.has(key)) { issues.push(`O pacote contém registros duplicados ou ambíguos em ${table}.`); summary.conflicts++; }
         packageKeys.add(key);
@@ -333,6 +333,7 @@ async function buildPlan(db: DB, tenantId: string, payload: TransferPayload, mod
   const afterRows: Record<string, TransferRow[]> = {};
   for (const table of TRANSFER_TABLES) {
     const current = [...(existingByTable[table] || [])];
+    if (mode === "replace" && table === "partners" && payload.records.partners === undefined) { afterRows[table] = current; continue; }
     if (mode === "replace" && !retainedHistory.has(table)) { afterRows[table] = [...(table === "audit_events" ? [] : payload.records[table] || [])].map((row) => remapRow(row, payload.source.tenant.id, tenantId, actorUserId)); continue; }
     if (mode === "replace" && retainedHistory.has(table)) {
       const merged = [...current];
@@ -509,7 +510,7 @@ export async function importWorkshopPackage(
       }
       await db.prepare("UPDATE public_shares SET revoked=1 WHERE tenant_id=? AND revoked=0").run(tenantId);
       for (const table of [...insertOrder].reverse()) {
-        if (retainedHistory.has(table)) continue;
+        if (retainedHistory.has(table) || (table === "partners" && payload.records.partners === undefined)) continue;
         await db.prepare(`DELETE FROM ${table} WHERE tenant_id=?`).run(tenantId);
       }
       await db.prepare("DELETE FROM data_transfer_records WHERE tenant_id=?").run(tenantId);

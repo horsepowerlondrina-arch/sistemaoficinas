@@ -448,19 +448,19 @@ Estado: capturada · mobile · captura 2026-12-19 · commit de origem: 5c8fe44d1
 
 ### Aba Serviços na edição da OS (desktop)
 
-Acesso direto pela barra principal do editor de uma OS fictícia com peças e serviços. Inclui desconto integral por item e reversão.
+Edição da OS com serviço, parceiro, custo e desconto integral.
 
 [![Aba Serviços na edição da OS (desktop)](./capturas/07-ordens-servico/os-tabs-services-desktop.png)](./capturas/07-ordens-servico/os-tabs-services-desktop.png)
 
-Estado: capturada · desktop · captura 2026-12-19 · commit de origem: 5c8fe44d1f00feb008c9d7a48d682933aef1647b · [arquivo completo](./capturas/07-ordens-servico/os-tabs-services-desktop.png)
+Estado: capturada · desktop · captura 2026-12-19 · commit de origem: bdc52683621b892946a462bf56af41b25f4286ba · [arquivo completo](./capturas/07-ordens-servico/os-tabs-services-desktop.png)
 
 ### Aba Serviços na edição da OS (celular)
 
-Acesso direto pela barra principal do editor de uma OS fictícia com peças e serviços. Inclui desconto integral por item e reversão.
+Edição da OS com serviço, parceiro, custo e desconto integral.
 
 [![Aba Serviços na edição da OS (celular)](./capturas/07-ordens-servico/os-tabs-services-mobile.png)](./capturas/07-ordens-servico/os-tabs-services-mobile.png)
 
-Estado: capturada · mobile · captura 2026-12-19 · commit de origem: 5c8fe44d1f00feb008c9d7a48d682933aef1647b · [arquivo completo](./capturas/07-ordens-servico/os-tabs-services-mobile.png)
+Estado: capturada · mobile · captura 2026-12-19 · commit de origem: bdc52683621b892946a462bf56af41b25f4286ba · [arquivo completo](./capturas/07-ordens-servico/os-tabs-services-mobile.png)
 
 ### Confirmação de desconto integral
 
@@ -524,11 +524,11 @@ Contas, caixa, recebíveis e relatórios.
 
 ### Contas a pagar
 
-Estado sem lançamentos na conta de demonstração.
+Conta automática de serviço terceirizado vinculada à OS.
 
 [![Contas a pagar](./capturas/08-financeiro/contas-a-pagar.png)](./capturas/08-financeiro/contas-a-pagar.png)
 
-Estado: capturada · mobile · captura 2026-10-22 · commit de origem: não registrado · [arquivo completo](./capturas/08-financeiro/contas-a-pagar.png)
+Estado: capturada · mobile · captura 2026-12-19 · commit de origem: bdc52683621b892946a462bf56af41b25f4286ba · [arquivo completo](./capturas/08-financeiro/contas-a-pagar.png)
 
 ### Contas a receber
 
@@ -553,6 +553,14 @@ Sem movimentos confirmados na demonstração.
 [![Histórico do caixa](./capturas/08-financeiro/historico-caixa.png)](./capturas/08-financeiro/historico-caixa.png)
 
 Estado: capturada · mobile · captura 2026-10-22 · commit de origem: não registrado · [arquivo completo](./capturas/08-financeiro/historico-caixa.png)
+
+### Contas a pagar
+
+Conta automática de serviço terceirizado vinculada à OS.
+
+[![Contas a pagar](./capturas/08-financeiro/contas-a-pagar-desktop.png)](./capturas/08-financeiro/contas-a-pagar-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-19 · commit de origem: bdc52683621b892946a462bf56af41b25f4286ba · [arquivo completo](./capturas/08-financeiro/contas-a-pagar-desktop.png)
 
 ### Recebimento com máquina e repasse
 
@@ -856,11 +864,11 @@ Estado: capturada · mobile · captura 2026-11-14 · commit de origem: 3f53da281
 
 ### Serviços particulares
 
-Lista sem serviços próprios cadastrados.
+Serviços próprios com parceiro vinculado.
 
 [![Serviços particulares](./capturas/09-cadastros-servicos/servicos-oficina.png)](./capturas/09-cadastros-servicos/servicos-oficina.png)
 
-Estado: capturada · mobile · captura 2026-11-14 · commit de origem: 3f53da28177e3d9d5cca9811e7a403e008863a9a · [arquivo completo](./capturas/09-cadastros-servicos/servicos-oficina.png)
+Estado: capturada · mobile · captura 2026-12-19 · commit de origem: bdc52683621b892946a462bf56af41b25f4286ba · [arquivo completo](./capturas/09-cadastros-servicos/servicos-oficina.png)
 
 ### Profissionais
 
@@ -896,11 +904,11 @@ Estado: capturada · desktop · captura 2026-11-14 · commit de origem: 3f53da28
 
 ### Serviços particulares
 
-Lista sem serviços próprios cadastrados.
+Serviços próprios com parceiro vinculado.
 
 [![Serviços particulares](./capturas/09-cadastros-servicos/servicos-oficina-desktop.png)](./capturas/09-cadastros-servicos/servicos-oficina-desktop.png)
 
-Estado: capturada · desktop · captura 2026-11-14 · commit de origem: 3f53da28177e3d9d5cca9811e7a403e008863a9a · [arquivo completo](./capturas/09-cadastros-servicos/servicos-oficina-desktop.png)
+Estado: capturada · desktop · captura 2026-12-19 · commit de origem: bdc52683621b892946a462bf56af41b25f4286ba · [arquivo completo](./capturas/09-cadastros-servicos/servicos-oficina-desktop.png)
 
 ### Catálogo de Tempos em Serviços
 
@@ -925,6 +933,14 @@ Tela de profissionais sem rótulo redundante acima do título.
 [![Profissionais](./capturas/09-cadastros-servicos/profissionais-desktop.png)](./capturas/09-cadastros-servicos/profissionais-desktop.png)
 
 Estado: capturada · desktop · captura 2026-11-14 · commit de origem: 3f53da28177e3d9d5cca9811e7a403e008863a9a · [arquivo completo](./capturas/09-cadastros-servicos/profissionais-desktop.png)
+
+### Cadastro e edição de serviço
+
+Cadastro de serviço com parceiro, custo e preço de venda.
+
+[![Cadastro e edição de serviço](./capturas/09-cadastros-servicos/servico-parceiro-form-desktop.png)](./capturas/09-cadastros-servicos/servico-parceiro-form-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-19 · commit de origem: bdc52683621b892946a462bf56af41b25f4286ba · [arquivo completo](./capturas/09-cadastros-servicos/servico-parceiro-form-desktop.png)
 
 ## 10 — Estoque
 
@@ -1450,7 +1466,7 @@ Estado: pendente — Não executado: exige registros transitórios da base isola
 Cadastrar itens fictícios e registrar uma movimentação de estoque.
 
 1. Produtos (capturada) — [imagem](./capturas/09-cadastros-servicos/produtos.png)
-2. Cadastro e edição de serviço (pendente)
+2. Cadastro e edição de serviço (capturada) — [imagem](./capturas/09-cadastros-servicos/servico-parceiro-form-desktop.png)
 3. Entrada e saída de estoque (pendente)
 
 Estado: pendente — As listas reais estão registradas; as gravações e movimentações não foram executadas.
