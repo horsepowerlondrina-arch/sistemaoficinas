@@ -88,11 +88,11 @@ export function ServicesProfit() {
                       <tr key={i.id}>
                         <td>
                           <Link to={`/ordens/${o.id}`}>OS #{o.number}</Link>
-                          <small>{i.name}</small>
+                          <small>{i.discounted ? <><s>{i.name}</s> (Desconto integral)</> : i.name}</small>
                         </td>
                         <td>{i.quantity}</td>
                         <td>{money(i.cost)}</td>
-                        <td>{money(i.price)}</td>
+                        <td>{i.discounted ? <><s>{money(i.price)}</s> {money(0)}</> : money(i.price)}</td>
                         <td>{n === 0 ? money(sum.services) : "—"}</td>
                         <td>{n === 0 ? money(sum.serviceProfit) : "—"}</td>
                       </tr>
