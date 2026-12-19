@@ -373,6 +373,43 @@ try {
   };
   let captures = 0;
   const loginShots = candidates.filter((entry) => entry.route === "/");
+  if (noWrite && loginShots.length) {
+    // Hold the initial requests so the real loading screen stays visible.
+    const page = await browser.newPage({ deviceScaleFactor: 1 });
+    let release;
+    const pending = new Promise(resolve => { release = resolve; });
+    await page.route(/\/api\/(session|workspace)$/, async route => {
+      await pending;
+      await route.abort();
+    });
+    try {
+      await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
+      const logo = page.locator(".loading-screen .platform-brand-logo");
+      await logo.waitFor({ state: "visible" });
+      await logo.evaluate(img => img.decode());
+      for (const width of [390, 1440]) {
+        await page.setViewportSize({ width, height: 844 });
+        const box = await logo.boundingBox();
+        const png = await page.screenshot({ path: join(outputDir, `hp-carregamento-${width}.png`) });
+        const matches = await page.evaluate(async ({ data, box }) => {
+          const bytes = Uint8Array.from(atob(data), c => c.charCodeAt(0));
+          const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+          const canvas = document.createElement("canvas");
+          canvas.width = bitmap.width;
+          canvas.height = bitmap.height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(bitmap, 0, 0);
+          const pixel = (x, y) => ctx.getImageData(Math.round(x), Math.round(y), 1, 1).data.join();
+          return [box.x + 6, box.x + box.width - 6].every(x =>
+            [box.y + 6, box.y + box.height - 6].every(y => pixel(x, y) === pixel(5, 5)));
+        }, { data: png.toString("base64"), box });
+        expect(matches, `Fundo do logo em ${width}px`).toBe(true);
+      }
+    } finally {
+      release();
+      await page.close();
+    }
+  }
   if (loginShots.length) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, deviceScaleFactor: 1 });
     const page = await context.newPage();
