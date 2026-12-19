@@ -115,3 +115,7 @@ Esses documentos podem conter registros históricos ou estado desatualizado. Ver
 - Preserve RLS, pools separados e MFA. Não recupere segredos por endpoints/dumps, não troque chaves existentes para contornar acesso indisponível e não registre segredos. Use somente oficinas fictícias reservadas, com prefixo de execução e perfis de navegador distintos por Codex. Migrações e manutenção remotas permanecem coordenadas e sequenciais.
 O modo consolidado da INF-010 é histórico. Com eventos Git pausados, o agente inicia os deployments previstos na política vigente e registra separadamente o SHA integrado e o publicado.
 - Captura com fixtures MAP-001 usa banco descartável. Para aplicação local ligada ao Supabase compartilhado, use captura somente leitura ou roteiro específico autorizado, sem executar seeds/limpezas do CI no banco remoto.
+
+## CI de correções nas branches de publicação
+
+Use a seção **Validação de correções por ambiente** de [docs/PUBLICACAO.md](docs/PUBLICACAO.md) em todas as conversas. Valide a correção no OSDrive Testes e registre o SHA no PR de cada produção. O workflow escolhe build, build com regressão específica ou suíte completa conforme a evidência e as diferenças entre as branches.
