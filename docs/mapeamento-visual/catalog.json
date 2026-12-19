@@ -203,10 +203,10 @@
       "viewport": "mobile",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/03-clientes/clientes-lista-oficina-a.png",
-      "updatedAt": "2026-12-17",
-      "commit": "1fe7cc567bc0687551bf258bba001747acb1ab56",
-      "freshness": "revisar",
-      "reason": "Captura anterior ao AUD-04; consulte a nova evidência responsiva do CI no mesmo módulo."
+      "updatedAt": "2026-12-19",
+      "commit": "ec63fe6a3e8d35286ff2402832aee054b4351256",
+      "freshness": "atual",
+      "reason": "Captura do CI com telefone fictício injetado na resposta da oficina de teste."
     },
     {
       "id": "clientes-lista-b",
@@ -233,10 +233,10 @@
       "viewport": "mobile",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/04-veiculos/veiculos-lista-oficina-a.png",
-      "updatedAt": "2026-12-17",
-      "commit": "1fa5a1bfa40ae2bbe7e7bdaf477a5b26c67d213c",
+      "updatedAt": "2026-12-19",
+      "commit": "ec63fe6a3e8d35286ff2402832aee054b4351256",
       "freshness": "atual",
-      "reason": null
+      "reason": "Captura do CI com telefone fictício injetado na resposta da oficina de teste."
     },
     {
       "id": "veiculos-lista-b",
@@ -714,10 +714,10 @@
       "viewport": "desktop",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/03-clientes/clientes-lista-oficina-a-desktop.png",
-      "updatedAt": "2026-12-17",
-      "commit": "1fe7cc567bc0687551bf258bba001747acb1ab56",
-      "freshness": "revisar",
-      "reason": "Captura anterior ao AUD-04; consulte a nova evidência responsiva do CI no mesmo módulo."
+      "updatedAt": "2026-12-19",
+      "commit": "ec63fe6a3e8d35286ff2402832aee054b4351256",
+      "freshness": "atual",
+      "reason": "Captura do CI com telefone fictício injetado na resposta da oficina de teste."
     },
     {
       "id": "clientes-lista-b-desktop",
@@ -744,10 +744,10 @@
       "viewport": "desktop",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/04-veiculos/veiculos-lista-oficina-a-desktop.png",
-      "updatedAt": "2026-12-17",
-      "commit": "1fa5a1bfa40ae2bbe7e7bdaf477a5b26c67d213c",
+      "updatedAt": "2026-12-19",
+      "commit": "ec63fe6a3e8d35286ff2402832aee054b4351256",
       "freshness": "atual",
-      "reason": null
+      "reason": "Captura do CI com telefone fictício injetado na resposta da oficina de teste."
     },
     {
       "id": "veiculos-lista-b-desktop",

@@ -140,7 +140,7 @@ Lista de clientes com abas abaixo do cabeçalho.
 
 [![Clientes da Oficina Fictícia A](./capturas/03-clientes/clientes-lista-oficina-a.png)](./capturas/03-clientes/clientes-lista-oficina-a.png)
 
-Estado: capturada · mobile · captura 2026-12-17 · commit de origem: 1fe7cc567bc0687551bf258bba001747acb1ab56 · [arquivo completo](./capturas/03-clientes/clientes-lista-oficina-a.png)
+Estado: capturada · mobile · captura 2026-12-19 · commit de origem: ec63fe6a3e8d35286ff2402832aee054b4351256 · [arquivo completo](./capturas/03-clientes/clientes-lista-oficina-a.png)
 
 ### Clientes da Oficina Fictícia B
 
@@ -156,7 +156,7 @@ Lista de clientes com abas abaixo do cabeçalho.
 
 [![Clientes da Oficina Fictícia A](./capturas/03-clientes/clientes-lista-oficina-a-desktop.png)](./capturas/03-clientes/clientes-lista-oficina-a-desktop.png)
 
-Estado: capturada · desktop · captura 2026-12-17 · commit de origem: 1fe7cc567bc0687551bf258bba001747acb1ab56 · [arquivo completo](./capturas/03-clientes/clientes-lista-oficina-a-desktop.png)
+Estado: capturada · desktop · captura 2026-12-19 · commit de origem: ec63fe6a3e8d35286ff2402832aee054b4351256 · [arquivo completo](./capturas/03-clientes/clientes-lista-oficina-a-desktop.png)
 
 ### Clientes — tabela responsiva
 
@@ -192,7 +192,7 @@ Lista de veículos com abas abaixo do cabeçalho.
 
 [![Veículos da Oficina Fictícia A](./capturas/04-veiculos/veiculos-lista-oficina-a.png)](./capturas/04-veiculos/veiculos-lista-oficina-a.png)
 
-Estado: capturada · mobile · captura 2026-12-17 · commit de origem: 1fa5a1bfa40ae2bbe7e7bdaf477a5b26c67d213c · [arquivo completo](./capturas/04-veiculos/veiculos-lista-oficina-a.png)
+Estado: capturada · mobile · captura 2026-12-19 · commit de origem: ec63fe6a3e8d35286ff2402832aee054b4351256 · [arquivo completo](./capturas/04-veiculos/veiculos-lista-oficina-a.png)
 
 ### Veículos da Oficina Fictícia B
 
@@ -208,7 +208,7 @@ Lista de veículos com abas abaixo do cabeçalho.
 
 [![Veículos da Oficina Fictícia A](./capturas/04-veiculos/veiculos-lista-oficina-a-desktop.png)](./capturas/04-veiculos/veiculos-lista-oficina-a-desktop.png)
 
-Estado: capturada · desktop · captura 2026-12-17 · commit de origem: 1fa5a1bfa40ae2bbe7e7bdaf477a5b26c67d213c · [arquivo completo](./capturas/04-veiculos/veiculos-lista-oficina-a-desktop.png)
+Estado: capturada · desktop · captura 2026-12-19 · commit de origem: ec63fe6a3e8d35286ff2402832aee054b4351256 · [arquivo completo](./capturas/04-veiculos/veiculos-lista-oficina-a-desktop.png)
 
 ### CAD-005 — Novo veículo (desktop)
 
