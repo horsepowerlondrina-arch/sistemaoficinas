@@ -40,7 +40,7 @@ export function expectedCaptureHeading(entry, afterInteraction = false) {
     "/financeiro/caixa": "Controle de caixa", "/financeiro/caixa/historico": "Caixa da oficina",
     "/financeiro/pecas": "Lucro das peças", "/financeiro/servicos": "Lucro dos serviços",
     "/financeiro/ganhos": "Ganhos por período", "/catalogo": "Produtos", "/servicos": "Serviços",
-    "/profissionais": "Profissionais", "/estoque": "Estoque", "/fornecedores": "Fornecedores",
+    "/profissionais": "Profissionais", "/estoque": "Estoque", "/fornecedores": "Fornecedores", "/parceiros": "Parceiros",
     "/configuracoes": "Configurações", "/agenda": "Agenda",
   };
   if (!(path in headings)) throw new Error("Captura sem expectativa de tela: " + entry.id);

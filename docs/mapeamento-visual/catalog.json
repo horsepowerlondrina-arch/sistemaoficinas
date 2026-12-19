@@ -445,10 +445,10 @@
       "viewport": "mobile",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/09-cadastros-servicos/produtos.png",
-      "updatedAt": "2026-11-14",
-      "commit": "3f53da28177e3d9d5cca9811e7a403e008863a9a",
-      "freshness": "revisar",
-      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
+      "updatedAt": "2026-12-19",
+      "commit": "f1d1e5c0ee81c16cab13ed60d2b5a688feea93ea",
+      "freshness": "atual",
+      "reason": null
     },
     {
       "id": "catalogo-tempos",
@@ -490,8 +490,8 @@
       "viewport": "mobile",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/09-cadastros-servicos/servicos-oficina.png",
-      "updatedAt": "2026-11-14",
-      "commit": "3f53da28177e3d9d5cca9811e7a403e008863a9a",
+      "updatedAt": "2026-12-19",
+      "commit": "f1d1e5c0ee81c16cab13ed60d2b5a688feea93ea",
       "freshness": "atual",
       "reason": null
     },
@@ -505,8 +505,8 @@
       "viewport": "mobile",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/09-cadastros-servicos/profissionais.png",
-      "updatedAt": "2026-11-14",
-      "commit": "3f53da28177e3d9d5cca9811e7a403e008863a9a",
+      "updatedAt": "2026-12-19",
+      "commit": "f1d1e5c0ee81c16cab13ed60d2b5a688feea93ea",
       "freshness": "atual",
       "reason": null
     },
@@ -550,8 +550,8 @@
       "viewport": "mobile",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/11-fornecedores/lista-fornecedores.png",
-      "updatedAt": "2026-12-17",
-      "commit": "9e093d000ad676105ab9d604e4bc0af62d60d243",
+      "updatedAt": "2026-12-19",
+      "commit": "f1d1e5c0ee81c16cab13ed60d2b5a688feea93ea",
       "freshness": "atual",
       "reason": null
     },
@@ -957,10 +957,10 @@
       "viewport": "desktop",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/09-cadastros-servicos/produtos-desktop.png",
-      "updatedAt": "2026-11-14",
-      "commit": "3f53da28177e3d9d5cca9811e7a403e008863a9a",
-      "freshness": "revisar",
-      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
+      "updatedAt": "2026-12-19",
+      "commit": "f1d1e5c0ee81c16cab13ed60d2b5a688feea93ea",
+      "freshness": "atual",
+      "reason": null
     },
     {
       "id": "catalogo-tempos-desktop",
@@ -1002,8 +1002,8 @@
       "viewport": "desktop",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/09-cadastros-servicos/servicos-oficina-desktop.png",
-      "updatedAt": "2026-11-14",
-      "commit": "3f53da28177e3d9d5cca9811e7a403e008863a9a",
+      "updatedAt": "2026-12-19",
+      "commit": "f1d1e5c0ee81c16cab13ed60d2b5a688feea93ea",
       "freshness": "atual",
       "reason": null
     },
@@ -1047,8 +1047,8 @@
       "viewport": "desktop",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/09-cadastros-servicos/profissionais-desktop.png",
-      "updatedAt": "2026-11-14",
-      "commit": "3f53da28177e3d9d5cca9811e7a403e008863a9a",
+      "updatedAt": "2026-12-19",
+      "commit": "f1d1e5c0ee81c16cab13ed60d2b5a688feea93ea",
       "freshness": "atual",
       "reason": null
     },
@@ -1092,8 +1092,8 @@
       "viewport": "desktop",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/11-fornecedores/lista-fornecedores-desktop.png",
-      "updatedAt": "2026-12-17",
-      "commit": "9e093d000ad676105ab9d604e4bc0af62d60d243",
+      "updatedAt": "2026-12-19",
+      "commit": "f1d1e5c0ee81c16cab13ed60d2b5a688feea93ea",
       "freshness": "atual",
       "reason": null
     },
@@ -3751,6 +3751,36 @@
       "description": "Relatório real com OS sem pagamento, parcial, quitada, cartão a liquidar e taxa repassada.",
       "reason": "Componentes reais e dados fictícios, verificados no navegador local.",
       "driver": "order-report-reconciliation-interface"
+    },
+    {
+      "id": "parceiros-lista-desktop",
+      "module": "11-fornecedores",
+      "title": "Parceiros",
+      "description": "Prestadores de serviços com ação de edição.",
+      "route": "/parceiros",
+      "kind": "Lista",
+      "viewport": "desktop",
+      "status": "capturada",
+      "image": "docs/mapeamento-visual/capturas/11-fornecedores/parceiros-lista-desktop.png",
+      "updatedAt": "2026-12-19",
+      "commit": "f1d1e5c0ee81c16cab13ed60d2b5a688feea93ea",
+      "freshness": "atual",
+      "reason": null
+    },
+    {
+      "id": "parceiros-lista-mobile",
+      "module": "11-fornecedores",
+      "title": "Parceiros",
+      "description": "Prestadores de serviços com ação de edição.",
+      "route": "/parceiros",
+      "kind": "Lista",
+      "viewport": "mobile",
+      "status": "capturada",
+      "image": "docs/mapeamento-visual/capturas/11-fornecedores/parceiros-lista-mobile.png",
+      "updatedAt": "2026-12-19",
+      "commit": "f1d1e5c0ee81c16cab13ed60d2b5a688feea93ea",
+      "freshness": "atual",
+      "reason": null
     }
   ],
   "flows": [
