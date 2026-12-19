@@ -150,6 +150,8 @@ try {
       await whatsapp.scrollIntoViewIfNeeded();
       await expect(whatsapp).toBeInViewport();
       const edit=region.getByRole("button",{name:/^Editar /}).first();
+      await expect(edit).toHaveText("Editar");
+      await expect(edit).toHaveClass(/\bbutton small\b/);
       await edit.scrollIntoViewIfNeeded();
       await expect(edit).toBeInViewport();
       await expect.poll(()=>page.evaluate(()=>window.scrollX)).toBe(0);

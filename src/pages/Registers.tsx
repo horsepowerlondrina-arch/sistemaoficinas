@@ -91,6 +91,7 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
     }
   }
   const c = config[kind];
+  const labeledEdit = kind === "customers" || kind === "vehicles";
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [batchOpen, setBatchOpen] = useState(false);
   const [vehicleReviewOpen, setVehicleReviewOpen] = useState(false);
@@ -240,7 +241,7 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
                     <th key={x}>{x}</th>
                   ))}
                   <th>
-                    {kind === "vehicles" ? "Ações" : <span className="sr-only">Ações</span>}
+                    {labeledEdit ? "Ações" : <span className="sr-only">Ações</span>}
                   </th>
                 </tr>
               </thead>
@@ -392,10 +393,10 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
                         {kind === "vehicles" && maySeeHistory && (
                           <VehicleHistoryButton vehicle={r} onHistory={setHistoryVehicle} />
                         )}
-                        <button type="button" className={kind === "vehicles" ? "button small" : "icon-button"}
+                        <button type="button" className={labeledEdit ? "button small" : "icon-button"}
                           aria-label={`Editar ${r.name || r.plate}`} onClick={() => setEditing(r)}>
                           <Pencil size={15} aria-hidden="true" />
-                          {kind === "vehicles" && "Editar"}
+                          {labeledEdit && "Editar"}
                         </button>
                       </div>
                     </td>
