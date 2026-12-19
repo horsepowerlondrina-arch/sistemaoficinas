@@ -3,12 +3,16 @@ import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import {
   categoryTotals,
+  finalizedReportOrders,
+  reportPaymentTotals,
+  paymentsInPeriod,
   orderResult,
   reportTotals,
   reportDate,
   selectReportOrders,
   type OrderFilters,
 } from "../src/lib/orderReports";
+import { calculatePlan } from "../server/domain/payments";
 import { resultWorkbook } from "../src/lib/reportWorkbook";
 import type { Order } from "../src/lib/types";
 
@@ -166,13 +170,15 @@ test("full OS result preserves saved costs and subtracts only realized fees once
   assert.equal(result.fees, 700);
   assert.equal(result.result, 47300);
   assert.equal(result.payments.length, 2);
-  // A period matching only the first receipt still includes the complete OS and both paid fees.
+  // The full-order result remains a reference; period receipt totals include only the matched payment.
   const selected = selectReportOrders(
     [order],
     { ...filters, to: "2026-10-05" },
     data,
   );
   assert.equal(orderResult(selected[0], data).result, 47300);
+  assert.equal(reportPaymentTotals([result], {...filters,to:"2026-10-05"}).gross, 20000);
+  assert.equal(reportPaymentTotals([result], {...filters,to:"2026-10-05"}).net, 19700);
   assert.deepEqual(reportTotals([result]), {
     total: 90000,
     cost: 42000,
@@ -259,17 +265,17 @@ test("unified attendance list includes anonymous quotes by status without adding
 test("category results use registered costs and convert the aggregate labor result by hourly rate", () => {
   const result = orderResult(order, data);
   assert.deepEqual(categoryTotals([result], 17000), {
-    productCost: 30000, productResult: 30000, serviceCost: 12000,
-    serviceResult: 28000, hours: 1.65,
+    productCost: 30000, productResult: 24000, serviceCost: 12000,
+    serviceResult: 24000, hours: 1.41,
   });
-  assert.equal(categoryTotals([result, result], 17000).hours, 3.29);
+  assert.equal(categoryTotals([result, result], 17000).hours, 2.82);
   assert.equal(categoryTotals([result], 0).hours, null);
   assert.equal(categoryTotals([{ ...result, missingCost: true }], 17000).productResult, null);
   for (const mode of ["compact", "detailed"] as const) {
-    const xml = new TextDecoder().decode(resultWorkbook([result], filters, "", "Oficina", mode, 17000));
+    const xml = new TextDecoder().decode(resultWorkbook([result], {...filters,basis:"completion"}, "", "Oficina", mode, 17000));
     assert.match(xml, /Resultado estimado das peças/);
-    assert.match(xml, /<v>1.65<\/v>/);
-    assert.match(xml, /<v>280<\/v>/);
+    assert.match(xml, /<v>1.41<\/v>/);
+    assert.match(xml, /<v>240<\/v>/);
   }
 });
 
@@ -329,4 +335,60 @@ test("reports include the item discount while retaining its original sale and co
   const workbook = new TextDecoder().decode(resultWorkbook([result], filters, "", "Oficina Fictícia"));
   assert.ok(workbook.includes("Desconto integral"));
   assert.ok(workbook.includes("Venda após desconto do item"));
+});
+
+test("financial reports distinguish pending, partial and paid balances; exclude unfinished and cancelled orders", () => {
+  const receipt = { id: "r", order_id: order.id, status: "open", amount: 90000, gross_total: 90000, plan_configured: 1 };
+  const unpaid = orderResult(order,{receivables:[receipt],installments:[],cash:[]});
+  assert.equal(unpaid.paymentStatus,"A receber");
+  assert.equal(unpaid.balance,90000);
+  assert.equal(unpaid.result,48000);
+  const parts = [
+    { id:"i1",receivable_id:"r",status:"paid",principal:20000,gross:20000,net:20000,fee:0,method:"Pix",paid_at:"2026-10-05" },
+    { id:"i2",receivable_id:"r",status:"open",principal:70000,gross:70000,net:70000,fee:0,method:"Pix" },
+  ];
+  const partialData = {receivables:[receipt],installments:parts,cash:[{id:"c",receivable_id:"r",installment_id:"i1",method:"Pix",gross_amount:20000,amount:20000,fee_amount:0,created_at:"2026-10-05"}]};
+  const partial=orderResult(order,partialData);
+  assert.equal(partial.paymentStatus,"Parcial");assert.equal(partial.customerPaid,20000);assert.equal(partial.balance,70000);
+  assert.equal(reportPaymentTotals([partial],filters).net,20000);
+  assert.equal(partial.result,unpaid.result);
+  const both={...partialData,installments:parts.map(p=>({...p,status:"paid",paid_at:p.id==="i1"?"2026-10-05":"2026-11-05"})),cash:[...partialData.cash,{id:"c2",receivable_id:"r",installment_id:"i2",method:"Pix",gross_amount:70000,amount:70000,fee_amount:0,created_at:"2026-11-05"}]};
+  const paid=orderResult(order,both);
+  assert.equal(paid.paymentStatus,"Quitada");assert.equal(paid.balance,0);
+  const oct={...filters,from:"2026-10-01",to:"2026-10-31"};
+  const nov={...filters,from:"2026-11-01",to:"2026-11-30"};
+  assert.equal(paymentsInPeriod(paid,oct).length,1);
+  assert.equal(reportPaymentTotals([paid],oct).gross,20000);
+  assert.equal(reportPaymentTotals([paid],nov).gross,70000);
+  for (const mode of ["compact","detailed"] as const) {
+    const xml = new TextDecoder().decode(resultWorkbook([paid],oct,"","Oficina",mode));
+    assert.ok(xml.includes("Recebimentos do período"));
+    assert.ok(!xml.includes("Faturamento das OS"));
+    assert.ok(!xml.includes("Lucro estimado total"));
+    assert.ok(xml.includes("Saldo atual dos clientes"));
+    assert.ok(!xml.includes("05/11/2026"));
+  }
+  assert.deepEqual(finalizedReportOrders([order,{...order,status:"working"},{...order,status:"cancelled"},{...order,status:"awaiting_approval"}]),[order]);
+});
+
+test("confirmed credit card, installments, fee pass-through and interest are reconciled exactly once", () => {
+  const plan=calculatePlan(order.total,{method:"Cartão de crédito",installments:3,card_fee_bps:300,interest_bps:500,pass_card_fee:true,first_due_on:"2026-10-06"});
+  const receipt={id:"r",order_id:order.id,status:"paid",amount:order.total,gross_total:plan.gross,plan_configured:1,method:"Cartão de crédito",interest_bps:500,card_sale_on:"2026-10-06"};
+  const installments=plan.installments.map((part,i)=>({...part,id:"credit"+i,receivable_id:"r",paid_at:"2099-12-14",status:"paid",method:"Cartão de crédito",pass_card_fee:1,interest_bps:500}));
+  const cash=[{id:"c",receivable_id:"r",installment_id:"credit0",method:"Cartão de crédito",created_at:"2099-12-14",gross_amount:plan.gross,fee_amount:plan.fee,amount:plan.net}];
+  const result=orderResult(order,{receivables:[receipt],installments,cash});
+  assert.equal(result.paymentStatus,"Quitada");
+  assert.equal(result.pendingCard,plan.net);
+  assert.equal(result.customerPaid,plan.gross);
+  assert.equal(result.balance,0);
+  assert.equal(result.fees,0);
+  assert.equal(result.passedFees,plan.fee);
+  assert.equal(result.operatorFees,plan.fee);
+  assert.equal(result.result,48000);
+  assert.equal(reportPaymentTotals([result],filters).net,0);
+  const settled=orderResult(order,{receivables:[receipt],installments:installments.map(i=>({...i,paid_at:"2026-10-06"})),cash});
+  const totals=reportPaymentTotals([settled],filters);
+  assert.equal(settled.pendingCard,0);assert.equal(totals.principal,order.total);
+  assert.equal(totals.interest,plan.interest);assert.equal(totals.net,plan.net);
+  assert.equal(totals.operatorFees,plan.fee);assert.equal(totals.fees,0);
 });
