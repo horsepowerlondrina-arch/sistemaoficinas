@@ -210,7 +210,11 @@ test("PostgreSQL 17: automatic partner payable follows approval, item removal an
       await saveOrder(db, ctx, { ...input, items: [] }, order);
       assert.equal((await payables())[0].status, "cancelled");
       await db.withTenantRead!("local-b", async () => {
-        assert.equal((await db.prepare("SELECT * FROM payables WHERE id=?").all(initial.id)).length, 0);
+        const other = { ...ctx, tenantId: "local-b", userId: "local-owner-b" };
+        assert.equal((await db.prepare("SELECT * FROM partners WHERE id=?").all(partner)).length, 0);
+        assert.equal((await db.prepare("SELECT * FROM payables WHERE tenant_id=? AND id=?").all(other.tenantId, initial.id)).length, 0);
+        await assert.rejects(savePayable(db, other, { ...initial, amount: 1 }, String(initial.id)), /Registro não encontrado nesta oficina/);
+        await assert.rejects(saveWorkshopService(db, other, { service_type: "private", name: "Serviço fictício", price: 9000, cost: 5000, partner_id: partner }), /parceiro ativo/);
       });
     }, () => false);
   } finally { await db.close(); }
