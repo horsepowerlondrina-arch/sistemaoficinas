@@ -299,21 +299,53 @@ export function ChecklistEditor() {
   const complaintDraftKey = id
     ? JSON.stringify(["checklist-complaint", session.tenant.id, session.user.id, id])
     : "";
+  const savedComplaint = useRef("");
+  const recoverableComplaintKey = complaintDraftKey && `${complaintDraftKey}:recovery`;
   const readComplaintDraft = () => {
+    if (!complaintDraftKey) return null;
     try {
-      return complaintDraftKey ? sessionStorage.getItem(complaintDraftKey) : null;
+      const raw = localStorage.getItem(recoverableComplaintKey);
+      if (raw !== null) {
+        const draft = JSON.parse(raw);
+        if (draft.saved === savedComplaint.current && typeof draft.value === "string" &&
+            draft.expiresAt > Date.now()) return draft.value;
+        localStorage.removeItem(recoverableComplaintKey);
+      }
+    } catch {
+      // A restricted browser can still allow session storage.
+    }
+    try {
+      return sessionStorage.getItem(complaintDraftKey);
     } catch {
       return null;
     }
   };
   const rememberComplaint = (value: string) => {
+    if (!complaintDraftKey) return;
     try {
-      if (complaintDraftKey) sessionStorage.setItem(complaintDraftKey, value);
+      localStorage.setItem(recoverableComplaintKey, JSON.stringify({
+        value, saved: savedComplaint.current, expiresAt: Date.now() + 24 * 60 * 60 * 1000,
+      }));
     } catch {
-      // Editing continues normally if browser storage is unavailable.
+      try {
+        sessionStorage.setItem(complaintDraftKey, value);
+      } catch {
+        // Editing remains available when browser storage is restricted.
+      }
+      return;
+    }
+    try {
+      sessionStorage.removeItem(complaintDraftKey);
+    } catch {
+      // The draft was stored for recovery.
     }
   };
   const clearComplaintDraft = () => {
+    try {
+      if (recoverableComplaintKey) localStorage.removeItem(recoverableComplaintKey);
+    } catch {
+      // The server already saved the complaint.
+    }
     try {
       if (complaintDraftKey) sessionStorage.removeItem(complaintDraftKey);
     } catch {
@@ -327,6 +359,7 @@ export function ChecklistEditor() {
     setError("");
     try {
       const next = await api<Entity>(`/checklists/${id}`);
+      savedComplaint.current = next.complaint ?? "";
       setRecord({
         ...next,
         complaint: mayEdit && next.status === "draft"
@@ -410,7 +443,9 @@ export function ChecklistEditor() {
         "PUT",
       );
       const pending = readComplaintDraft();
+      savedComplaint.current = next.complaint ?? "";
       if (pending === submitted.complaint) clearComplaintDraft();
+      else if (pending !== null) rememberComplaint(pending);
       setRecord(current => current?.id === record.id
         ? { ...next, complaint: current.complaint !== submitted.complaint ? current.complaint : next.complaint }
         : current);
