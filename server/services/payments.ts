@@ -27,12 +27,13 @@ async function receiptDiscountState(
   if (order.status !== "completed")
     throw new Error("O desconto só pode ser ajustado na tela de recebimento de uma OS finalizada.");
   const row = await db
-    .prepare("SELECT COALESCE(SUM(quantity * price), 0) subtotal FROM order_items WHERE tenant_id=? AND order_id=?")
+    .prepare("SELECT COALESCE(SUM(quantity * price), 0) subtotal, COALESCE(SUM(CASE WHEN discounted=1 THEN quantity*price ELSE 0 END),0) courtesy FROM order_items WHERE tenant_id=? AND order_id=?")
     .get(ctx.tenantId, order.id);
   const subtotal = Number(row?.subtotal || 0);
   if (!Number.isSafeInteger(subtotal) || subtotal !== Number(order.total) + Number(order.discount || 0))
     throw new Error("Os itens e o total da OS estão inconsistentes. Revise o atendimento antes de aplicar o desconto.");
-  const discount = calculateDiscountAmount(subtotal, input.mode, input.value);
+  const courtesy = Number(row?.courtesy || 0);
+  const discount = courtesy + calculateDiscountAmount(subtotal - courtesy, input.mode, input.value);
   if(ctx.access&&discount!==Number(order.discount||0)&&!canDiscount(ctx,subtotal,discount))throw Object.assign(new Error("Desconto acima do limite. Solicite aprovação na OS."),{status:403});
   return {
     receivable,

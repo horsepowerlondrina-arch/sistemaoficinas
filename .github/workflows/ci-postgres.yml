@@ -62,6 +62,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Internal budget single-page PDF
         run: node scripts/test-internal-budget-print.mjs
+      - name: OS full item discount UI and PDF
+        run: node scripts/test-order-item-discount-ui.mjs
         timeout-minutes: 3
       - name: AUD-21 Horse Power scoped CSP, fonts, public site, links and PDF
         run: node scripts/test-horse-power-local-fonts.mjs

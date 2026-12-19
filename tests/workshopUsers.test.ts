@@ -627,3 +627,16 @@ test("permission reductions revoke prior share links issued by that account", as
     db.close();
   }
 });
+
+test("discount approval expresses the combined discount including the already discounted item", async () => {
+  const db = fixture();
+  try {
+    db.exec("INSERT INTO order_items(id,tenant_id,order_id,catalog_id,kind,name,quantity,price,cost,discounted) VALUES('gift','a','o1','p','product','Cortesia',1,500,100,1); UPDATE orders SET discount=500 WHERE id='o1';");
+    const advisor = await ctx(db, "advisor"), manager = await ctx(db, "manager");
+    await assert.rejects(requestDiscount(db, advisor, "o1", {mode:"money",value:400,justification:"Valor menor que cortesia"}), /descontos integrais/);
+    const request = await requestDiscount(db, advisor, "o1", {mode:"money",value:1000,justification:"Desconto total desejado"});
+    assert.equal((await decideDiscount(db, manager, request.id, {approve:true,reason:"Autorizado para teste"})).status, "approved");
+    assert.equal(db.prepare("SELECT discount FROM orders WHERE id='o1'").get()!.discount, 1000);
+    assert.equal(db.prepare("SELECT total FROM orders WHERE id='o1'").get()!.total, 9500);
+  } finally { db.close(); }
+});

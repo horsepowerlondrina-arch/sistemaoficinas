@@ -1,3 +1,4 @@
+import { itemDiscountTotal } from "../../shared/orderItemDiscount.js";
 import {requirePermission,assertOrderVisible,canDiscount} from './userAccess.js';
 import { workshopIdentity } from "../../shared/workshopIdentity.js";
 import { productLabel } from "../../shared/productIdentity.js";
@@ -457,15 +458,20 @@ export async function saveOrder(
         };
       }),
     );
+    for (const item of items) item.discounted = Number(item.discounted ?? previous.find(p => p.id === item.snapshotId)?.discounted ?? 0);
+    const courtesy = itemDiscountTotal(items);
+    const discount = input.general_discount === undefined ? Number(input.discount) : Number(input.general_discount) + courtesy;
+    if (discount < courtesy) throw new Error("O desconto total deve incluir os itens com desconto integral.");
     const subtotal=items.reduce((sum,item)=>sum+item.price*item.quantity,0);
     if(ctx.access){
       const prior=old?await db.prepare("SELECT * FROM order_items WHERE tenant_id=? AND order_id=?").all(ctx.tenantId,record):[];
-      const sameItems=JSON.stringify(prior.map(i=>[i.catalog_id,i.quantity,i.price]).sort())===JSON.stringify(items.map(i=>[i.catalog_id,i.quantity,i.price]).sort());
+      const sameItems=JSON.stringify(prior.map(i=>[i.catalog_id,i.quantity,i.price,i.discounted]).sort())===JSON.stringify(items.map(i=>[i.catalog_id,i.quantity,i.price,i.discounted]).sort());
       if(!sameItems)requirePermission(ctx,"orders.items");
-      if(Number(input.discount)!==Number(old?.discount||0)&&!canDiscount(ctx,subtotal,Number(input.discount)))throw Object.assign(new Error("Desconto acima do seu limite. Solicite aprovação."),{status:403});
-      if(old&&Number(old.discount||0)>0&&subtotal!==Number(old.total)+Number(old.discount)&&!canDiscount(ctx,subtotal,Number(input.discount)))throw Object.assign(new Error("O desconto deve ser revalidado após alterar os itens."),{status:403});
+      const courtesyChanged = items.some(item => Number(item.discounted) !== Number(previous.find(p => p.id === item.snapshotId)?.discounted || 0)) || previous.some(p => p.discounted && !items.some(i => i.snapshotId === p.id));
+      if((courtesyChanged || Number(discount)!==Number(old?.discount||0))&&!canDiscount(ctx,subtotal,Number(discount)))throw Object.assign(new Error("Desconto acima do seu limite. Solicite aprovação."),{status:403});
+      if(old&&Number(old.discount||0)>0&&subtotal!==Number(old.total)+Number(old.discount)&&!canDiscount(ctx,subtotal,Number(discount)))throw Object.assign(new Error("O desconto deve ser revalidado após alterar os itens."),{status:403});
     }
-    const total = totalOf(items, input.discount);
+    const total = totalOf(items, discount);
     const orderId = record || id();
     const recipientChanged =
       !!old &&
@@ -482,7 +488,7 @@ export async function saveOrder(
         Number(old.km || 0) !== Number(input.km || 0) ||
         String(old.problem || "") !== String(input.problem || "") ||
         String(old.notes || "") !== String(input.notes || "") ||
-        Number(old.discount || 0) !== Number(input.discount || 0) ||
+        Number(old.discount || 0) !== Number(discount || 0) ||
         Number(old.total || 0) !== total ||
         previous.length !== items.length ||
         items.some((item) => {
@@ -497,6 +503,7 @@ export async function saveOrder(
             Number(prior.quantity) !== Number(item.quantity) ||
             Number(prior.price) !== Number(item.price) ||
             Number(prior.cost) !== Number(item.cost) ||
+            Number(prior.discounted || 0) !== Number(item.discounted) ||
             String(prior.service_snapshot||'') !== String(item.service_snapshot||'')
           );
         }));
@@ -511,7 +518,7 @@ export async function saveOrder(
       input.km,
       input.problem,
       input.notes,
-      input.discount,
+      discount,
       total,
     ];
     if (old)
@@ -548,7 +555,7 @@ export async function saveOrder(
       .run(ctx.tenantId, orderId);
     for (const item of items)
       await db
-        .prepare("INSERT INTO order_items(id,tenant_id,order_id,catalog_id,professional_id,kind,name,quantity,price,cost,service_snapshot) VALUES(?,?,?,?,?,?,?,?,?,?,?)")
+        .prepare("INSERT INTO order_items(id,tenant_id,order_id,catalog_id,professional_id,kind,name,quantity,price,cost,service_snapshot,discounted) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)")
         .run(
           item.snapshotId,
           ctx.tenantId,
@@ -561,6 +568,7 @@ export async function saveOrder(
           item.price,
           item.cost,
           item.service_snapshot || '',
+          item.discounted,
         );
     if (changed) {
       await invalidateOrderShares(db, ctx, orderId, !recipientChanged);
@@ -580,6 +588,13 @@ export async function saveOrder(
       old ? "order.updated" : "order.created",
       orderId,
     );
+    for (const item of items) {
+      const prior = previous.find(row => row.id === item.snapshotId);
+      if (Number(prior?.discounted || 0) !== Number(item.discounted)) {
+        await audit(db, ctx, item.discounted ? "order.item_discount_applied" : "order.item_discount_reversed", orderId,
+          { item_id: item.snapshotId, name: item.name, original_amount: item.price * item.quantity });
+      }
+    }
     return orderId;
   });
 }
@@ -834,6 +849,7 @@ export async function mechanicWorkspace(db: DB, tenant: string) {
         kind: i.kind,
         name: i.name,
         quantity: i.quantity,
+        discounted: Number(i.discounted || 0),
         professional_name: i.professional_name,
       })),
     }));

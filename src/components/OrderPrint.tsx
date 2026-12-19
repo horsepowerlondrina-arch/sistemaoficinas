@@ -1,3 +1,4 @@
+import { itemNet, itemGross, itemDiscountTotal } from "../../shared/orderItemDiscount";
 import { vehicleDisplayModel } from "../../shared/vehicleIdentity";
 import { VehiclePlate } from "./VehiclePlate";
 import { DocumentTerms } from "./DocumentTerms";
@@ -109,8 +110,8 @@ export function OrderPrint({
             {services.length ? (
               services.map((item: Entity) => (
                 <tr key={item.id}>
-                  <td>{item.name}</td>
-                  <td>{money(item.price * item.quantity)}</td>
+                  <td>{item.discounted ? <><s>{item.name}</s> (Desconto integral)</> : item.name}</td>
+                  <td>{item.discounted ? <><s>{money(itemGross(item))}</s> {money(0)}</> : money(itemGross(item))}</td>
                 </tr>
               ))
             ) : (
@@ -120,7 +121,7 @@ export function OrderPrint({
           <tfoot>
             <tr>
               <th>TOTAL SERVIÇOS:</th>
-              <th>{money(serviceTotal)}</th>
+              <th>{money(services.reduce((sum: number, i: Entity) => sum + itemNet(i), 0))}</th>
             </tr>
           </tfoot>
         </table>
@@ -141,10 +142,10 @@ export function OrderPrint({
             {products.length ? (
               products.map((item: Entity) => (
                 <tr key={item.id}>
-                  <td>{item.name}</td>
-                  <td>{money(item.price)}</td>
+                  <td>{item.discounted ? <><s>{item.name}</s> (Desconto integral)</> : item.name}</td>
+                  <td>{item.discounted ? <s>{money(item.price)}</s> : money(item.price)}</td>
                   <td>{item.quantity}</td>
-                  <td>{money(item.price * item.quantity)}</td>
+                  <td>{item.discounted ? <><s>{money(itemGross(item))}</s> {money(0)}</> : money(itemGross(item))}</td>
                 </tr>
               ))
             ) : (
@@ -156,7 +157,7 @@ export function OrderPrint({
               <th>TOTAL PRODUTOS:</th>
               <th />
               <th />
-              <th>{money(productTotal)}</th>
+              <th>{money(products.reduce((sum: number, i: Entity) => sum + itemNet(i), 0))}</th>
             </tr>
           </tfoot>
         </table>
@@ -199,8 +200,8 @@ export function OrderPrint({
         )}
         <div className="hp-print-totalbox">
           <h2>TOTAL</h2>
-          <div><span>TOTAL SERVIÇOS:</span><strong>{money(serviceTotal)}</strong></div>
-          <div><span>TOTAL PRODUTOS:</span><strong>{money(productTotal)}</strong></div>
+          <div><span>{itemDiscountTotal(order.items) ? "BRUTO SERVIÇOS:" : "TOTAL SERVIÇOS:"}</span><strong>{money(serviceTotal)}</strong></div>
+          <div><span>{itemDiscountTotal(order.items) ? "BRUTO PRODUTOS:" : "TOTAL PRODUTOS:"}</span><strong>{money(productTotal)}</strong></div>
           <div><span>(-) DESCONTO:</span><strong>{money(discount)}</strong></div>
           <div className="hp-print-grand-total">
             <span>{order.payment_summary ? "TOTAL DA OS:" : "TOTAL A PAGAR:"}</span><strong>{money(total)}</strong>
