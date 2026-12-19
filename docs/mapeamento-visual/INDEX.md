@@ -828,35 +828,35 @@ Estado: capturada · mobile · captura 2026-12-17 · commit de origem: 1df9c8d31
 
 ### Lucro das peças
 
-Relatório com desconto integral, custos preservados e resultados separados de recebimentos e saldos.
+Relatório filtrado por finalização, com exportação PDF e Excel, descontos integrais e custos registrados.
 
 [![Lucro das peças](./capturas/08-financeiro/lucro-pecas.png)](./capturas/08-financeiro/lucro-pecas.png)
 
-Estado: capturada · mobile · captura 2026-12-19 · commit de origem: a254236957d424965a2eb6c02ebe62740feab729 · [arquivo completo](./capturas/08-financeiro/lucro-pecas.png)
+Estado: capturada · mobile · captura 2026-12-19 · commit de origem: 1482a6cb7d5bbdf6d1c272463b8d5fde03007344 · [arquivo completo](./capturas/08-financeiro/lucro-pecas.png)
 
 ### Lucro dos serviços
 
-Relatório com desconto integral, custos preservados e resultados separados de recebimentos e saldos.
+Relatório filtrado por finalização, com exportação PDF e Excel, descontos integrais e custos registrados.
 
 [![Lucro dos serviços](./capturas/08-financeiro/lucro-servicos.png)](./capturas/08-financeiro/lucro-servicos.png)
 
-Estado: capturada · mobile · captura 2026-12-19 · commit de origem: a254236957d424965a2eb6c02ebe62740feab729 · [arquivo completo](./capturas/08-financeiro/lucro-servicos.png)
+Estado: capturada · mobile · captura 2026-12-19 · commit de origem: 1482a6cb7d5bbdf6d1c272463b8d5fde03007344 · [arquivo completo](./capturas/08-financeiro/lucro-servicos.png)
 
 ### Lucro das peças
 
-Relatório com desconto integral, custos preservados e resultados separados de recebimentos e saldos.
+Relatório filtrado por finalização, com exportação PDF e Excel, descontos integrais e custos registrados.
 
 [![Lucro das peças](./capturas/08-financeiro/lucro-pecas-desktop.png)](./capturas/08-financeiro/lucro-pecas-desktop.png)
 
-Estado: capturada · desktop · captura 2026-12-19 · commit de origem: a254236957d424965a2eb6c02ebe62740feab729 · [arquivo completo](./capturas/08-financeiro/lucro-pecas-desktop.png)
+Estado: capturada · desktop · captura 2026-12-19 · commit de origem: 1482a6cb7d5bbdf6d1c272463b8d5fde03007344 · [arquivo completo](./capturas/08-financeiro/lucro-pecas-desktop.png)
 
 ### Lucro dos serviços
 
-Relatório com desconto integral, custos preservados e resultados separados de recebimentos e saldos.
+Relatório filtrado por finalização, com exportação PDF e Excel, descontos integrais e custos registrados.
 
 [![Lucro dos serviços](./capturas/08-financeiro/lucro-servicos-desktop.png)](./capturas/08-financeiro/lucro-servicos-desktop.png)
 
-Estado: capturada · desktop · captura 2026-12-19 · commit de origem: a254236957d424965a2eb6c02ebe62740feab729 · [arquivo completo](./capturas/08-financeiro/lucro-servicos-desktop.png)
+Estado: capturada · desktop · captura 2026-12-19 · commit de origem: 1482a6cb7d5bbdf6d1c272463b8d5fde03007344 · [arquivo completo](./capturas/08-financeiro/lucro-servicos-desktop.png)
 
 ### Ganhos por período
 
