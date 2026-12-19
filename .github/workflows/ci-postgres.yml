@@ -9,9 +9,67 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
+  release-mode:
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.mode.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - id: mode
+        run: node scripts/ci-release-validation.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
   test:
+    needs: [release-mode, full-suite, release-build]
+    if: always()
+    runs-on: ubuntu-latest
+    env:
+      MODE_RESULT: ${{ needs.release-mode.result }}
+      FULL_RESULT: ${{ needs.full-suite.result }}
+      RELEASE_RESULT: ${{ needs.release-build.result }}
+      VALIDATION_MODE: ${{ needs.release-mode.outputs.mode }}
+    steps:
+      - name: Require the selected validation
+        run: |
+          test "$MODE_RESULT" = success
+          case "$VALIDATION_MODE" in
+            full) test "$FULL_RESULT" = success ;;
+            build|checklist) test "$RELEASE_RESULT" = success ;;
+            *) exit 1 ;;
+          esac
+    # Keep the required check name used by the branch protections.
+
+  release-build:
+    needs: release-mode
+    if: needs.release-mode.outputs.mode == 'build' || needs.release-mode.outputs.mode == 'checklist'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - if: needs.release-mode.outputs.mode == 'checklist'
+        run: npx playwright install --with-deps chromium
+      - if: needs.release-mode.outputs.mode == 'checklist'
+        run: node scripts/test-checklist-photo-ui.mjs
+
+  full-suite:
+    needs: release-mode
+    if: needs.release-mode.outputs.mode == 'full'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     services:
@@ -240,6 +298,8 @@ jobs:
 
 
   cloud-schema:
+    needs: release-mode
+    if: needs.release-mode.outputs.mode == 'full'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -273,6 +333,8 @@ jobs:
           CI_PG_ADMIN_URL: postgres://postgres:ci-temporary-only@127.0.0.1:5432/postgres
 
   cloudflare-runtime:
+    needs: release-mode
+    if: needs.release-mode.outputs.mode == 'full'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
