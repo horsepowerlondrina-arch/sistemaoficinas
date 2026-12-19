@@ -30,6 +30,7 @@ const orders = ["Sem pagamento","Pagamento parcial","Quitada","Cartão confirmad
  {id:"p"+index,kind:"product",name:"Peça cortesia",price:10000,quantity:1,cost:4000,discounted:1},
  {id:"s"+index,kind:"service",name:"Serviço cobrado",price:50000,quantity:1,cost:15000,discounted:0}]
 }));
+orders[4].items[0].name="Filtro de óleo";
 orders[0].items.push({id:"gift-service",kind:"service",name:"Serviço de cortesia",price:10000,quantity:1,cost:0,discounted:1});
 orders[0].discount+=10000;
 const data = {receivables:[],installments:[],cash:[]};
@@ -103,9 +104,7 @@ try {
     await page.getByLabel("Finalizadas de",{exact:true}).fill("2024-12-01");
     await page.getByLabel("Até",{exact:true}).fill("2024-12-31");
     await expect(page.getByRole("row").filter({hasText:description}).first()).toContainText("Desconto integral");
-    await page.screenshot({path:resolve(output,kind+"-mobile.png"),fullPage:true,animations:"disabled"});
     await page.setViewportSize({width:1440,height:1000});
-    await page.screenshot({path:resolve(output,kind+"-desktop.png"),fullPage:true,animations:"disabled"});
     const download = page.waitForEvent("download");
     await page.getByRole("button",{name:"Baixar Excel",exact:true}).click();
     const workbook = await download;
@@ -118,6 +117,35 @@ try {
     await page.pdf({path:resolve(output,kind+".pdf"),preferCSSPageSize:true,printBackground:false});
     await page.emulateMedia({media:"screen"});
     await page.goto(url+"?"+kind);
+    await page.getByLabel("Finalizadas de",{exact:true}).fill("2024-12-01");
+    await page.getByLabel("Até",{exact:true}).fill("2024-12-31");
+    const search = page.getByRole("searchbox", {name:kind==="parts"?"Nome da peça":"Nome do serviço"});
+    const term = kind==="parts"?"PECA CORTESIA":"SERVICO DE CORTESIA";
+    const excluded = kind==="parts"?"Filtro de óleo":"Serviço cobrado";
+    await search.fill(term);
+    await expect(page.locator("tbody tr")).toHaveCount(kind==="parts"?4:1);
+    await expect(page.locator("tbody")).not.toContainText(excluded);
+    await page.screenshot({path:resolve(output,kind+"-desktop.png"),fullPage:true,animations:"disabled"});
+    await page.setViewportSize({width:390,height:844});
+    await page.screenshot({path:resolve(output,kind+"-mobile.png"),fullPage:true,animations:"disabled"});
+    await page.setViewportSize({width:1440,height:1000});
+    const filteredDownload = page.waitForEvent("download");
+    await page.getByRole("button",{name:"Baixar Excel",exact:true}).click();
+    await (await filteredDownload).saveAs(resolve(output,kind+"-filtered.xlsx"));
+    await page.getByRole("button",{name:"Relatório / PDF"}).click();
+    await expect(dialog.getByText("Nome do item: "+term,{exact:true})).toBeVisible();
+    await expect(dialog.locator("tbody")).not.toContainText(excluded);
+    await expect(dialog.locator(".report-summary")).toContainText(kind==="parts"?"160,00":"0,00");
+    await page.emulateMedia({media:"print"});
+    await page.pdf({path:resolve(output,kind+"-filtered.pdf"),preferCSSPageSize:true,printBackground:false});
+    await page.emulateMedia({media:"screen"});
+    await page.goto(url+"?"+kind);
+    await page.getByLabel("Finalizadas de",{exact:true}).fill("2024-12-01");
+    await page.getByLabel("Até",{exact:true}).fill("2024-12-31");
+    await search.fill("item inexistente");
+    await expect(page.getByText("Nenhum item encontrado no período")).toBeVisible();
+    await search.fill("");
+    await expect(page.locator("tbody tr")).toHaveCount(kind==="parts"?5:6);
     await page.getByLabel("Finalizadas de",{exact:true}).fill("2024-12-06");
     await page.getByLabel("Até",{exact:true}).fill("2024-12-31");
     await expect(page.getByRole("row")).toHaveCount(0);
