@@ -608,11 +608,11 @@ Estado: capturada · desktop · captura 2026-12-17 · commit de origem: 4ab84661
 
 ### Ficha de orçamento interno A4
 
-Ordem de serviço fictícia com ficha interna de inspeção V/X, serviços e peças para preenchimento manual.
+Ficha A4 de OS fictícia com reclamação de aproximadamente 500 caracteres em duas colunas, checklist V/X e as 15 linhas manuais na mesma página.
 
 [![Ficha de orçamento interno A4](./capturas/07-ordens-servico/os-orcamento-interno-a4.png)](./capturas/07-ordens-servico/os-orcamento-interno-a4.png)
 
-Estado: capturada · desktop · captura 2026-12-17 · commit de origem: 4ab846615759166816eba7a6fb18371e197f8efc · [arquivo completo](./capturas/07-ordens-servico/os-orcamento-interno-a4.png)
+Estado: capturada · desktop · captura 2026-12-19 · commit de origem: 5b5ce0b263cdcf7451ec85f0fe552da5e6226a3a · [arquivo completo](./capturas/07-ordens-servico/os-orcamento-interno-a4.png)
 
 ## 08 — Financeiro
 
