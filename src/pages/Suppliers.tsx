@@ -4,6 +4,7 @@ import { useApp } from "../lib/context";
 import { api, send } from "../lib/api";
 import { money, type Entity } from "../lib/types";
 import { productLabel } from "../../shared/productIdentity";
+import { RegisterContact } from "../components/RegisterContact";
 import { SupplierFields, blankSupplier, type SupplierDraft } from "../components/SupplierFields";
 import { PageHeading, SearchBox, Modal, Submit, Empty, Field } from "../components/ui";
 
@@ -69,7 +70,10 @@ export function Suppliers({ partnersTab = false }: { partnersTab?: boolean }) {
       {error && editing===undefined && <p className="error-box" role="alert">{error}</p>}
       {rows.length ? <div className="table-scroll"><table><thead><tr><th>{partnersTab ? "Parceiro" : "Fornecedor"}</th><th>CPF/CNPJ</th><th>Contato</th><th>Segmento</th>{!partnersTab && <th>Produtos</th>}<th>Situação</th><th>Ações</th></tr></thead><tbody>
         {rows.map(s=><tr key={s.id}><td><strong>{s.trade_name || s.name}</strong>{s.trade_name && <div className="muted">{s.name}</div>}</td>
-          <td>{s.document || "Não informado"}</td><td>{s.phone || s.email || "Não informado"}{s.seller && <div className="muted">{s.seller}</div>}</td>
+          <td>{s.document || "Não informado"}</td><td className="supplier-contact">
+            {s.phone?.trim() ? <RegisterContact phone={s.phone} name={s.trade_name || s.name} /> : s.email || "Não informado"}
+            {s.seller && <div className="muted">{s.seller}</div>}
+          </td>
           <td>{s.segment || "Sem segmento"}</td>{!partnersTab && <td>{s.product_count}</td>}<td>{s.active ? "Ativo" : "Inativo"}</td><td><div className="capture-actions">
             <button type="button" className="button small" onClick={()=>edit(s)}><Pencil size={15} aria-hidden="true" /> Editar</button>
             {!partnersTab && <button className="button" onClick={()=>void show(s)}><Package size={15}/>Produtos</button>}
