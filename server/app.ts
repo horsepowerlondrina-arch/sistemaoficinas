@@ -503,6 +503,14 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
   });
   app.get("/api/session", async (_req, res) => {
     const ctx: Context = res.locals.context;
+    // Authentication and permissions have already been checked by the same middleware.
+    if (_req.get("X-Session-Check") === "access") {
+      res.json({
+        tenant: { id: ctx.tenantId }, user: { id: ctx.userId }, role: ctx.role,
+        access: ctx.access, modules: ctx.modules || defaultWorkshopModules,
+      });
+      return;
+    }
     res.json({
       user: await db
         .prepare("SELECT id,name,email FROM users WHERE id=?")
@@ -512,7 +520,7 @@ export function createApp(db: DB, platformAdminApp?: express.RequestHandler, pas
         .get(ctx.tenantId),
       tenants: await db
         .prepare(
-          ctx.access?"SELECT t.* FROM tenants t JOIN memberships m ON m.tenant_id=t.id LEFT JOIN workshop_user_access a ON a.tenant_id=m.tenant_id AND a.user_id=m.user_id WHERE m.user_id=? AND COALESCE(a.active,1)=1 ORDER BY t.name":"SELECT t.* FROM tenants t JOIN memberships m ON m.tenant_id=t.id WHERE m.user_id=? ORDER BY t.name",
+          ctx.access?"SELECT t.id,t.name FROM tenants t JOIN memberships m ON m.tenant_id=t.id LEFT JOIN workshop_user_access a ON a.tenant_id=m.tenant_id AND a.user_id=m.user_id WHERE m.user_id=? AND COALESCE(a.active,1)=1 ORDER BY t.name":"SELECT t.id,t.name FROM tenants t JOIN memberships m ON m.tenant_id=t.id WHERE m.user_id=? ORDER BY t.name",
         )
         .all(ctx.userId),
       role: ctx.role,

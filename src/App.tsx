@@ -144,15 +144,20 @@ export function App() {
       busy = true;
       let confirmedAccessChange = false;
       try {
-        const next = await api<Session>("/session");
+        const next = await api<Pick<Session, "access" | "modules" | "role"> & {
+          tenant: { id: string }; user: { id: string };
+        }>("/session", { headers: { "X-Session-Check": "access" } });
         if (!active) return;
         confirmedAccessChange = JSON.stringify(next.access) !== JSON.stringify(session.access) ||
           JSON.stringify(next.modules) !== JSON.stringify(session.modules) ||
           next.tenant.id !== session.tenant.id || next.user.id !== session.user.id || next.role !== session.role;
         if (confirmedAccessChange || next.access?.orderScope === "assigned") {
-          const nextData = await api<Workspace>("/workspace");
+          const [fullSession, nextData] = await Promise.all([
+            confirmedAccessChange ? api<Session>("/session") : null,
+            api<Workspace>("/workspace"),
+          ]);
           if (!active) return;
-          setSession(next);
+          if (fullSession) setSession(fullSession);
           setData(nextData);
         }
         setSessionWarning(false);
