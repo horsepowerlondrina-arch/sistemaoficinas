@@ -23,3 +23,7 @@ Configuração: `CHECKLIST_STORAGE_URL=https://rvlovjpquozbrsszsxwe.supabase.co`
 Build, testes gerais e PostgreSQL 17 descartável no GitHub Actions, com armazenamento fictício. Casos: legado e privado, falha de Storage/hash sem perda da origem, isolamento, snapshot e exportação portátil; leitura legada com configuração indisponível; referências privadas continuam legíveis ao suspender novos uploads; recusa de projeto incorreto.
 
 Antes e depois da publicação, comparar contagens e assinatura agregada dos registros de fotos e revisões sem retornar bytes, dados pessoais ou caminhos. A inspeção inicial encontrou 24 fotos legadas e 30 revisões. Não usar dados reais para upload de teste: a validação gravadora do fluxo é feita somente em ambiente descartável/homologação com dados fictícios. No definitivo, conferir leitura autenticada das fotos existentes e logs.
+
+## Continuidade em caso de cota excedida
+
+Somente na Horse Power, se o Storage recusar o POST de uma foto com HTTP 402, o checklist salva a imagem no formato Base64 já aceito pelo banco, dentro da transação da oficina. Com banco a partir de 450 MB, o envio alternativo é interrompido para preservar espaço operacional. O limite é preventivo e não reserva espaço para gravações concorrentes. Não há alteração de esquema, de permissões ou de fotos antigas. O próximo envio sempre tenta o Storage primeiro. Leituras privadas dependem do restabelecimento do serviço. A migração posterior de fotos em lote continua exigindo autorização.

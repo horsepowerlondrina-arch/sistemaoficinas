@@ -4,7 +4,7 @@ import {randomUUID} from 'node:crypto';
 import {adminClient} from '../scripts/local-admin.js';
 import {createLocalDatabase} from '../server/db/local.js';
 import {migrateChecklistPhotos,type PhotoStore} from '../server/services/checklistPhotoStorage.js';
-test('PostgreSQL 17: private photo migration checks integrity, rollback, repeat and tenant RLS',async()=>{
+test('PostgreSQL 17: private photo migration checks integrity, rollback, repeat and tenant RLS',async(t)=>{
  const owner=adminClient();await owner.connect();const db=await createLocalDatabase();
  const tenant=randomUUID(),other=randomUUID(),user=randomUUID();
  const data=Buffer.alloc(200,17),files=new Map<string,Buffer>();
@@ -38,6 +38,16 @@ test('PostgreSQL 17: private photo migration checks integrity, rollback, repeat 
 
     await assert.rejects(withPhotoStore(store,()=>getChecklistPhoto(db,{...ctx,tenantId:other},result.id)),/não encontrada/);
     assert.equal((await migrateChecklistPhotos(db,other,10,true,store)).inspected,0);
+    const env = { ...process.env };
+    t.after(() => { process.env = env; });
+    process.env = { ...env, APP_ENV:"horse_power", CHECKLIST_STORAGE_ENABLED:"true",
+      CHECKLIST_STORAGE_URL:"https://aaaaaaaaaaaaaaaaaaaa.supabase.co",
+      CHECKLIST_STORAGE_SECRET:"fictional", EXPECTED_DATABASE_PROJECT:"aaaaaaaaaaaaaaaaaaaa" };
+    t.mock.method(globalThis,"fetch",async () => new Response(null,{status:402}));
+    const fallback = await addChecklistPhoto(db,ctx,created.id,"other","image/jpeg",data);
+    const restored = await getChecklistPhoto(db,ctx,fallback.id);
+    assert.equal(restored.image_data,data.toString("base64"));
+    await assert.rejects(getChecklistPhoto(db,{...ctx,tenantId:other},fallback.id),/não encontrada/);
   });
  }finally{await db.close();await owner.end();}
 });

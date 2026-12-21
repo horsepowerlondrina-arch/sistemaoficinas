@@ -493,7 +493,16 @@ test("PostgreSQL local: autenticação, oficinas, transações e RLS do catálog
       const cookie=login.headers.get("set-cookie")!.split(";")[0];sessions.push(cookie);
       const session=await request("/api/session",cookie);
       assert.equal(session.status,200,"a sessão deve estar disponível imediatamente após o login");
-      assert.equal((await session.json()).tenant.id,credential.tenant);
+      const full = await session.json();
+      assert.equal(full.tenant.id, credential.tenant);
+      assert.ok(full.tenants.every((office:any) => !("document_logo" in office)));
+      const check = await fetch(base + "/api/session", { headers: { Cookie: cookie, "X-Session-Check": "access" } });
+      assert.equal(check.status, 200);
+      const minimal = await check.json();
+      assert.deepEqual(minimal, {
+        tenant: { id: full.tenant.id }, user: { id: full.user.id }, role: full.role,
+        ...(full.access !== undefined ? { access: full.access } : {}), modules: full.modules,
+      });
       const workspace=await request("/api/workspace",cookie);assert.equal(workspace.status,200);
       const data=await workspace.json();
       assert.ok(data.customers.every((c:any)=>c.tenant_id===credential.tenant));

@@ -176,7 +176,7 @@ export async function setOrderPrism(db: DB, ctx: Context, order: Row, number: nu
   await audit(db, ctx, number === null ? "order.roof_prism_removed" : "order.roof_prism_assigned", order.id, { number });
 }
 
-export async function listOrders(db: DB, tenant: string): Promise<Row[]> {
+export async function listOrders(db: DB, tenant: string, orderId?: string): Promise<Row[]> {
   const rows = await db
     .prepare(
       `SELECT o.*,COALESCE(c.name,NULLIF(o.guest_name,''),'Cliente não informado') customer_name,
@@ -190,14 +190,15 @@ export async function listOrders(db: DB, tenant: string): Promise<Row[]> {
  FROM orders o LEFT JOIN customers c ON c.id=o.customer_id AND c.tenant_id=o.tenant_id
  LEFT JOIN vehicles v ON v.id=o.vehicle_id AND v.tenant_id=o.tenant_id
  LEFT JOIN receivables r ON r.order_id=o.id AND r.tenant_id=o.tenant_id
- WHERE o.tenant_id=? ORDER BY o.number DESC`,
+ WHERE o.tenant_id=?${orderId !== undefined ? " AND o.id=?" : ""} ORDER BY o.number DESC`,
     )
-    .all(tenant);
+    .all(tenant, ...(orderId !== undefined ? [orderId] : []));
   const items = await db
     .prepare(
-      "SELECT i.*,p.name professional_name,e.duration_seconds,e.source capture_source,e.external_key capture_external_key,e.vehicle_label FROM order_items i LEFT JOIN professionals p ON p.id=i.professional_id AND p.tenant_id=i.tenant_id LEFT JOIN external_captures e ON e.item_id=i.id AND e.tenant_id=i.tenant_id AND e.order_id=i.order_id WHERE i.tenant_id=?",
+      "SELECT i.*,p.name professional_name,e.duration_seconds,e.source capture_source,e.external_key capture_external_key,e.vehicle_label FROM order_items i LEFT JOIN professionals p ON p.id=i.professional_id AND p.tenant_id=i.tenant_id LEFT JOIN external_captures e ON e.item_id=i.id AND e.tenant_id=i.tenant_id AND e.order_id=i.order_id WHERE i.tenant_id=?" +
+        (orderId !== undefined ? " AND i.order_id=?" : ""),
     )
-    .all(tenant);
+    .all(tenant, ...(orderId !== undefined ? [orderId] : []));
   const byOrder = new Map<string, Row[]>();
   for (const rawItem of items) {
     const item = hydrateOrderItem(rawItem);

@@ -1,4 +1,4 @@
-import {readPhotoData,storePhotoData} from "./checklistPhotoStorage.js";
+import {readPhotoData,saveChecklistPhotoData} from "./checklistPhotoStorage.js";
 import {assertOrderVisible} from './userAccess.js';
 import { z } from "zod";
 import { vehicleDisplayModel } from "../../shared/vehicleIdentity.js";
@@ -568,7 +568,7 @@ export async function addChecklistPhoto(
         checklistId,
         kind,
         mime,
-        await storePhotoData(ctx.tenantId,data,mime),
+        await saveChecklistPhotoData(db,ctx.tenantId,data,mime),
       );
     await db
       .prepare(
