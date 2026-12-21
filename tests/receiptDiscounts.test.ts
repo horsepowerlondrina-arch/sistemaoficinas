@@ -191,3 +191,25 @@ test("receipt general discount never reverses an integral item discount", async 
     assert.equal(db.prepare("SELECT discounted FROM order_items WHERE id='oi'").get()!.discounted, 1);
   } finally { db.close(); }
 });
+
+test("discount lookup returns only the requested order and preserves tenant isolation", async () => {
+  const { listOrders } = await import("../server/services/workshop.js");
+  const db = fixture();
+  try {
+    db.exec(`
+      INSERT INTO orders(id,tenant_id,number,status,customer_id,vehicle_id,entered_on,due_on,km,discount,total)
+        VALUES('second','a',2,'open','c','v','2026-10-28','2026-10-28',0,0,100);
+      INSERT INTO order_items(id,tenant_id,order_id,catalog_id,kind,name,quantity,price,cost)
+        VALUES('second-item','a','second','part','product','Peça',1,100,0);
+    `);
+    const all = await listOrders(db, "a");
+    assert.equal(all.length, 2);
+    const selected = await listOrders(db, "a", "o");
+    assert.deepEqual(selected, all.filter(order => order.id === "o"));
+    assert.equal(selected[0].items.length, 1);
+    assert.deepEqual(await listOrders(db, "b", "o"), []);
+    assert.deepEqual(await listOrders(db, "a", ""), []);
+  } finally {
+    db.close();
+  }
+});

@@ -29,6 +29,10 @@ try{
       checks++;
       if(state==="temporary")return route.fulfill({status:503,json:{error:"Falha temporária fictícia"}});
       if(state==="revoked")return route.fulfill({status:401,json:{error:"Entre na sua conta para continuar."}});
+      if (route.request().headers()["x-session-check"] === "access") {
+        return route.fulfill({json:{user:{id:session.user.id},tenant:{id:session.tenant.id},
+          role:session.role,modules:session.modules,access:session.access}});
+      }
       return route.fulfill({json:session});
     }
     if(path==="/api/workspace")return route.fulfill({json:workspace});
