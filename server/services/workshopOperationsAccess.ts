@@ -165,7 +165,8 @@ export async function saveAssignments(
 }
 async function discountState(db: DB, ctx: Context, id: string) {
   await assertOrderVisible(db, ctx, id);
-  const order = (await listOrders(db, ctx.tenantId)).find((o) => o.id === id)!;
+  const [order] = await listOrders(db, ctx.tenantId, id);
+  if (!order) throw new Error("OS não encontrada.");
   if (
     !["quote", "awaiting_approval", "open", "working", "ready", "completed"].includes(order.status)
   )

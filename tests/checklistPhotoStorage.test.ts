@@ -70,3 +70,26 @@ test('cleanup keeps referenced/recent files; dry run never deletes; only own old
  assert.equal((await cleanupChecklistPhotoOrphans(db,'a',0,true,store,now)).removed,1);assert.deepEqual(deleted,['a/'+old]);
  }finally{db.close();}
 });
+
+test("Horse Power: only a 402 on upload permits bounded inline storage", async t => {
+  const { saveChecklistPhotoData } = await import("../server/services/checklistPhotoStorage.js");
+  const env = { ...process.env };
+  t.after(() => { process.env = env; });
+  process.env = { ...env, APP_ENV: "horse_power", CHECKLIST_STORAGE_ENABLED: "true",
+    CHECKLIST_STORAGE_URL: "https://aaaaaaaaaaaaaaaaaaaa.supabase.co",
+    CHECKLIST_STORAGE_SECRET: "fictional", EXPECTED_DATABASE_PROJECT: "aaaaaaaaaaaaaaaaaaaa" };
+  let status = 402, bytes = 346000000;
+  const db = { prepare: () => ({ get: () => ({bytes}) }) } as unknown as import("../server/db/database.js").DB;
+  t.mock.method(globalThis, "fetch", async (_url: URL, init: RequestInit) =>
+    new Response(null, { status: init.method === "POST" ? status : 402 }));
+  const save = () => saveChecklistPhotoData(db, "own", image, "image/jpeg");
+  assert.deepEqual(await readPhotoData("own", await save()), image);
+  await assert.rejects(storePhotoData("own", image, "image/jpeg"), /Cota/);
+  bytes = 450000000;
+  await assert.rejects(save(), /reserva/);
+  bytes = 346000000;
+  for (status of [403, 500, 200]) await assert.rejects(save(), /indisponível/);
+  status = 402;
+  process.env.APP_ENV = "other";
+  await assert.rejects(save(), /indisponível/);
+});

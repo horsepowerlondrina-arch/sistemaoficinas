@@ -4,6 +4,23 @@ import type { DB } from '../db/database.js';
 const prefix = 'private-checklist:v1:';
 const bucket = 'checklist-photos';
 const maxBytes = 1600000;
+class StorageUploadQuotaError extends Error {}
+
+// Only a rejected upload can use inline storage. Never downgrade reads, migrations,
+// unexpected failures or the integrity check after a successful upload.
+export async function saveChecklistPhotoData(db: DB, tenant: string, data: Buffer, mime: string) {
+  try {
+    return await storePhotoData(tenant, data, mime);
+  } catch (error) {
+    if (!(error instanceof StorageUploadQuotaError)) throw error;
+    const size = await db.prepare("SELECT pg_database_size(current_database()) AS bytes").get();
+    // Leave headroom for normal workshop operations and document snapshots.
+    if (!(Number(size?.bytes) > 0 && Number(size?.bytes) < 450_000_000)) {
+      throw Error("Espaço de reserva insuficiente. A foto não foi salva.");
+    }
+    return storePhotoData(tenant, data, mime, null);
+  }
+}
 const storeContext=new AsyncLocalStorage<PhotoStore|null>();
 export function withPhotoStore<T>(store:PhotoStore|null,callback:()=>Promise<T>){return storeContext.run(store,callback);}
 type Reference = { key: string; sha256: string; bytes: number };
@@ -27,7 +44,14 @@ export function configuredPhotoStore(mode:"read"|"write"="write"):PhotoStore|nul
   if(!key)throw Error('Armazenamento privado não configurado.');
   const request=async(path:string,init:RequestInit={})=>{
     const response=await fetch(new URL('/storage/v1/'+path,url),{...init,redirect:'error',signal:AbortSignal.timeout(20000),headers:{apikey:key,Authorization:`Bearer ${key}`,...init.headers}});
-    if(!response.ok){await response.body?.cancel();throw Error('Armazenamento privado temporariamente indisponível.');}
+    if (!response.ok) {
+      await response.body?.cancel();
+      if (response.status === 402 && init.method === "POST" && path.startsWith("object/" + bucket + "/")
+          && process.env.APP_ENV === "horse_power") {
+        throw new StorageUploadQuotaError("Cota de envio de fotos esgotada.");
+      }
+      throw Error('Armazenamento privado temporariamente indisponível.');
+    }
     return response;
   };
   return {
