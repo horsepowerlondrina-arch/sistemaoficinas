@@ -74,6 +74,7 @@ export function Orders() {
           ? "payment"
           : "opening",
     statuses: initialStatuses,
+    notApproved: appliedParams.get("notApproved") === "1",
   };
   const [draft, setDraft] = useState(filters);
   const filterKey = JSON.stringify(filters);
@@ -88,7 +89,7 @@ export function Orders() {
   const appliedFiltersCount =
     Number(filters.statuses.length > 0) +
     Number(!!filters.from || !!filters.to) +
-    Number(filters.basis !== "opening") + Number(!!vehicleId);
+    Number(filters.basis !== "opening") + Number(!!vehicleId) + Number(!!filters.notApproved);
   const results = showReport ? financialRows.map((o) => orderResult(o, data)) : [];
   const exportExcel = async (mode: "detailed" | "compact", hourlyRate: number) => {
     setExporting(true);
@@ -176,6 +177,8 @@ export function Orders() {
                 from: draft.from,
                 to: draft.to,
               });
+              if (draft.notApproved) next.set("notApproved", "1");
+              if (vehicleId) next.set("vehicle", vehicleId);
               setParams(next);
             }}
           >
@@ -248,6 +251,17 @@ export function Orders() {
                   </label>
                 ))}
             </fieldset>
+            <fieldset className="report-statuses order-filter-items">
+              <legend>Itens da OS</legend>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={!!draft.notApproved}
+                  onChange={(e) => setDraft({ ...draft, notApproved: e.target.checked })}
+                />
+                Somente OS com itens não aprovados
+              </label>
+            </fieldset>
             <div className="report-actions">
               <button type="submit" className="button primary">
                 Aplicar filtros
@@ -261,6 +275,7 @@ export function Orders() {
                     to: "",
                     basis: "opening",
                     statuses: [],
+                    notApproved: false,
                   };
                   setDraft(cleared);
                   setSearch("");

@@ -392,3 +392,19 @@ test("confirmed credit card, installments, fee pass-through and interest are rec
   assert.equal(totals.interest,plan.interest);assert.equal(totals.net,plan.net);
   assert.equal(totals.operatorFees,plan.fee);assert.equal(totals.fees,0);
 });
+
+test("filtro de itens não aprovados combina peças e serviços com período, status e pesquisa", () => {
+  const rejectedPart = { ...order, id: "part", items: [{ ...order.items[0], name: "Pastilha", not_approved: 1 }] };
+  const rejectedService = { ...order, id: "service", items: [{ ...order.items[1], name: "Alinhamento", not_approved: true }] };
+  const restored = { ...rejectedPart, id: "restored", items: [{ ...rejectedPart.items[0], not_approved: 0, discounted: 1 }] };
+  const outside = { ...rejectedPart, id: "outside", completed_on: "2026-09-01" };
+  const otherStatus = { ...rejectedPart, id: "other", display_status: "completed" };
+  const period: OrderFilters = { from: "2026-10-01", to: "2026-10-31", basis: "completion", statuses: ["awaiting_payment"], notApproved: true };
+  const orders = [rejectedPart, rejectedService, restored, outside, otherStatus, order];
+  const selected = selectReportOrders(orders, period, data);
+  assert.deepEqual(selected.map(o => o.id), ["part", "service"]);
+  const workbook = new TextDecoder().decode(resultWorkbook(selected.map(o => orderResult(o, data)), period, "", "Oficina Fictícia"));
+  assert.match(workbook, /Somente OS com itens não aprovados/);
+  assert.deepEqual(selectReportOrders(orders, period, data, "pastilha").map(o => o.id), ["part"]);
+  assert.deepEqual(selectReportOrders(orders, { ...period, notApproved: false }, data).map(o => o.id), ["part", "service", "restored", order.id]);
+});
