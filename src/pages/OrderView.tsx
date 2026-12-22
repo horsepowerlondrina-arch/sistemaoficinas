@@ -309,10 +309,10 @@ export function OrderView() {
           <section key={kind} className="panel work-order-section">
             <h2>
               {title}{" "}
-              <small>{order.items.filter((i) => i.kind === kind).length}</small>
+              <small>{order.items.filter((i) => i.kind === kind && !i.not_approved).length}</small>
             </h2>
             {order.items
-              .filter((i) => i.kind === kind)
+              .filter((i) => i.kind === kind && !i.not_approved)
               .map((i) => (
                 <div className="work-order-line" key={i.id}>
                   <b className="quantity-pill">{i.quantity}×</b>
@@ -326,12 +326,12 @@ export function OrderView() {
                   {admin && <span>{i.discounted ? <><s>{money(itemGross(i))}</s> · {money(0)}</> : money(itemGross(i))}</span>}
                 </div>
               ))}
-            {!order.items.some((i) => i.kind === kind) && (
+            {!order.items.some((i) => i.kind === kind && !i.not_approved) && (
               <p className="muted">Nenhum item informado.</p>
             )}
             {admin && <div className="work-order-subtotal">
               <span>Total de {kind === "service" ? "serviços" : "peças"}</span>
-              <strong>{money(order.items.filter((item) => item.kind === kind).reduce((sum, item) => sum + itemNet(item), 0))}</strong>
+              <strong>{money(order.items.filter((item) => item.kind === kind && !item.not_approved).reduce((sum, item) => sum + itemNet(item), 0))}</strong>
             </div>}
           </section>
         ))}
@@ -354,6 +354,12 @@ export function OrderView() {
         <p className="preserve-lines">
           {order.notes || "Nenhuma observação adicional."}
         </p>
+        {order.items.some(item => item.not_approved) && (
+          <p className="preserve-lines"><strong>Itens não aprovados pelo cliente: </strong>
+            {order.items.filter(item => item.not_approved).map(item => `${item.quantity}× ${item.name}`).join("; ")}
+            {admin && <> · Total não aprovado: <strong>{money(order.items.filter(item => item.not_approved).reduce((sum, item) => sum + itemGross(item), 0))}</strong></>}
+          </p>
+        )}
       </section>
       {can(session,"orders.admin") && editable && (
         <button

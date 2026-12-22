@@ -147,7 +147,7 @@ export function OrderTable({ orders }: { orders: Order[] }) {
                           OS #{order.number} <span>· {order.customer_name || "Cliente não informado"}</span>
                         </button>
                         <small>
-                          {order.items.filter((item) => item.kind === "service").map((item) => item.name).join(", ") || "Sem serviços adicionados"}
+                          {order.items.filter((item) => item.kind === "service" && !item.not_approved).map((item) => item.name).join(", ") || "Sem serviços adicionados"}
                         </small>
                       </div>
                     </div>

@@ -20,7 +20,7 @@ export function gainReport(orders: Order[], filters: GainFilters, data?: Pick<Wo
       const profit = missingCost ? null : filters.kind === "products" ? values.productProfit : filters.kind === "services" ? values.serviceProfit : values.productProfit + values.serviceProfit;
       return { order, day: workshopDate(order.completed_on || ""), sale, cost, profit, missingCost, financial: data ? orderResult(order,data) : null };
     })
-    .filter(row => row.sale !== 0 || row.cost !== 0 || row.order.items.some(item => filters.kind === "both" || item.kind === (filters.kind === "products" ? "product" : "service")));
+    .filter(row => row.sale !== 0 || row.cost !== 0 || row.order.items.some(item => !item.not_approved && (filters.kind === "both" || item.kind === (filters.kind === "products" ? "product" : "service"))));
   const financial = rows.flatMap(row => row.financial ? [row.financial] : []);
   const fullOrder = data ? { ...reportPaymentTotals(financial,{...filters,basis:"completion",statuses:[]}), ...reportTotals(financial) } : null;
   return {

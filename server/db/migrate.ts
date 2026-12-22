@@ -55,6 +55,7 @@ export function migrate(db: DatabaseSync) {
     [41, "041-payable-order.sql"],
     [42, "042-order-item-discount.sql"],
     [43, "043-third-party-service-payables.sql"],
+    [44, "044-order-item-not-approved.sql"],
   ] as const) {
     if (db.prepare("SELECT 1 FROM migrations WHERE version=?").get(version))
       continue;
