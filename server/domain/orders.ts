@@ -16,11 +16,11 @@ export const transitions: Record<Status, Status[]> = {
   cancelled: [],
 };
 export function totalOf(
-  items: { price: number; quantity: number }[],
+  items: { price: number; quantity: number; not_approved?: number | boolean }[],
   discount: number,
 ) {
   const subtotal = items.reduce(
-    (sum, item) => sum + item.price * item.quantity,
+    (sum, item) => sum + (item.not_approved ? 0 : item.price * item.quantity),
     0,
   );
   if (!Number.isSafeInteger(subtotal) || discount > subtotal)

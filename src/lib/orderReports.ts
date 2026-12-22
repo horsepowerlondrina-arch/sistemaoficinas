@@ -160,10 +160,10 @@ export function orderResult(
   data: Pick<Workspace, "receivables" | "cash" | "installments">,
 ) {
   const products = order.items
-    .filter((i) => i.kind === "product")
+    .filter((i) => i.kind === "product" && !i.not_approved)
     .map(resultItem);
   const services = order.items
-    .filter((i) => i.kind === "service")
+    .filter((i) => i.kind === "service" && !i.not_approved)
     .map(resultItem);
   const sum = (
     items: ReturnType<typeof resultItem>[],

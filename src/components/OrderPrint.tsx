@@ -28,8 +28,9 @@ export function OrderPrint({
   publicView?: boolean;
 }) {
   const items = order.items || [];
-  const products = items.filter((i: Entity) => i.kind === "product");
-  const services = items.filter((i: Entity) => i.kind === "service");
+  const products = items.filter((i: Entity) => i.kind === "product" && !i.not_approved);
+  const services = items.filter((i: Entity) => i.kind === "service" && !i.not_approved);
+  const rejectedItems = items.filter((i: Entity) => i.not_approved);
   const productTotal = products.reduce(
     (sum: number, item: Entity) => sum + item.price * item.quantity,
     0,
@@ -163,14 +164,17 @@ export function OrderPrint({
         </table>
       </section>
 
-      {!publicView && (order.problem || order.notes) && (
+      {(rejectedItems.length > 0 || (!publicView && (order.problem || order.notes))) && (
         <section className="hp-print-notes">
-          {order.problem && (
+          {!publicView && order.problem && (
             <p><b>Relato do cliente:</b> {order.problem}</p>
           )}
-          {order.notes && (
+          {!publicView && order.notes && (
             <p><b>Observações:</b> {order.notes}</p>
           )}
+          {rejectedItems.length > 0 && <p><b>Itens não aprovados pelo cliente: </b>
+            {rejectedItems.map((item: Entity) => `${item.quantity}× ${item.name}`).join("; ")}
+          </p>}
         </section>
       )}
 

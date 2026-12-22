@@ -172,7 +172,7 @@ async function discountState(db: DB, ctx: Context, id: string) {
   )
     throw new Error("Esta situação da OS não permite solicitar desconto.");
   const subtotal = order.items.reduce(
-    (sum: number, i: any) => sum + Number(i.price) * Number(i.quantity),
+    (sum: number, i: any) => sum + (i.not_approved ? 0 : Number(i.price) * Number(i.quantity)),
     0,
   );
   let receivable: any = null,

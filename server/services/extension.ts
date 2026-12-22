@@ -119,7 +119,7 @@ async function redistributeSkyFreight(
   })), freightTotal);
   rows.forEach((row,index) => { row.share = allocated[index].freight_total; });
 
-  const before = session.order_id ? await db.prepare("SELECT COALESCE(SUM(CASE WHEN discounted=1 THEN price*quantity ELSE 0 END),0) courtesy FROM order_items WHERE tenant_id=? AND order_id=?").get(ctx.tenantId, session.order_id) : undefined;
+  const before = session.order_id ? await db.prepare("SELECT COALESCE(SUM(CASE WHEN discounted=1 AND not_approved=0 THEN price*quantity ELSE 0 END),0) courtesy FROM order_items WHERE tenant_id=? AND order_id=?").get(ctx.tenantId, session.order_id) : undefined;
   for (const row of rows) {
     const sourceCost = Number(row.capture.source_cost);
     const freightUnit = Math.round(row.share / row.quantity);
@@ -159,12 +159,12 @@ async function redistributeSkyFreight(
       (
         await db
           .prepare(
-            "SELECT COALESCE(SUM(price*quantity),0) subtotal FROM order_items WHERE tenant_id=? AND order_id=?",
+            "SELECT COALESCE(SUM(CASE WHEN not_approved=0 THEN price*quantity ELSE 0 END),0) subtotal FROM order_items WHERE tenant_id=? AND order_id=?",
           )
           .get(ctx.tenantId, session.order_id)
       )?.subtotal || 0,
     );
-    const after = await db.prepare("SELECT COALESCE(SUM(CASE WHEN discounted=1 THEN price*quantity ELSE 0 END),0) courtesy FROM order_items WHERE tenant_id=? AND order_id=?").get(ctx.tenantId, session.order_id);
+    const after = await db.prepare("SELECT COALESCE(SUM(CASE WHEN discounted=1 AND not_approved=0 THEN price*quantity ELSE 0 END),0) courtesy FROM order_items WHERE tenant_id=? AND order_id=?").get(ctx.tenantId, session.order_id);
     const courtesy = Number(after?.courtesy || 0);
     const discount = courtesy + Math.min(subtotal - courtesy, Math.max(0, Number(order.discount || 0) - Number(before?.courtesy || 0)));
     await db
@@ -457,7 +457,7 @@ export async function finishCapture(db: DB, ctx: Context, orderId: string) {
         (
           await db
             .prepare(
-              "SELECT COALESCE(SUM(price*quantity),0) subtotal FROM order_items WHERE tenant_id=? AND order_id=?",
+              "SELECT COALESCE(SUM(CASE WHEN not_approved=0 THEN price*quantity ELSE 0 END),0) subtotal FROM order_items WHERE tenant_id=? AND order_id=?",
             )
             .get(ctx.tenantId, orderId)
         )?.subtotal || 0,
