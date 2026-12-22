@@ -174,7 +174,6 @@ export function OrderPrint({
           )}
           {rejectedItems.length > 0 && <p><b>Itens não aprovados pelo cliente: </b>
             {rejectedItems.map((item: Entity) => `${item.quantity}× ${item.name}`).join("; ")}
-            {" · Total não aprovado: "}<b>{money(rejectedItems.reduce((sum: number, item: Entity) => sum + itemGross(item), 0))}</b>
           </p>}
         </section>
       )}
