@@ -99,7 +99,7 @@ export function PlateField({
             onChange={(e) => changePlate(e.target.value)}
           />
         </Field>
-        <PlatePhotoButton disabled={disabled} onPlate={changePlate} />
+        <PlatePhotoButton disabled={disabled} onPlate={plate => { if (plate !== value) changePlate(plate); }} />
         <button
           type="button"
           className="button"

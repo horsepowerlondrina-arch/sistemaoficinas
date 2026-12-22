@@ -233,10 +233,10 @@
       "viewport": "mobile",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/04-veiculos/veiculos-lista-oficina-a.png",
-      "updatedAt": "2026-12-19",
-      "commit": "ec63fe6a3e8d35286ff2402832aee054b4351256",
+      "updatedAt": "2026-12-22",
+      "commit": "99cd1c61636744d858506bb4ff752d28c22ca7c1",
       "freshness": "atual",
-      "reason": "Captura do CI com telefone fictício injetado na resposta da oficina de teste."
+      "reason": "Captura real com dados fictícios no CI #1400; interface atualizada com leitura de placa por foto."
     },
     {
       "id": "veiculos-lista-b",
@@ -278,10 +278,10 @@
       "viewport": "mobile",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/05-checklist/novo-checklist.png",
-      "updatedAt": "2026-11-08",
-      "commit": "dca9c029e9b6ad77cb847ed9c46d42c52ef4a23e",
-      "freshness": "revisar",
-      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
+      "updatedAt": "2026-12-22",
+      "commit": "99cd1c61636744d858506bb4ff752d28c22ca7c1",
+      "freshness": "atual",
+      "reason": "Captura real com dados fictícios no CI #1400; interface atualizada com leitura de placa por foto."
     },
     {
       "id": "orcamento-novo",
@@ -293,25 +293,25 @@
       "viewport": "mobile",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/06-orcamentos/novo-orcamento.png",
-      "updatedAt": "2026-11-14",
-      "commit": "3f53da28177e3d9d5cca9811e7a403e008863a9a",
+      "updatedAt": "2026-12-22",
+      "commit": "99cd1c61636744d858506bb4ff752d28c22ca7c1",
       "freshness": "atual",
-      "reason": null
+      "reason": "Captura real com dados fictícios no CI #1400; interface atualizada com leitura de placa por foto."
     },
     {
       "id": "os-lista-a",
       "module": "07-ordens-servico",
       "title": "Ordens de serviço da Oficina Fictícia A",
-      "description": "Lista vazia na base de demonstração.",
+      "description": "Lista de ordens de serviço e busca por placa, inclusive por foto.",
       "route": "/ordens",
       "kind": "Lista e estado vazio",
       "viewport": "mobile",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/07-ordens-servico/lista-os-oficina-a.png",
-      "updatedAt": "2026-11-14",
-      "commit": "3f53da28177e3d9d5cca9811e7a403e008863a9a",
+      "updatedAt": "2026-12-22",
+      "commit": "99cd1c61636744d858506bb4ff752d28c22ca7c1",
       "freshness": "atual",
-      "reason": null
+      "reason": "Captura real com dados fictícios no CI #1400; interface atualizada com leitura de placa por foto."
     },
     {
       "id": "os-lista-b",
@@ -338,10 +338,10 @@
       "viewport": "mobile",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/07-ordens-servico/nova-os.png",
-      "updatedAt": "2026-11-14",
-      "commit": "3f53da28177e3d9d5cca9811e7a403e008863a9a",
+      "updatedAt": "2026-12-22",
+      "commit": "99cd1c61636744d858506bb4ff752d28c22ca7c1",
       "freshness": "atual",
-      "reason": null
+      "reason": "Captura real com dados fictícios no CI #1400; interface atualizada com leitura de placa por foto."
     },
     {
       "id": "financeiro-pagar",
@@ -747,10 +747,10 @@
       "viewport": "desktop",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/04-veiculos/veiculos-lista-oficina-a-desktop.png",
-      "updatedAt": "2026-12-19",
-      "commit": "ec63fe6a3e8d35286ff2402832aee054b4351256",
+      "updatedAt": "2026-12-22",
+      "commit": "99cd1c61636744d858506bb4ff752d28c22ca7c1",
       "freshness": "atual",
-      "reason": "Captura do CI com telefone fictício injetado na resposta da oficina de teste."
+      "reason": "Captura real com dados fictícios no CI #1400; interface atualizada com leitura de placa por foto."
     },
     {
       "id": "veiculos-lista-b-desktop",
@@ -792,10 +792,10 @@
       "viewport": "desktop",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/05-checklist/novo-checklist-desktop.png",
-      "updatedAt": "2026-11-08",
-      "commit": "dca9c029e9b6ad77cb847ed9c46d42c52ef4a23e",
-      "freshness": "revisar",
-      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
+      "updatedAt": "2026-12-22",
+      "commit": "99cd1c61636744d858506bb4ff752d28c22ca7c1",
+      "freshness": "atual",
+      "reason": "Captura real com dados fictícios no CI #1400; interface atualizada com leitura de placa por foto."
     },
     {
       "id": "orcamento-novo-desktop",
@@ -805,27 +805,27 @@
       "route": "/ordens/nova?status=quote",
       "kind": "Formulário",
       "viewport": "desktop",
-      "status": "pendente",
+      "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/06-orcamentos/novo-orcamento-desktop.png",
-      "updatedAt": null,
-      "commit": null,
-      "freshness": "pendente",
-      "reason": "Variante desktop ainda não foi gerada. Execute a captura Playwright em ambiente local de teste."
+      "updatedAt": "2026-12-22",
+      "commit": "99cd1c61636744d858506bb4ff752d28c22ca7c1",
+      "freshness": "atual",
+      "reason": "Captura real com dados fictícios no CI #1400; interface atualizada com leitura de placa por foto."
     },
     {
       "id": "os-lista-a-desktop",
       "module": "07-ordens-servico",
       "title": "Ordens de serviço da Oficina Fictícia A",
-      "description": "Lista vazia na base de demonstração.",
+      "description": "Lista de ordens de serviço e busca por placa, inclusive por foto.",
       "route": "/ordens",
       "kind": "Lista e estado vazio",
       "viewport": "desktop",
-      "status": "pendente",
+      "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/07-ordens-servico/lista-os-oficina-a-desktop.png",
-      "updatedAt": null,
-      "commit": null,
-      "freshness": "pendente",
-      "reason": "Variante desktop ainda não foi gerada. Execute a captura Playwright em ambiente local de teste."
+      "updatedAt": "2026-12-22",
+      "commit": "99cd1c61636744d858506bb4ff752d28c22ca7c1",
+      "freshness": "atual",
+      "reason": "Captura real com dados fictícios no CI #1400; interface atualizada com leitura de placa por foto."
     },
     {
       "id": "os-lista-b-desktop",
@@ -852,10 +852,10 @@
       "viewport": "desktop",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/07-ordens-servico/nova-os-desktop.png",
-      "updatedAt": "2026-11-14",
-      "commit": "3f53da28177e3d9d5cca9811e7a403e008863a9a",
+      "updatedAt": "2026-12-22",
+      "commit": "99cd1c61636744d858506bb4ff752d28c22ca7c1",
       "freshness": "atual",
-      "reason": null
+      "reason": "Captura real com dados fictícios no CI #1400; interface atualizada com leitura de placa por foto."
     },
     {
       "id": "financeiro-pagar-desktop",
@@ -1653,10 +1653,10 @@
       "viewport": "desktop",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/04-veiculos/cad005-register-desktop.png",
-      "updatedAt": "2026-11-17",
-      "commit": "27c7fb615ef31f460c7b9d12778dfd91fecaba01",
+      "updatedAt": "2026-12-22",
+      "commit": "99cd1c61636744d858506bb4ff752d28c22ca7c1",
       "freshness": "atual",
-      "reason": null
+      "reason": "Captura real com dados fictícios no CI #1400; interface atualizada com leitura de placa por foto."
     },
     {
       "id": "cad005-register-mobile",
@@ -1668,10 +1668,10 @@
       "viewport": "mobile",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/04-veiculos/cad005-register-mobile.png",
-      "updatedAt": "2026-11-17",
-      "commit": "27c7fb615ef31f460c7b9d12778dfd91fecaba01",
+      "updatedAt": "2026-12-22",
+      "commit": "99cd1c61636744d858506bb4ff752d28c22ca7c1",
       "freshness": "atual",
-      "reason": null
+      "reason": "Captura real com dados fictícios no CI #1400; interface atualizada com leitura de placa por foto."
     },
     {
       "id": "cad005-review-desktop",
@@ -1683,10 +1683,10 @@
       "viewport": "desktop",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/04-veiculos/cad005-review-desktop.png",
-      "updatedAt": "2026-11-17",
-      "commit": "27c7fb615ef31f460c7b9d12778dfd91fecaba01",
+      "updatedAt": "2026-12-22",
+      "commit": "99cd1c61636744d858506bb4ff752d28c22ca7c1",
       "freshness": "atual",
-      "reason": null
+      "reason": "Captura real com dados fictícios no CI #1400; interface atualizada com leitura de placa por foto."
     },
     {
       "id": "cad005-review-mobile",
@@ -1698,10 +1698,10 @@
       "viewport": "mobile",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/04-veiculos/cad005-review-mobile.png",
-      "updatedAt": "2026-11-17",
-      "commit": "27c7fb615ef31f460c7b9d12778dfd91fecaba01",
+      "updatedAt": "2026-12-22",
+      "commit": "99cd1c61636744d858506bb4ff752d28c22ca7c1",
       "freshness": "atual",
-      "reason": null
+      "reason": "Captura real com dados fictícios no CI #1400; interface atualizada com leitura de placa por foto."
     },
     {
       "id": "cad005-checklist-desktop",
@@ -1713,10 +1713,10 @@
       "viewport": "desktop",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/05-checklist/cad005-checklist-desktop.png",
-      "updatedAt": "2026-11-17",
-      "commit": "27c7fb615ef31f460c7b9d12778dfd91fecaba01",
-      "freshness": "revisar",
-      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
+      "updatedAt": "2026-12-22",
+      "commit": "99cd1c61636744d858506bb4ff752d28c22ca7c1",
+      "freshness": "atual",
+      "reason": "Captura real com dados fictícios no CI #1400; interface atualizada com leitura de placa por foto."
     },
     {
       "id": "cad005-checklist-mobile",
@@ -1728,10 +1728,10 @@
       "viewport": "mobile",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/05-checklist/cad005-checklist-mobile.png",
-      "updatedAt": "2026-11-17",
-      "commit": "27c7fb615ef31f460c7b9d12778dfd91fecaba01",
-      "freshness": "revisar",
-      "reason": "Captura anterior à revisão AUD-06 a AUD-21; nova validação de interface disponível no CI."
+      "updatedAt": "2026-12-22",
+      "commit": "99cd1c61636744d858506bb4ff752d28c22ca7c1",
+      "freshness": "atual",
+      "reason": "Captura real com dados fictícios no CI #1400; interface atualizada com leitura de placa por foto."
     },
     {
       "id": "cad005-order-desktop",
@@ -1743,10 +1743,10 @@
       "viewport": "desktop",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/06-orcamentos/cad005-order-desktop.png",
-      "updatedAt": "2026-11-21",
-      "commit": "c4c59204f1b2ec5c68966db7ef7c71e332d11bcf",
+      "updatedAt": "2026-12-22",
+      "commit": "99cd1c61636744d858506bb4ff752d28c22ca7c1",
       "freshness": "atual",
-      "reason": null
+      "reason": "Captura real com dados fictícios no CI #1400; interface atualizada com leitura de placa por foto."
     },
     {
       "id": "cad005-order-mobile",
@@ -1758,10 +1758,10 @@
       "viewport": "mobile",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/06-orcamentos/cad005-order-mobile.png",
-      "updatedAt": "2026-11-21",
-      "commit": "c4c59204f1b2ec5c68966db7ef7c71e332d11bcf",
+      "updatedAt": "2026-12-22",
+      "commit": "99cd1c61636744d858506bb4ff752d28c22ca7c1",
       "freshness": "atual",
-      "reason": null
+      "reason": "Captura real com dados fictícios no CI #1400; interface atualizada com leitura de placa por foto."
     },
     {
       "id": "cad005-switch-desktop",
@@ -1773,10 +1773,10 @@
       "viewport": "desktop",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/07-ordens-servico/cad005-switch-desktop.png",
-      "updatedAt": "2026-11-21",
-      "commit": "61b620b82831eaf2708ff41f3fe7029c98a37584",
+      "updatedAt": "2026-12-22",
+      "commit": "99cd1c61636744d858506bb4ff752d28c22ca7c1",
       "freshness": "atual",
-      "reason": null
+      "reason": "Captura real com dados fictícios no CI #1400; interface atualizada com leitura de placa por foto."
     },
     {
       "id": "cad005-switch-mobile",
@@ -1788,10 +1788,10 @@
       "viewport": "mobile",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/07-ordens-servico/cad005-switch-mobile.png",
-      "updatedAt": "2026-11-21",
-      "commit": "61b620b82831eaf2708ff41f3fe7029c98a37584",
+      "updatedAt": "2026-12-22",
+      "commit": "99cd1c61636744d858506bb4ff752d28c22ca7c1",
       "freshness": "atual",
-      "reason": null
+      "reason": "Captura real com dados fictícios no CI #1400; interface atualizada com leitura de placa por foto."
     },
     {
       "id": "cad005-register-footer-mobile",
@@ -1833,10 +1833,10 @@
       "viewport": "desktop",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/04-veiculos/cad005-review-catalog-desktop.png",
-      "updatedAt": "2026-11-17",
-      "commit": "27c7fb615ef31f460c7b9d12778dfd91fecaba01",
+      "updatedAt": "2026-12-22",
+      "commit": "99cd1c61636744d858506bb4ff752d28c22ca7c1",
       "freshness": "atual",
-      "reason": null
+      "reason": "Captura real com dados fictícios no CI #1400; interface atualizada com leitura de placa por foto."
     },
     {
       "id": "cad005-review-catalog-mobile",
@@ -1848,10 +1848,10 @@
       "viewport": "mobile",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/04-veiculos/cad005-review-catalog-mobile.png",
-      "updatedAt": "2026-11-17",
-      "commit": "27c7fb615ef31f460c7b9d12778dfd91fecaba01",
+      "updatedAt": "2026-12-22",
+      "commit": "99cd1c61636744d858506bb4ff752d28c22ca7c1",
       "freshness": "atual",
-      "reason": null
+      "reason": "Captura real com dados fictícios no CI #1400; interface atualizada com leitura de placa por foto."
     },
     {
       "id": "adm0021-oficina-permissoes-desktop",
@@ -2864,10 +2864,10 @@
       "viewport": "desktop",
       "status": "capturada",
       "image": "docs/mapeamento-visual/capturas/20-agenda/agenda-novo-desktop.png",
-      "updatedAt": "2026-12-07",
-      "commit": "17a894de428dda88287a68b22ebb3800b44605ec",
+      "updatedAt": "2026-12-22",
+      "commit": "99cd1c61636744d858506bb4ff752d28c22ca7c1",
       "freshness": "atual",
-      "reason": "Captura Playwright do CI #1171 com dados fictícios.",
+      "reason": "Captura real com dados fictícios no CI #1400; interface atualizada com leitura de placa por foto.",
       "driver": "agenda-interface"
     },
     {
