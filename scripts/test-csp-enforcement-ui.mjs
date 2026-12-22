@@ -14,9 +14,16 @@ const matchingHeaders = (name) => config.headers.flatMap(rule => rule.headers
   .filter(header => header.key.toLowerCase() === name.toLowerCase())
   .map(header => ({ rule, value: header.value })));
 
-const enforced = matchingHeaders("Content-Security-Policy");
-assert.equal(enforced.length, 1, "Expected exactly one enforcing CSP rule");
-assert.equal(enforced[0].rule.source, "/(.*)");
+const pageSource = "/((?!assets/plate-ocr-v7/worker\\.js$).*)";
+const workerPath = "/assets/plate-ocr-v7/worker.js";
+const allEnforced = matchingHeaders("Content-Security-Policy");
+assert.equal(allEnforced.length, 2);
+const worker = allEnforced.find(header => header.rule.source === workerPath);
+assert.ok(worker);
+assert.equal(worker.value, "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'none'");
+const enforced = allEnforced.filter(header => header.rule.source !== workerPath);
+assert.equal(enforced.length, 1, "Expected exactly one enforcing page CSP rule");
+assert.equal(enforced[0].rule.source, pageSource);
 assert.deepEqual(enforced[0].rule.has, hostCondition);
 assert.equal(enforced[0].rule.missing, undefined);
 const policy = enforced[0].value;
@@ -28,7 +35,7 @@ assert.deepEqual(directives["frame-ancestors"], ["'none'"]);
 
 const reportOnly = matchingHeaders("Content-Security-Policy-Report-Only");
 assert.equal(reportOnly.length, 1);
-assert.equal(reportOnly[0].rule.source, "/(.*)");
+assert.equal(reportOnly[0].rule.source, pageSource);
 assert.deepEqual(reportOnly[0].rule.missing, hostCondition);
 assert.equal(reportOnly[0].rule.has, undefined);
 assert.doesNotMatch(reportOnly[0].value, /(?:^|;)\s*report-(?:to|uri)\s/);
@@ -49,8 +56,8 @@ let revoked = false;
 const seenPublicApi = [];
 const app = express();
 app.disable("x-powered-by");
-app.use((_req, res, next) => {
-  res.set("Content-Security-Policy", policy).set("Cache-Control", "no-store");
+app.use((req, res, next) => {
+  res.set("Content-Security-Policy", req.path === workerPath ? worker.value : policy).set("Cache-Control", "no-store");
   next();
 });
 // Do not advertise Reporting-Endpoints here: that would point to remote Testes.
@@ -84,6 +91,15 @@ const server = createServer(app);
 server.listen(0, "127.0.0.1");
 await once(server, "listening");
 const origin = `http://127.0.0.1:${server.address().port}`;
+const workerResponse = await fetch(origin + workerPath);
+assert.equal(workerResponse.status, 200);
+assert.equal(workerResponse.headers.get("content-security-policy"), worker.value);
+await workerResponse.arrayBuffer();
+for (const filename of ["eng.traineddata.gz", "tesseract-core-lstm.wasm.js"]) {
+  const response = await fetch(origin + "/assets/plate-ocr-v7/" + filename);
+  assert.equal(response.status, 200, `Missing local OCR asset: ${filename}`);
+  await response.arrayBuffer();
+}
 let browser;
 try {
   browser = await chromium.launch({

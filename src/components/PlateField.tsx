@@ -3,6 +3,7 @@ import { Search, LoaderCircle } from "lucide-react";
 import { send } from "../lib/api";
 import { Field } from "./ui";
 import { VehiclePlateInput } from "./VehiclePlate";
+import { PlatePhotoButton } from "./PlatePhotoButton";
 import type { Entity } from "../lib/types";
 import { candidateFields, type FipeCandidate } from "../../shared/vehicleFipe";
 type Lookup = {
@@ -77,6 +78,15 @@ export function PlateField({
       if (seq === request.current) setBusy(false);
     }
   };
+  const changePlate = (plate: string) => {
+    request.current++;
+    setBusy(false);
+    setMessage("");
+    last.current = "";
+    setResult(null);
+    setSelected("");
+    onChange(plate.toUpperCase().replace(/[^A-Z0-9]/g, ""));
+  };
   return (
     <div className="plate-lookup full">
       <div className="plate-lookup-row">
@@ -86,17 +96,10 @@ export function PlateField({
             placeholder="ABC1D23"
             disabled={disabled}
             value={value}
-            onChange={(e) => {
-              request.current++;
-              setBusy(false);
-              setMessage("");
-              last.current = "";
-              setResult(null);
-              setSelected("");
-              onChange(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""));
-            }}
+            onChange={(e) => changePlate(e.target.value)}
           />
         </Field>
+        <PlatePhotoButton disabled={disabled} onPlate={changePlate} />
         <button
           type="button"
           className="button"
