@@ -17,6 +17,7 @@ import { AppContext } from "./src/lib/context";
 import { OrderEditor } from "./src/pages/OrderEditor";
 import { OrderPrint } from "./src/components/OrderPrint";
 import "./src/styles.css";
+import "./src/document.css";
 const tenant = {id:"fictional",name:"Oficina Fictícia"};
 const order = {id:"fixture",number:1001,status:"quote",kind:"quote",discount:0,total:79000,guest_name:"Cliente Fictício",guest_plate:"TST0A01",guest_vehicle:"Honda Civic",customer_name:"Cliente Fictício",plate:"TST0A01",brand:"Honda",model:"Civic",entered_on:"2026-12-19",due_on:"",km:85420,items:[
 {id:"p1",kind:"product",catalog_id:"p1",name:"Filtro de óleo",quantity:1,price:8000,cost:4000},
