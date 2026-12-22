@@ -49,6 +49,7 @@ function ReportContent({
         {filters.from ? reportDate(filters.from) : "sem início"} até{" "}
         {filters.to ? reportDate(filters.to) : "sem fim"}. Situações:{" "}
         {filters.statuses.map((s) => statusLabel[s]).join(", ") || "todas"}.
+        {filters.notApproved && " Somente OS com itens não aprovados."}
         {search && ` Pesquisa: ${search}.`}
       </p>
       {!paymentBasis && missing > 0 && <p>{missing} OS com custo de peças não informado, excluídas do total de resultado e da margem. Custos apresentados são parciais.</p>}
