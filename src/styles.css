@@ -4894,6 +4894,7 @@ body {
 .order-filter-panel .report-statuses legend { padding-top: 6px; font-size: 11px; }
 .order-filter-panel .report-statuses label { font-size: 11px; }
 .order-filter-panel .report-statuses input { min-height: 0; }
+.order-filter-items label { grid-column: 1 / -1; }
 .order-filter-panel .report-actions { margin: 5px 0 0; }
 .order-filter-panel .report-actions .button { min-height: 34px; padding: 7px 11px; font-size: 11px; }
 .order-list-view { min-width: 0; }
