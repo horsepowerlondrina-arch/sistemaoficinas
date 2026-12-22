@@ -12,7 +12,7 @@ export async function reconcileThirdPartyPayables(db: DB, ctx: Context, orderId:
   ).all(ctx.tenantId, orderId);
   const approved = ["open", "working", "ready", "completed"].includes(status);
   const items = approved ? await db.prepare(
-    "SELECT * FROM order_items WHERE tenant_id=? AND order_id=? AND kind='service' AND partner_id IS NOT NULL",
+    "SELECT * FROM order_items WHERE tenant_id=? AND order_id=? AND kind='service' AND partner_id IS NOT NULL AND not_approved=0",
   ).all(ctx.tenantId, orderId) : [];
   const byItem = new Map(items.map((item: Row) => [item.id, item]));
   for (const payable of existing) {

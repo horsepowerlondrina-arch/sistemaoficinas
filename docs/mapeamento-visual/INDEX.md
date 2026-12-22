@@ -440,35 +440,35 @@ Estado: capturada · mobile · captura 2026-12-17 · commit de origem: 1df9c8d31
 
 ### Aba Produtos na edição da OS (desktop)
 
-Acesso direto pela barra principal do editor de uma OS fictícia com peças e serviços. Inclui desconto integral por item e reversão.
+Acesso direto pela barra principal do editor de uma OS fictícia com peças e serviços. Inclui desconto integral por item e reversão. Inclui a ação Não aprovado.
 
 [![Aba Produtos na edição da OS (desktop)](./capturas/07-ordens-servico/os-tabs-products-desktop.png)](./capturas/07-ordens-servico/os-tabs-products-desktop.png)
 
-Estado: capturada · desktop · captura 2026-12-19 · commit de origem: 5c8fe44d1f00feb008c9d7a48d682933aef1647b · [arquivo completo](./capturas/07-ordens-servico/os-tabs-products-desktop.png)
+Estado: capturada · desktop · captura 2026-12-21 · commit de origem: aeacfa78e2cffdde8a39768fbb35521812235cfa · [arquivo completo](./capturas/07-ordens-servico/os-tabs-products-desktop.png)
 
 ### Aba Produtos na edição da OS (celular)
 
-Acesso direto pela barra principal do editor de uma OS fictícia com peças e serviços. Inclui desconto integral por item e reversão.
+Acesso direto pela barra principal do editor de uma OS fictícia com peças e serviços. Inclui desconto integral por item e reversão. Inclui a ação Não aprovado.
 
 [![Aba Produtos na edição da OS (celular)](./capturas/07-ordens-servico/os-tabs-products-mobile.png)](./capturas/07-ordens-servico/os-tabs-products-mobile.png)
 
-Estado: capturada · mobile · captura 2026-12-19 · commit de origem: 5c8fe44d1f00feb008c9d7a48d682933aef1647b · [arquivo completo](./capturas/07-ordens-servico/os-tabs-products-mobile.png)
+Estado: capturada · mobile · captura 2026-12-21 · commit de origem: aeacfa78e2cffdde8a39768fbb35521812235cfa · [arquivo completo](./capturas/07-ordens-servico/os-tabs-products-mobile.png)
 
 ### Aba Serviços na edição da OS (desktop)
 
-Edição da OS com serviço, parceiro, custo e desconto integral.
+Edição da OS com serviço, parceiro, custo e desconto integral. Inclui a ação Não aprovado.
 
 [![Aba Serviços na edição da OS (desktop)](./capturas/07-ordens-servico/os-tabs-services-desktop.png)](./capturas/07-ordens-servico/os-tabs-services-desktop.png)
 
-Estado: capturada · desktop · captura 2026-12-19 · commit de origem: bdc52683621b892946a462bf56af41b25f4286ba · [arquivo completo](./capturas/07-ordens-servico/os-tabs-services-desktop.png)
+Estado: capturada · desktop · captura 2026-12-21 · commit de origem: aeacfa78e2cffdde8a39768fbb35521812235cfa · [arquivo completo](./capturas/07-ordens-servico/os-tabs-services-desktop.png)
 
 ### Aba Serviços na edição da OS (celular)
 
-Edição da OS com serviço, parceiro, custo e desconto integral.
+Edição da OS com serviço, parceiro, custo e desconto integral. Inclui a ação Não aprovado.
 
 [![Aba Serviços na edição da OS (celular)](./capturas/07-ordens-servico/os-tabs-services-mobile.png)](./capturas/07-ordens-servico/os-tabs-services-mobile.png)
 
-Estado: capturada · mobile · captura 2026-12-19 · commit de origem: bdc52683621b892946a462bf56af41b25f4286ba · [arquivo completo](./capturas/07-ordens-servico/os-tabs-services-mobile.png)
+Estado: capturada · mobile · captura 2026-12-21 · commit de origem: aeacfa78e2cffdde8a39768fbb35521812235cfa · [arquivo completo](./capturas/07-ordens-servico/os-tabs-services-mobile.png)
 
 ### Confirmação de desconto integral
 
@@ -476,7 +476,7 @@ Componente real, dados fictícios. Desconto integral identifica o item e mantém
 
 [![Confirmação de desconto integral](./capturas/07-ordens-servico/os-item-discount-confirm-desktop.png)](./capturas/07-ordens-servico/os-item-discount-confirm-desktop.png)
 
-Estado: capturada · desktop · captura 2026-12-19 · commit de origem: 5c8fe44d1f00feb008c9d7a48d682933aef1647b · [arquivo completo](./capturas/07-ordens-servico/os-item-discount-confirm-desktop.png)
+Estado: capturada · desktop · captura 2026-12-21 · commit de origem: aeacfa78e2cffdde8a39768fbb35521812235cfa · [arquivo completo](./capturas/07-ordens-servico/os-item-discount-confirm-desktop.png)
 
 ### Confirmação de desconto integral (celular)
 
@@ -484,15 +484,15 @@ Componente real, dados fictícios. Desconto integral identifica o item e mantém
 
 [![Confirmação de desconto integral (celular)](./capturas/07-ordens-servico/os-item-discount-confirm-mobile.png)](./capturas/07-ordens-servico/os-item-discount-confirm-mobile.png)
 
-Estado: capturada · mobile · captura 2026-12-19 · commit de origem: 5c8fe44d1f00feb008c9d7a48d682933aef1647b · [arquivo completo](./capturas/07-ordens-servico/os-item-discount-confirm-mobile.png)
+Estado: capturada · mobile · captura 2026-12-21 · commit de origem: aeacfa78e2cffdde8a39768fbb35521812235cfa · [arquivo completo](./capturas/07-ordens-servico/os-item-discount-confirm-mobile.png)
 
 ### Documento com produtos e serviços descontados
 
-Componente real, dados fictícios. Desconto integral identifica o item e mantém o valor original riscado.
+Documento com desconto integral e descrição compacta dos itens não aprovados nas observações, com valores dos recusados mantidos internamente.
 
 [![Documento com produtos e serviços descontados](./capturas/07-ordens-servico/os-item-discount-document.png)](./capturas/07-ordens-servico/os-item-discount-document.png)
 
-Estado: capturada · desktop · captura 2026-12-19 · commit de origem: 5c8fe44d1f00feb008c9d7a48d682933aef1647b · [arquivo completo](./capturas/07-ordens-servico/os-item-discount-document.png)
+Estado: capturada · desktop · captura 2026-12-21 · commit de origem: 36bf5361887069689ecbb238e99bc8f9e1fff17d · [arquivo completo](./capturas/07-ordens-servico/os-item-discount-document.png)
 
 ### Relatório detalhado de OS
 
@@ -525,6 +525,22 @@ Relatório real com OS sem pagamento, parcial, quitada, cartão a liquidar e tax
 [![Relatório de OS por data de recebimento](./capturas/07-ordens-servico/os-relatorio-payment-desktop.png)](./capturas/07-ordens-servico/os-relatorio-payment-desktop.png)
 
 Estado: capturada · desktop · captura 2026-12-19 · commit de origem: a254236957d424965a2eb6c02ebe62740feab729 · [arquivo completo](./capturas/07-ordens-servico/os-relatorio-payment-desktop.png)
+
+### Itens não aprovados nas observações da OS (desktop)
+
+Peça e serviço recusados, valor total e ação de reversão.
+
+[![Itens não aprovados nas observações da OS (desktop)](./capturas/07-ordens-servico/os-items-not-approved-desktop.png)](./capturas/07-ordens-servico/os-items-not-approved-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-21 · commit de origem: aeacfa78e2cffdde8a39768fbb35521812235cfa · [arquivo completo](./capturas/07-ordens-servico/os-items-not-approved-desktop.png)
+
+### Itens não aprovados nas observações da OS (celular)
+
+Peça e serviço recusados, valor total e ação de reversão.
+
+[![Itens não aprovados nas observações da OS (celular)](./capturas/07-ordens-servico/os-items-not-approved-mobile.png)](./capturas/07-ordens-servico/os-items-not-approved-mobile.png)
+
+Estado: capturada · mobile · captura 2026-12-21 · commit de origem: aeacfa78e2cffdde8a39768fbb35521812235cfa · [arquivo completo](./capturas/07-ordens-servico/os-items-not-approved-mobile.png)
 
 ## 08 — Financeiro
 

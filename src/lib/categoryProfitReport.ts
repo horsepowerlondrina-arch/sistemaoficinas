@@ -14,10 +14,10 @@ export function categoryProfitReport(orders: Order[], kind: ProfitKind, from: st
   const filteredTotals = { revenue: 0, cost: 0, profit: 0, missingCostOrders: 0 };
   const rows = orders.filter((order) =>
     order.status === "completed" && workshopDate(order.completed_on || "") >= from &&
-    workshopDate(order.completed_on || "") <= to && order.items.some((item) => item.kind === kind)
+    workshopDate(order.completed_on || "") <= to && order.items.some((item) => item.kind === kind && !item.not_approved)
   ).flatMap((order) => {
     const sum = revenueBreakdown([order], from, to);
-    const categoryItems = order.items.filter((item) => item.kind === kind);
+    const categoryItems = order.items.filter((item) => item.kind === kind && !item.not_approved);
     const matchingItems = categoryItems.filter((item) => normalizeName(String(item.name || "")).includes(keyword));
     if (!matchingItems.length) return [];
 
