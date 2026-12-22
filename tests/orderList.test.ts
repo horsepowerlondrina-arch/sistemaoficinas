@@ -42,7 +42,7 @@ function renderOrderTable(orders: Order[], role = "owner") {
   );
 }
 
-function renderOrders(role = "owner", path = "/ordens", phone?: string) {
+function renderOrders(role = "owner", path = "/ordens", phone?: string, orders = [order()]) {
   const context: any = {
     session: {
       role,
@@ -51,7 +51,7 @@ function renderOrders(role = "owner", path = "/ordens", phone?: string) {
       tenants: [],
     },
     data: {
-      orders: [order()],
+      orders,
       customers: phone === undefined ? [] : [{ id: "customer-1", phone }],
       vehicles: [],
       catalog: [],
@@ -82,6 +82,7 @@ test("orders search stays visible and all filter controls are in one closed-by-d
   assert.ok(searchIndex >= 0 && searchIndex < panelIndex);
   assert.ok(html.slice(panelIndex).includes("Filtros da consulta"));
   assert.match(html.slice(panelIndex), /Status da OS/);
+  assert.match(html.slice(panelIndex), /Somente OS com itens não aprovados/);
   assert.match(html.slice(panelIndex), /Filtrar período por/);
   assert.match(html.slice(panelIndex), /type="date"/);
   assert.doesNotMatch(html.slice(panelIndex, html.indexOf("</details>", panelIndex)), /<details[^>]*open/);
@@ -203,4 +204,15 @@ test("Kanban opens the linked customer's WhatsApp separately from the OS details
   assert.match(html, /href="\/ordens\/os-1"[^>]*>.*?<\/a><a[^>]*href="https:\/\/wa\.me\/5543999990000"/);
   assert.doesNotMatch(renderOrders("operator", path, "(43) 99999-0000"), /wa\.me/);
   assert.doesNotMatch(renderOrders("owner", path, "123"), /wa\.me/);
+});
+
+test("filtro de não aprovados funciona na lista e no Kanban e mantém os outros filtros", () => {
+  const rejected = order({ id: "rejected", customer_name: "Cliente recusou", items: [{ id: "item", kind: "service", name: "Reparo", not_approved: 1 }] });
+  const restored = order({ id: "restored", customer_name: "Cliente autorizou", items: [{ id: "item", kind: "service", name: "Reparo", not_approved: 0 }] });
+  for (const view of ["list", "kanban"]) {
+    const html = renderOrders("owner", `/ordens?status=open&view=${view}&notApproved=1`, undefined, [rejected, restored]);
+    assert.match(html, /Cliente recusou/);
+    assert.doesNotMatch(html, /Cliente autorizou/);
+    assert.match(html, /2 filtros aplicados/);
+  }
 });

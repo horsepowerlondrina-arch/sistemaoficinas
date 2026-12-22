@@ -534,6 +534,30 @@ Peça e serviço recusados, valor total e ação de reversão.
 
 Estado: capturada · mobile · captura 2026-12-21 · commit de origem: aeacfa78e2cffdde8a39768fbb35521812235cfa · [arquivo completo](./capturas/07-ordens-servico/os-items-not-approved-mobile.png)
 
+### Filtro de itens não aprovados (Lista)
+
+Somente OS com peças ou serviços não autorizados; filtro combinado com período e preservado ao navegar.
+
+[![Filtro de itens não aprovados (Lista)](./capturas/07-ordens-servico/os-filter-not-approved-list.png)](./capturas/07-ordens-servico/os-filter-not-approved-list.png)
+
+Estado: capturada · desktop · captura 2026-12-22 · commit de origem: 93d84b26003fc81983a739bbaad82379d1a30877 · [arquivo completo](./capturas/07-ordens-servico/os-filter-not-approved-list.png)
+
+### Filtro de itens não aprovados (Kanban)
+
+Somente OS com peças ou serviços não autorizados; filtro combinado com período e preservado ao navegar.
+
+[![Filtro de itens não aprovados (Kanban)](./capturas/07-ordens-servico/os-filter-not-approved-kanban.png)](./capturas/07-ordens-servico/os-filter-not-approved-kanban.png)
+
+Estado: capturada · desktop · captura 2026-12-22 · commit de origem: 93d84b26003fc81983a739bbaad82379d1a30877 · [arquivo completo](./capturas/07-ordens-servico/os-filter-not-approved-kanban.png)
+
+### Filtro de itens não aprovados (Lista no celular)
+
+Somente OS com peças ou serviços não autorizados; filtro combinado com período e preservado ao navegar.
+
+[![Filtro de itens não aprovados (Lista no celular)](./capturas/07-ordens-servico/os-filter-not-approved-mobile.png)](./capturas/07-ordens-servico/os-filter-not-approved-mobile.png)
+
+Estado: capturada · mobile · captura 2026-12-22 · commit de origem: 93d84b26003fc81983a739bbaad82379d1a30877 · [arquivo completo](./capturas/07-ordens-servico/os-filter-not-approved-mobile.png)
+
 ## 08 — Financeiro
 
 Contas, caixa, recebíveis e relatórios.

@@ -67,6 +67,7 @@ export function resultWorkbook(
     heading([paymentBasis ? "Recebimentos das OS" : "Resultado estimado da OS", company]),
     [dateBasisLabel[filters.basis], `De ${reportDate(filters.from)} até ${reportDate(filters.to)}`],
     ["Situações", filters.statuses.map(s => statusLabel[s]).join(", ") || "Todas"],
+    ...(filters.notApproved ? [["Itens da OS", "Somente OS com itens não aprovados"]] : []),
     ["Pesquisa", search || "Todas"],
     ["Critério", paymentBasis ? paymentPeriodNote : completionPeriodNote],
     ...(paymentBasis ? [] : [["Critério de resultado", reportNote]]),

@@ -7,6 +7,7 @@ export type OrderFilters = {
   to: string;
   basis: "opening" | "completion" | "payment";
   statuses: string[];
+  notApproved?: boolean;
 };
 export const dateBasisLabel = {
   opening: "Data de abertura",
@@ -116,6 +117,7 @@ export function selectReportOrders(
       (filters.statuses.length && !filters.statuses.includes(displayStatus(o)))
     )
       return false;
+    if (filters.notApproved && !o.items.some(item => item.not_approved)) return false;
     if (keyword) {
       const identity = `${o.number} ${o.customer_name} ${o.plate} ${o.brand} ${o.model}`;
       const matches = (value: string) => normalizeOrderSearch(value).includes(keyword);
