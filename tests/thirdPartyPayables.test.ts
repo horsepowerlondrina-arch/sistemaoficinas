@@ -40,6 +40,11 @@ test("partner service creates one payable on approval, updates quantity and cost
     await saveOrder(db, ctx, { ...input, items: [{ ...savedItem, quantity: 3, cost_override: 6000 }] }, order);
     assert.equal(active()[0].id, original.id);
     assert.equal(active()[0].amount, 18000);
+    const updated = (await listOrders(db, "a")).find(o => o.id === order)!.items[0];
+    await saveOrder(db, ctx, { ...input, items: [{ ...updated, not_approved: 1 }] }, order);
+    assert.equal(active().length, 0);
+    await saveOrder(db, ctx, { ...input, items: [{ ...updated, not_approved: 0 }] }, order);
+    assert.equal(active().length, 1);
     await saveOrder(db, ctx, { ...input, items: [] }, order);
     assert.equal(active().length, 0);
     assert.equal(payables()[0].status, "cancelled");

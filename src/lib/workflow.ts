@@ -28,7 +28,7 @@ export function filterOrders(orders: Order[], status: string) {
   );
 }
 export const hasMissingProductCost = (order: Order) =>
-  order.items.some((i) => i.kind === "product" && !(Number(i.cost) > 0)) &&
+  order.items.some((i) => i.kind === "product" && !i.not_approved && !(Number(i.cost) > 0)) &&
   !(Number(order.product_cost_total) > 0);
 export function revenueBreakdown(orders: Order[], from: string, to: string) {
   return orders
@@ -40,7 +40,7 @@ export function revenueBreakdown(orders: Order[], from: string, to: string) {
     )
     .reduce(
       (sum, o) => {
-        const products = o.items.filter((i) => i.kind === "product");
+        const products = o.items.filter((i) => i.kind === "product" && !i.not_approved);
         const gross = products.reduce((s, i) => s + itemNet(i), 0);
         const subtotal = o.items.reduce((s, i) => s + itemNet(i), 0);
         const productRevenue =
@@ -48,7 +48,7 @@ export function revenueBreakdown(orders: Order[], from: string, to: string) {
         const productCost = Number(o.product_cost_total) > 0
           ? Number(o.product_cost_total)
           : products.reduce((s, i) => s + i.cost * i.quantity, 0);
-        const serviceCost = o.items.filter((i) => i.kind === "service").reduce((total, i) => total + Number(i.cost || 0) * i.quantity, 0);
+        const serviceCost = o.items.filter((i) => i.kind === "service" && !i.not_approved).reduce((total, i) => total + Number(i.cost || 0) * i.quantity, 0);
         return {
           products: sum.products + productRevenue,
           services: sum.services + o.total - productRevenue,

@@ -99,6 +99,7 @@ export function orderStateDigest(order: Record<string, any>): string {
       quantity: i.quantity,
       price: i.price,
       ...(i.discounted ? { discounted: 1 } : {}),
+      ...(i.not_approved ? { not_approved: 1 } : {}),
       cost: i.cost ?? i.cost_override ?? 0,
     }))
     .sort((a: any, b: any) => a.id.localeCompare(b.id));

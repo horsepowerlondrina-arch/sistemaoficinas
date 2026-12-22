@@ -463,13 +463,14 @@ export async function saveOrder(
       }),
     );
     for (const item of items) item.discounted = Number(item.discounted ?? previous.find(p => p.id === item.snapshotId)?.discounted ?? 0);
+    for (const item of items) item.not_approved = Number(item.not_approved ?? previous.find(p => p.id === item.snapshotId)?.not_approved ?? 0);
     const courtesy = itemDiscountTotal(items);
     const discount = input.general_discount === undefined ? Number(input.discount) : Number(input.general_discount) + courtesy;
     if (discount < courtesy) throw new Error("O desconto total deve incluir os itens com desconto integral.");
-    const subtotal=items.reduce((sum,item)=>sum+item.price*item.quantity,0);
+    const subtotal=items.reduce((sum,item)=>sum+(item.not_approved ? 0 : item.price*item.quantity),0);
     if(ctx.access){
       const prior=old?await db.prepare("SELECT * FROM order_items WHERE tenant_id=? AND order_id=?").all(ctx.tenantId,record):[];
-      const sameItems=JSON.stringify(prior.map(i=>[i.catalog_id,i.quantity,i.price,i.discounted]).sort())===JSON.stringify(items.map(i=>[i.catalog_id,i.quantity,i.price,i.discounted]).sort());
+      const sameItems=JSON.stringify(prior.map(i=>[i.catalog_id,i.quantity,i.price,i.discounted,i.not_approved]).sort())===JSON.stringify(items.map(i=>[i.catalog_id,i.quantity,i.price,i.discounted,i.not_approved]).sort());
       if(!sameItems)requirePermission(ctx,"orders.items");
       const courtesyChanged = items.some(item => Number(item.discounted) !== Number(previous.find(p => p.id === item.snapshotId)?.discounted || 0)) || previous.some(p => p.discounted && !items.some(i => i.snapshotId === p.id));
       if((courtesyChanged || Number(discount)!==Number(old?.discount||0))&&!canDiscount(ctx,subtotal,Number(discount)))throw Object.assign(new Error("Desconto acima do seu limite. Solicite aprovação."),{status:403});
@@ -508,6 +509,7 @@ export async function saveOrder(
             Number(prior.price) !== Number(item.price) ||
             Number(prior.cost) !== Number(item.cost) ||
             Number(prior.discounted || 0) !== Number(item.discounted) ||
+            Number(prior.not_approved || 0) !== Number(item.not_approved) ||
             String(prior.service_snapshot||'') !== String(item.service_snapshot||'') ||
             String(prior.partner_id || "") !== String(item.partner_id || "")
           );
@@ -560,7 +562,7 @@ export async function saveOrder(
       .run(ctx.tenantId, orderId);
     for (const item of items)
       await db
-        .prepare("INSERT INTO order_items(id,tenant_id,order_id,catalog_id,professional_id,kind,name,quantity,price,cost,service_snapshot,discounted,partner_id,partner_name) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+        .prepare("INSERT INTO order_items(id,tenant_id,order_id,catalog_id,professional_id,kind,name,quantity,price,cost,service_snapshot,discounted,partner_id,partner_name,not_approved) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
         .run(
           item.snapshotId,
           ctx.tenantId,
@@ -576,6 +578,7 @@ export async function saveOrder(
           item.discounted,
           item.partner_id || null,
           item.partner_name || '',
+          item.not_approved,
         );
     await reconcileThirdPartyPayables(db, ctx, orderId, status);
     if (changed) {
@@ -598,6 +601,10 @@ export async function saveOrder(
     );
     for (const item of items) {
       const prior = previous.find(row => row.id === item.snapshotId);
+      if (Number(prior?.not_approved || 0) !== Number(item.not_approved)) {
+        await audit(db, ctx, item.not_approved ? "order.item_not_approved" : "order.item_approval_restored", orderId,
+          { item_id: item.snapshotId, name: item.name, original_amount: item.price * item.quantity });
+      }
       if (Number(prior?.discounted || 0) !== Number(item.discounted)) {
         await audit(db, ctx, item.discounted ? "order.item_discount_applied" : "order.item_discount_reversed", orderId,
           { item_id: item.snapshotId, name: item.name, original_amount: item.price * item.quantity });
@@ -748,12 +755,12 @@ export async function transitionOrder(
       const items = (await db
         .prepare("SELECT * FROM order_items WHERE tenant_id=? AND order_id=?")
         .all(ctx.tenantId, record)) as Row[];
-      if (!items.length)
+      if (!items.some(i => !i.not_approved))
         throw new Error(
           "Adicione pelo menos um produto ou serviço para finalizar.",
         );
       const products = new Map<string, { name: string; quantity: number }>();
-      for (const item of items.filter((i) => i.kind === "product")) {
+      for (const item of items.filter((i) => i.kind === "product" && !i.not_approved)) {
         const current = products.get(item.catalog_id);
         products.set(item.catalog_id, {
           name: current?.name || item.name,
@@ -930,6 +937,7 @@ export async function mechanicWorkspace(db: DB, tenant: string) {
         name: i.name,
         quantity: i.quantity,
         discounted: Number(i.discounted || 0),
+        not_approved: Number(i.not_approved || 0),
         professional_name: i.professional_name,
       })),
     }));

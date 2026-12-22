@@ -47,7 +47,7 @@ export function Payment() {
   const cashAccounts = (data.cash_accounts || []).filter((a) => a.active);
   const order = data.orders?.find((item) => item.id === id);
   const orderSubtotal = (order?.items || []).reduce(
-    (sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0),
+    (sum, item) => sum + (item.not_approved ? 0 : Number(item.price || 0) * Number(item.quantity || 0)),
     0,
   );
   const courtesy = itemDiscountTotal(order?.items || []);
