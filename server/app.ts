@@ -200,6 +200,7 @@ const orderSchema = z.object({
         quantity: z.number().int().min(1).max(10000),
         price: integer,
         discounted: z.union([z.boolean(), z.literal(0), z.literal(1)]).optional(),
+        not_approved: z.union([z.boolean(), z.literal(0), z.literal(1)]).optional(),
         cost_override: integer.optional(),
         refresh_catalog: z.boolean().optional(),
       }),

@@ -139,6 +139,9 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
   const [confirm, setConfirm] = useState("");
   const [discountItemId, setDiscountItemId] = useState<string | null>(null);
   const discountItem = form.items.find(item => item.id === discountItemId);
+  const [approvalItemId, setApprovalItemId] = useState<string | null>(null);
+  const approvalItem = form.items.find(item => item.id === approvalItemId);
+  const rejectedItems = form.items.filter(item => item.not_approved);
   const [approvalDueOn, setApprovalDueOn] = useState("");
   const [statusPicker, setStatusPicker] = useState(false);
   const [reversalReason, setReversalReason] = useState("");
@@ -160,10 +163,10 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
   const set = (key: string, value: any) =>
     setForm((f) => ({ ...f, [key]: value }));
   const products = form.items
-    .filter((i) => i.kind === "product")
+    .filter((i) => i.kind === "product" && !i.not_approved)
     .reduce((s, i) => s + i.price * i.quantity, 0);
   const services = form.items
-    .filter((i) => i.kind === "service")
+    .filter((i) => i.kind === "service" && !i.not_approved)
     .reduce((s, i) => s + i.price * i.quantity, 0);
   const subtotal = products + services;
   const courtesy = itemDiscountTotal(form.items);
@@ -462,7 +465,7 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
               onClick={() => setTab("product")}
             >
               <Package size={16} />
-              Produtos<span aria-hidden="true">{form.items.filter((item) => item.kind === "product").length}</span>
+              Produtos<span aria-hidden="true">{form.items.filter((item) => item.kind === "product" && !item.not_approved).length}</span>
             </button>
             <button
               type="button"
@@ -474,7 +477,7 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
               }}
             >
               <Wrench size={16} />
-              Serviços<span aria-hidden="true">{form.items.filter((item) => item.kind === "service").length}</span>
+              Serviços<span aria-hidden="true">{form.items.filter((item) => item.kind === "service" && !item.not_approved).length}</span>
             </button>
             <button
               className={tab === "notes" ? "active" : ""}
@@ -725,11 +728,11 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
                       {itemKind === "product" ? "produto" : "serviço"} sem sair
                     </button>
                   )}
-                  {form.items.some((i) => i.kind === itemKind) ? (
+                  {form.items.some((i) => i.kind === itemKind && !i.not_approved) ? (
                     <div className="order-items">
                       {form.items.map(
                         (item, index) =>
-                          item.kind === itemKind && (
+                          item.kind === itemKind && !item.not_approved && (
                             <div className="order-item" key={item.id}>
                               <div className="order-item-head">
                                 <span className="square-icon">
@@ -801,6 +804,9 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
                                     onClick={() => setDiscountItemId(item.id)}>
                                     {item.discounted ? "Reverter desconto" : "Desconto"}
                                   </button>
+                                )}
+                                {!locked && can(session, "orders.items") && (
+                                  <button type="button" className="button item-discount-action" onClick={() => setApprovalItemId(item.id)}>Não aprovado</button>
                                 )}
                                 {!locked && (
                                   <button
@@ -904,6 +910,16 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
               ) : (
                 <>
                   <h3>Observações do atendimento</h3>
+                  {rejectedItems.length > 0 && (
+                    <div className="info-box">
+                      <strong>Itens não aprovados pelo cliente</strong>
+                      {rejectedItems.map(item => <div className="work-order-line" key={item.id}>
+                        <span>{item.quantity}× {item.name}</span>
+                        {!locked && can(session, "orders.items") && <button type="button" className="button" onClick={() => setApprovalItemId(item.id)}>Reverter</button>}
+                      </div>)}
+                      <p>Total não aprovado: <strong>{money(rejectedItems.reduce((sum, item) => sum + itemGross(item), 0))}</strong></p>
+                    </div>
+                  )}
                   <Field label="Informações adicionais">
                     <textarea
                       rows={8}
@@ -1187,6 +1203,19 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
             }
           }}
         />
+      )}
+      {approvalItem && (
+        <Modal title={approvalItem.not_approved ? "Reverter não aprovação" : "Item não aprovado"} description={approvalItem.not_approved ? "O item voltará à lista do atendimento." : "O item será registrado nas observações e retirado dos valores do atendimento."} onClose={() => setApprovalItemId(null)}>
+          <div className="modal-body"><p>{approvalItem.name} · {money(itemGross(approvalItem))}</p></div>
+          <div className="modal-footer">
+            <button className="button" onClick={() => setApprovalItemId(null)}>Cancelar</button>
+            <button className="button primary" onClick={() => {
+              setForm(current => ({ ...current, items: current.items.map(item => item.id === approvalItemId ? { ...item, not_approved: item.not_approved ? 0 : 1 } : item) }));
+              setTab(approvalItem.not_approved ? approvalItem.kind : "notes");
+              setApprovalItemId(null);
+            }}>{approvalItem.not_approved ? "Reverter" : "Confirmar"}</button>
+          </div>
+        </Modal>
       )}
       {discountItem && (
         <Modal title={discountItem.discounted ? "Reverter desconto integral" : "Conceder desconto integral"} description={discountItem.discounted ? "O valor integral deste item voltará ao atendimento." : "O item permanecerá na OS e seu valor integral será incluído nos descontos."} onClose={() => setDiscountItemId(null)}>
