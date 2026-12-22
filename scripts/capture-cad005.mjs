@@ -1,10 +1,48 @@
 import { expect } from "@playwright/test";
 
+async function verifyPlatePhoto(page, scope, expected, printed) {
+  const field = page.locator("input.vehicle-plate-number-input");
+  await expect(field).toHaveCount(1);
+  const original = await field.inputValue();
+  await scope.getByRole("button", { name: "Ler placa por foto", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Identificar placa por foto", exact: true });
+  await expect(dialog.getByRole("button", { name: "Usar placa", exact: true })).toBeDisabled();
+  const png = await page.evaluate(text => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 840;
+    canvas.height = 220;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#111111";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "bold 126px monospace";
+    ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+    return canvas.toDataURL("image/png").split(",")[1];
+  }, printed);
+  await dialog.locator('input[aria-label="Imagem da placa para leitura"]').setInputFiles({
+    name: "placa-ficticia.png", mimeType: "image/png", buffer: Buffer.from(png, "base64"),
+  });
+  await expect(dialog.getByRole("textbox", { name: "Placa identificada", exact: true })).toHaveValue(expected, { timeout: 65000 });
+  await expect(field).toHaveValue(original);
+  await dialog.getByRole("button", { name: "Usar placa", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(field).toHaveValue(expected);
+  console.log(`OCR local confirmou ${expected} pela captura ${printed}.`);
+}
+
 export async function captureCad005(page, entry) {
   if (!entry.id.startsWith("cad005-")) return;
   const register = entry.id.includes("register"), review = entry.id.includes("review");
   if (register) await page.getByRole("button", { name: "Novo veículo", exact: true }).click();
   if (review) await page.getByRole("button", { name: "Editar CAD0A05", exact: true }).click();
+  if (entry.id === "cad005-checklist-desktop") await verifyPlatePhoto(page, page, "ABC1234", "ABC-1234");
+  if (entry.id === "cad005-register-mobile") {
+    const vehicleDialog = page.getByRole("dialog", { name: "Novo veículo", exact: true });
+    await verifyPlatePhoto(page, vehicleDialog, "ABC1D23", "ABC1D23");
+    await vehicleDialog.getByRole("textbox", { name: "Placa", exact: true }).fill("");
+  }
   if (entry.id.includes("checklist")) {
     await page.getByRole("textbox", { name: "Placa", exact: true }).fill("CAD0B06");
     await page.getByRole("button", { name: "Consultar placa" }).click();

@@ -192,7 +192,7 @@ Lista de veículos com abas abaixo do cabeçalho.
 
 [![Veículos da Oficina Fictícia A](./capturas/04-veiculos/veiculos-lista-oficina-a.png)](./capturas/04-veiculos/veiculos-lista-oficina-a.png)
 
-Estado: capturada · mobile · captura 2026-12-19 · commit de origem: ec63fe6a3e8d35286ff2402832aee054b4351256 · [arquivo completo](./capturas/04-veiculos/veiculos-lista-oficina-a.png)
+Estado: capturada · mobile · captura 2026-12-22 · commit de origem: 99cd1c61636744d858506bb4ff752d28c22ca7c1 · [arquivo completo](./capturas/04-veiculos/veiculos-lista-oficina-a.png)
 
 ### Veículos da Oficina Fictícia B
 
@@ -208,7 +208,7 @@ Lista de veículos com abas abaixo do cabeçalho.
 
 [![Veículos da Oficina Fictícia A](./capturas/04-veiculos/veiculos-lista-oficina-a-desktop.png)](./capturas/04-veiculos/veiculos-lista-oficina-a-desktop.png)
 
-Estado: capturada · desktop · captura 2026-12-19 · commit de origem: ec63fe6a3e8d35286ff2402832aee054b4351256 · [arquivo completo](./capturas/04-veiculos/veiculos-lista-oficina-a-desktop.png)
+Estado: capturada · desktop · captura 2026-12-22 · commit de origem: 99cd1c61636744d858506bb4ff752d28c22ca7c1 · [arquivo completo](./capturas/04-veiculos/veiculos-lista-oficina-a-desktop.png)
 
 ### CAD-005 — Novo veículo (desktop)
 
@@ -216,7 +216,7 @@ Formulário real com dados fictícios; modelo em lista suspensa que fecha após 
 
 [![CAD-005 — Novo veículo (desktop)](./capturas/04-veiculos/cad005-register-desktop.png)](./capturas/04-veiculos/cad005-register-desktop.png)
 
-Estado: capturada · desktop · captura 2026-11-17 · commit de origem: 27c7fb615ef31f460c7b9d12778dfd91fecaba01 · [arquivo completo](./capturas/04-veiculos/cad005-register-desktop.png)
+Estado: capturada · desktop · captura 2026-12-22 · commit de origem: 99cd1c61636744d858506bb4ff752d28c22ca7c1 · [arquivo completo](./capturas/04-veiculos/cad005-register-desktop.png)
 
 ### CAD-005 — Novo veículo (mobile)
 
@@ -224,7 +224,7 @@ Formulário real com dados fictícios; modelo em lista suspensa que fecha após 
 
 [![CAD-005 — Novo veículo (mobile)](./capturas/04-veiculos/cad005-register-mobile.png)](./capturas/04-veiculos/cad005-register-mobile.png)
 
-Estado: capturada · mobile · captura 2026-11-17 · commit de origem: 27c7fb615ef31f460c7b9d12778dfd91fecaba01 · [arquivo completo](./capturas/04-veiculos/cad005-register-mobile.png)
+Estado: capturada · mobile · captura 2026-12-22 · commit de origem: 99cd1c61636744d858506bb4ff752d28c22ca7c1 · [arquivo completo](./capturas/04-veiculos/cad005-register-mobile.png)
 
 ### CAD-005 — Revisão de veículo (desktop)
 
@@ -232,7 +232,7 @@ Formulário real com dados fictícios; modelo em lista suspensa que fecha após 
 
 [![CAD-005 — Revisão de veículo (desktop)](./capturas/04-veiculos/cad005-review-desktop.png)](./capturas/04-veiculos/cad005-review-desktop.png)
 
-Estado: capturada · desktop · captura 2026-11-17 · commit de origem: 27c7fb615ef31f460c7b9d12778dfd91fecaba01 · [arquivo completo](./capturas/04-veiculos/cad005-review-desktop.png)
+Estado: capturada · desktop · captura 2026-12-22 · commit de origem: 99cd1c61636744d858506bb4ff752d28c22ca7c1 · [arquivo completo](./capturas/04-veiculos/cad005-review-desktop.png)
 
 ### CAD-005 — Revisão de veículo (mobile)
 
@@ -240,7 +240,7 @@ Formulário real com dados fictícios; modelo em lista suspensa que fecha após 
 
 [![CAD-005 — Revisão de veículo (mobile)](./capturas/04-veiculos/cad005-review-mobile.png)](./capturas/04-veiculos/cad005-review-mobile.png)
 
-Estado: capturada · mobile · captura 2026-11-17 · commit de origem: 27c7fb615ef31f460c7b9d12778dfd91fecaba01 · [arquivo completo](./capturas/04-veiculos/cad005-review-mobile.png)
+Estado: capturada · mobile · captura 2026-12-22 · commit de origem: 99cd1c61636744d858506bb4ff752d28c22ca7c1 · [arquivo completo](./capturas/04-veiculos/cad005-review-mobile.png)
 
 ### CAD-005 — Novo veículo (mobile) — rodapé
 
@@ -264,7 +264,7 @@ Formulário real com dados fictícios; modelo em lista suspensa que fecha após 
 
 [![CAD-005 — Escolha de modelo com FIPE divergente (desktop)](./capturas/04-veiculos/cad005-review-catalog-desktop.png)](./capturas/04-veiculos/cad005-review-catalog-desktop.png)
 
-Estado: capturada · desktop · captura 2026-11-17 · commit de origem: 27c7fb615ef31f460c7b9d12778dfd91fecaba01 · [arquivo completo](./capturas/04-veiculos/cad005-review-catalog-desktop.png)
+Estado: capturada · desktop · captura 2026-12-22 · commit de origem: 99cd1c61636744d858506bb4ff752d28c22ca7c1 · [arquivo completo](./capturas/04-veiculos/cad005-review-catalog-desktop.png)
 
 ### CAD-005 — Escolha de modelo com FIPE divergente (mobile)
 
@@ -272,7 +272,7 @@ Formulário real com dados fictícios; modelo em lista suspensa que fecha após 
 
 [![CAD-005 — Escolha de modelo com FIPE divergente (mobile)](./capturas/04-veiculos/cad005-review-catalog-mobile.png)](./capturas/04-veiculos/cad005-review-catalog-mobile.png)
 
-Estado: capturada · mobile · captura 2026-11-17 · commit de origem: 27c7fb615ef31f460c7b9d12778dfd91fecaba01 · [arquivo completo](./capturas/04-veiculos/cad005-review-catalog-mobile.png)
+Estado: capturada · mobile · captura 2026-12-22 · commit de origem: 99cd1c61636744d858506bb4ff752d28c22ca7c1 · [arquivo completo](./capturas/04-veiculos/cad005-review-catalog-mobile.png)
 
 ### Veículos — tabela responsiva
 
@@ -316,7 +316,7 @@ Estado inicial do formulário; não foi criado nenhum registro.
 
 [![Novo checklist](./capturas/05-checklist/novo-checklist.png)](./capturas/05-checklist/novo-checklist.png)
 
-Estado: capturada · mobile · captura 2026-11-08 · commit de origem: dca9c029e9b6ad77cb847ed9c46d42c52ef4a23e · [arquivo completo](./capturas/05-checklist/novo-checklist.png)
+Estado: capturada · mobile · captura 2026-12-22 · commit de origem: 99cd1c61636744d858506bb4ff752d28c22ca7c1 · [arquivo completo](./capturas/05-checklist/novo-checklist.png)
 
 ### Novo checklist
 
@@ -324,7 +324,7 @@ Estado inicial do formulário; não foi criado nenhum registro.
 
 [![Novo checklist](./capturas/05-checklist/novo-checklist-desktop.png)](./capturas/05-checklist/novo-checklist-desktop.png)
 
-Estado: capturada · desktop · captura 2026-11-08 · commit de origem: dca9c029e9b6ad77cb847ed9c46d42c52ef4a23e · [arquivo completo](./capturas/05-checklist/novo-checklist-desktop.png)
+Estado: capturada · desktop · captura 2026-12-22 · commit de origem: 99cd1c61636744d858506bb4ff752d28c22ca7c1 · [arquivo completo](./capturas/05-checklist/novo-checklist-desktop.png)
 
 ### Adicionar fotos no checklist (mobile)
 
@@ -340,7 +340,7 @@ Formulário real com dados fictícios; modelo em lista suspensa que fecha após 
 
 [![CAD-005 — Veículo no checklist (desktop)](./capturas/05-checklist/cad005-checklist-desktop.png)](./capturas/05-checklist/cad005-checklist-desktop.png)
 
-Estado: capturada · desktop · captura 2026-11-17 · commit de origem: 27c7fb615ef31f460c7b9d12778dfd91fecaba01 · [arquivo completo](./capturas/05-checklist/cad005-checklist-desktop.png)
+Estado: capturada · desktop · captura 2026-12-22 · commit de origem: 99cd1c61636744d858506bb4ff752d28c22ca7c1 · [arquivo completo](./capturas/05-checklist/cad005-checklist-desktop.png)
 
 ### CAD-005 — Veículo no checklist (mobile)
 
@@ -348,7 +348,7 @@ Formulário real com dados fictícios; modelo em lista suspensa que fecha após 
 
 [![CAD-005 — Veículo no checklist (mobile)](./capturas/05-checklist/cad005-checklist-mobile.png)](./capturas/05-checklist/cad005-checklist-mobile.png)
 
-Estado: capturada · mobile · captura 2026-11-17 · commit de origem: 27c7fb615ef31f460c7b9d12778dfd91fecaba01 · [arquivo completo](./capturas/05-checklist/cad005-checklist-mobile.png)
+Estado: capturada · mobile · captura 2026-12-22 · commit de origem: 99cd1c61636744d858506bb4ff752d28c22ca7c1 · [arquivo completo](./capturas/05-checklist/cad005-checklist-mobile.png)
 
 ## 06 — Orçamentos
 
@@ -360,7 +360,15 @@ Orçamento no fluxo de ordem de serviço, antes de salvar.
 
 [![Novo orçamento](./capturas/06-orcamentos/novo-orcamento.png)](./capturas/06-orcamentos/novo-orcamento.png)
 
-Estado: capturada · mobile · captura 2026-11-14 · commit de origem: 3f53da28177e3d9d5cca9811e7a403e008863a9a · [arquivo completo](./capturas/06-orcamentos/novo-orcamento.png)
+Estado: capturada · mobile · captura 2026-12-22 · commit de origem: 99cd1c61636744d858506bb4ff752d28c22ca7c1 · [arquivo completo](./capturas/06-orcamentos/novo-orcamento.png)
+
+### Novo orçamento
+
+Orçamento no fluxo de ordem de serviço, antes de salvar.
+
+[![Novo orçamento](./capturas/06-orcamentos/novo-orcamento-desktop.png)](./capturas/06-orcamentos/novo-orcamento-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-22 · commit de origem: 99cd1c61636744d858506bb4ff752d28c22ca7c1 · [arquivo completo](./capturas/06-orcamentos/novo-orcamento-desktop.png)
 
 ### CAD-005 — Veículo na abertura do atendimento (desktop)
 
@@ -368,7 +376,7 @@ Formulário real com dados fictícios e identificação pelo campo Modelo.
 
 [![CAD-005 — Veículo na abertura do atendimento (desktop)](./capturas/06-orcamentos/cad005-order-desktop.png)](./capturas/06-orcamentos/cad005-order-desktop.png)
 
-Estado: capturada · desktop · captura 2026-11-21 · commit de origem: c4c59204f1b2ec5c68966db7ef7c71e332d11bcf · [arquivo completo](./capturas/06-orcamentos/cad005-order-desktop.png)
+Estado: capturada · desktop · captura 2026-12-22 · commit de origem: 99cd1c61636744d858506bb4ff752d28c22ca7c1 · [arquivo completo](./capturas/06-orcamentos/cad005-order-desktop.png)
 
 ### CAD-005 — Veículo na abertura do atendimento (mobile)
 
@@ -376,7 +384,7 @@ Formulário real com dados fictícios e identificação pelo campo Modelo.
 
 [![CAD-005 — Veículo na abertura do atendimento (mobile)](./capturas/06-orcamentos/cad005-order-mobile.png)](./capturas/06-orcamentos/cad005-order-mobile.png)
 
-Estado: capturada · mobile · captura 2026-11-21 · commit de origem: c4c59204f1b2ec5c68966db7ef7c71e332d11bcf · [arquivo completo](./capturas/06-orcamentos/cad005-order-mobile.png)
+Estado: capturada · mobile · captura 2026-12-22 · commit de origem: 99cd1c61636744d858506bb4ff752d28c22ca7c1 · [arquivo completo](./capturas/06-orcamentos/cad005-order-mobile.png)
 
 ## 07 — Ordens de serviço
 
@@ -384,11 +392,11 @@ Lista, criação, edição, status e recebimento.
 
 ### Ordens de serviço da Oficina Fictícia A
 
-Lista vazia na base de demonstração.
+Lista de ordens de serviço e busca por placa, inclusive por foto.
 
 [![Ordens de serviço da Oficina Fictícia A](./capturas/07-ordens-servico/lista-os-oficina-a.png)](./capturas/07-ordens-servico/lista-os-oficina-a.png)
 
-Estado: capturada · mobile · captura 2026-11-14 · commit de origem: 3f53da28177e3d9d5cca9811e7a403e008863a9a · [arquivo completo](./capturas/07-ordens-servico/lista-os-oficina-a.png)
+Estado: capturada · mobile · captura 2026-12-22 · commit de origem: 99cd1c61636744d858506bb4ff752d28c22ca7c1 · [arquivo completo](./capturas/07-ordens-servico/lista-os-oficina-a.png)
 
 ### Ordens de serviço da Oficina Fictícia B
 
@@ -404,7 +412,15 @@ Formulário inicial; nenhum atendimento foi salvo.
 
 [![Nova ordem de serviço](./capturas/07-ordens-servico/nova-os.png)](./capturas/07-ordens-servico/nova-os.png)
 
-Estado: capturada · mobile · captura 2026-11-14 · commit de origem: 3f53da28177e3d9d5cca9811e7a403e008863a9a · [arquivo completo](./capturas/07-ordens-servico/nova-os.png)
+Estado: capturada · mobile · captura 2026-12-22 · commit de origem: 99cd1c61636744d858506bb4ff752d28c22ca7c1 · [arquivo completo](./capturas/07-ordens-servico/nova-os.png)
+
+### Ordens de serviço da Oficina Fictícia A
+
+Lista de ordens de serviço e busca por placa, inclusive por foto.
+
+[![Ordens de serviço da Oficina Fictícia A](./capturas/07-ordens-servico/lista-os-oficina-a-desktop.png)](./capturas/07-ordens-servico/lista-os-oficina-a-desktop.png)
+
+Estado: capturada · desktop · captura 2026-12-22 · commit de origem: 99cd1c61636744d858506bb4ff752d28c22ca7c1 · [arquivo completo](./capturas/07-ordens-servico/lista-os-oficina-a-desktop.png)
 
 ### Nova ordem de serviço
 
@@ -412,7 +428,7 @@ Formulário inicial; nenhum atendimento foi salvo.
 
 [![Nova ordem de serviço](./capturas/07-ordens-servico/nova-os-desktop.png)](./capturas/07-ordens-servico/nova-os-desktop.png)
 
-Estado: capturada · desktop · captura 2026-11-14 · commit de origem: 3f53da28177e3d9d5cca9811e7a403e008863a9a · [arquivo completo](./capturas/07-ordens-servico/nova-os-desktop.png)
+Estado: capturada · desktop · captura 2026-12-22 · commit de origem: 99cd1c61636744d858506bb4ff752d28c22ca7c1 · [arquivo completo](./capturas/07-ordens-servico/nova-os-desktop.png)
 
 ### Serviços próprios na OS
 
@@ -436,7 +452,7 @@ Formulário real com dados fictícios e identificação pelo campo Modelo.
 
 [![CAD-005 — Troca de veículo no atendimento (desktop)](./capturas/07-ordens-servico/cad005-switch-desktop.png)](./capturas/07-ordens-servico/cad005-switch-desktop.png)
 
-Estado: capturada · desktop · captura 2026-11-21 · commit de origem: 61b620b82831eaf2708ff41f3fe7029c98a37584 · [arquivo completo](./capturas/07-ordens-servico/cad005-switch-desktop.png)
+Estado: capturada · desktop · captura 2026-12-22 · commit de origem: 99cd1c61636744d858506bb4ff752d28c22ca7c1 · [arquivo completo](./capturas/07-ordens-servico/cad005-switch-desktop.png)
 
 ### CAD-005 — Troca de veículo no atendimento (mobile)
 
@@ -444,7 +460,7 @@ Formulário real com dados fictícios e identificação pelo campo Modelo.
 
 [![CAD-005 — Troca de veículo no atendimento (mobile)](./capturas/07-ordens-servico/cad005-switch-mobile.png)](./capturas/07-ordens-servico/cad005-switch-mobile.png)
 
-Estado: capturada · mobile · captura 2026-11-21 · commit de origem: 61b620b82831eaf2708ff41f3fe7029c98a37584 · [arquivo completo](./capturas/07-ordens-servico/cad005-switch-mobile.png)
+Estado: capturada · mobile · captura 2026-12-22 · commit de origem: 99cd1c61636744d858506bb4ff752d28c22ca7c1 · [arquivo completo](./capturas/07-ordens-servico/cad005-switch-mobile.png)
 
 ### OS atribuída — perfil Mecânico
 
@@ -1624,7 +1640,7 @@ Formulário com agendamento pelo nome do cliente e placa opcional.
 
 [![Novo agendamento](./capturas/20-agenda/agenda-novo-desktop.png)](./capturas/20-agenda/agenda-novo-desktop.png)
 
-Estado: capturada · desktop · captura 2026-12-07 · commit de origem: 17a894de428dda88287a68b22ebb3800b44605ec · [arquivo completo](./capturas/20-agenda/agenda-novo-desktop.png)
+Estado: capturada · desktop · captura 2026-12-22 · commit de origem: 99cd1c61636744d858506bb4ff752d28c22ca7c1 · [arquivo completo](./capturas/20-agenda/agenda-novo-desktop.png)
 
 ### Agenda em dia fechado
 
