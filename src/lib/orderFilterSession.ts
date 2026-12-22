@@ -1,5 +1,5 @@
 const prefix = "order-list-filters:";
-const fields = ["status", "basis", "from", "to", "view", "keyword"] as const;
+const fields = ["status", "basis", "from", "to", "view", "keyword", "notApproved"] as const;
 
 export function orderFilterStorageKey(tenantId: string, userId: string) {
   return `${prefix}${tenantId}:${userId}`;

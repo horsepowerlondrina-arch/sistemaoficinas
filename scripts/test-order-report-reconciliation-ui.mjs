@@ -18,7 +18,8 @@ import { GainsReport } from "./src/pages/GainsReport";
 import { PartsProfit } from "./src/pages/PartsProfit";
 import { ServicesProfit } from "./src/pages/ServicesProfit";
 import { AppContext } from "./src/lib/context";
-import { BrowserRouter } from "react-router-dom";
+import { BrowserRouter, MemoryRouter, Routes, Route, Link } from "react-router-dom";
+import { Orders } from "./src/pages/Orders";
 import { orderResult, selectReportOrders, finalizedReportOrders } from "./src/lib/orderReports";
 import "./src/styles.css";
 const params = new URLSearchParams(location.search);
@@ -47,7 +48,9 @@ for (let index=0;index<orders.length;index++){
 }
 const results = finalizedReportOrders(selectReportOrders(orders as any,filters as any,data)).map(o=>orderResult(o,data));
 const ctx={data:{...data,orders},session:{role:"owner",tenant:{name:"Oficina Fictícia"}},notify:()=>{}};
-createRoot(document.getElementById("root")!).render((params.has("gains")||params.has("parts")||params.has("services")) ? <BrowserRouter><AppContext.Provider value={ctx as any}><main style={{padding:24,maxWidth:1200,margin:"auto"}}>{params.has("parts")?<PartsProfit/>:params.has("services")?<ServicesProfit/>:<GainsReport/>}</main></AppContext.Provider></BrowserRouter> : <OrderResultReport results={results} filters={filters as any} search="" company="Oficina Fictícia" initialHourlyRate={10000} onClose={()=>{}} onExcel={()=>{}} exporting={false}/>);
+const filterOrders = orders.slice(0,4).map((o,index)=>({...o,customer_name:["Cliente com peça recusada","Cliente com serviço recusado","Cliente autorizou tudo","Cliente fora do período"][index],entered_on:index===3?"2024-11-30":"2024-12-01",items:[{id:"filter"+index,kind:index===1?"service":"product",name:index===1?"Alinhamento":"Pastilha de freio",quantity:1,price:10000,not_approved:index===2?0:1}]}));
+const filterCtx = {...ctx,data:{...data,orders:filterOrders,customers:[],vehicles:[]},session:{role:"owner",user:{id:"fixture"},tenant:{id:"fixture",name:"Oficina Fictícia"}}};
+createRoot(document.getElementById("root")!).render(params.has("filter") ? <MemoryRouter initialEntries={["/ordens?status=all"]}><AppContext.Provider value={filterCtx as any}><main style={{padding:24,maxWidth:1200,margin:"auto"}}><Routes><Route path="/ordens" element={<Orders/>}/><Route path="/ordens/:id" element={<Link to="/ordens">Voltar à lista</Link>}/></Routes></main></AppContext.Provider></MemoryRouter> : (params.has("gains")||params.has("parts")||params.has("services")) ? <BrowserRouter><AppContext.Provider value={ctx as any}><main style={{padding:24,maxWidth:1200,margin:"auto"}}>{params.has("parts")?<PartsProfit/>:params.has("services")?<ServicesProfit/>:<GainsReport/>}</main></AppContext.Provider></BrowserRouter> : <OrderResultReport results={results} filters={filters as any} search="" company="Oficina Fictícia" initialHourlyRate={10000} onClose={()=>{}} onExcel={()=>{}} exporting={false}/>);
 `);
 const server = spawn(process.execPath, ["node_modules/vite/bin/vite.js", "--host", "127.0.0.1", "--port", "5197", "--strictPort"], { stdio: "ignore" });
 let browser;
@@ -153,7 +156,32 @@ try {
     await expect(dialog.getByText(/Nenhuma venda/)).toBeVisible();
     await page.setViewportSize({width:390,height:844});
   }
-  console.log("Relatório de OS e ganhos, pagamentos parciais, cartão a liquidar e taxa repassada verificados.");
+  await page.setViewportSize({width:1366,height:768});
+  await page.goto(url+"?filter");
+  await page.getByText("Filtros da consulta",{exact:false}).click();
+  await page.getByLabel("De",{exact:true}).fill("2024-12-01");
+  await page.getByLabel("Até",{exact:true}).fill("2024-12-31");
+  await page.getByLabel("Somente OS com itens não aprovados").check();
+  await page.getByRole("button",{name:"Aplicar filtros"}).click();
+  await expect(page.locator(".panel-foot")).toContainText("2 ordens de serviço");
+  await expect(page.locator(".orders-list-page")).not.toContainText("Cliente autorizou tudo");
+  await expect(page.locator(".orders-list-page")).not.toContainText("Cliente fora do período");
+  await page.screenshot({path:resolve(output,"not-approved-list.png"),fullPage:true,animations:"disabled"});
+  await page.getByLabel("Exibir como").selectOption("kanban");
+  await expect(page.locator(".panel-foot")).toContainText("2 ordens de serviço");
+  await page.screenshot({path:resolve(output,"not-approved-kanban.png"),fullPage:true,animations:"disabled"});
+  await page.locator(".order-kanban-card").filter({hasText:"Cliente com peça recusada"}).first().click();
+  await page.getByRole("link",{name:"Voltar à lista"}).click();
+  await expect(page.locator(".panel-foot")).toContainText("2 ordens de serviço");
+  await page.getByText("Filtros da consulta",{exact:false}).click();
+  await expect(page.getByLabel("Somente OS com itens não aprovados")).toBeChecked();
+  await page.getByLabel("Exibir como").selectOption("list");
+  await page.setViewportSize({width:390,height:844});
+  await page.screenshot({path:resolve(output,"not-approved-mobile.png"),fullPage:true,animations:"disabled"});
+  await page.getByRole("button",{name:"Limpar filtros"}).click();
+  await expect(page.getByLabel("Somente OS com itens não aprovados")).not.toBeChecked();
+  await expect(page.locator(".panel-foot")).toContainText("4 ordens de serviço");
+  console.log("Relatório de OS, ganhos, pagamentos e filtro de itens não aprovados verificados.");
 } finally {
   await browser?.close();
   server.kill("SIGTERM");
