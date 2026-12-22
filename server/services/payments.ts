@@ -27,7 +27,7 @@ async function receiptDiscountState(
   if (order.status !== "completed")
     throw new Error("O desconto só pode ser ajustado na tela de recebimento de uma OS finalizada.");
   const row = await db
-    .prepare("SELECT COALESCE(SUM(quantity * price), 0) subtotal, COALESCE(SUM(CASE WHEN discounted=1 THEN quantity*price ELSE 0 END),0) courtesy FROM order_items WHERE tenant_id=? AND order_id=?")
+    .prepare("SELECT COALESCE(SUM(CASE WHEN not_approved=0 THEN quantity * price ELSE 0 END), 0) subtotal, COALESCE(SUM(CASE WHEN discounted=1 AND not_approved=0 THEN quantity*price ELSE 0 END),0) courtesy FROM order_items WHERE tenant_id=? AND order_id=?")
     .get(ctx.tenantId, order.id);
   const subtotal = Number(row?.subtotal || 0);
   if (!Number.isSafeInteger(subtotal) || subtotal !== Number(order.total) + Number(order.discount || 0))

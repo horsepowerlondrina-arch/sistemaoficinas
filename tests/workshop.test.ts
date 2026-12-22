@@ -1241,3 +1241,31 @@ test("nova OS pode receber prisma no primeiro salvamento sem copiar o prisma da 
     db.close();
   }
 });
+
+test("itens não aprovados preservam o vínculo, podem ser restaurados e não geram cobrança ou estoque", async () => {
+  const db = fixture();
+  try {
+    const record = await saveOrder(db, ctx, input({ status: "quote", discount: 0, items: [
+      { catalog_id: "a-product", quantity: 1, price: 10000 },
+      { catalog_id: "a-product", quantity: 2, price: 10000, not_approved: 1, discounted: 1 },
+    ] }));
+    const read = async (): Promise<Order> => (await listOrders(db, "a", record))[0] as Order;
+    let order = await read();
+    assert.equal(order.total, 10000);
+    assert.equal(order.discount, 0);
+    const rejected = order.items.find(item => item.not_approved)!;
+    const restored = order.items.map(item => ({ ...item, not_approved: 0 }));
+    await saveOrder(db, ctx, input({ general_discount: 0, discount: 20000, items: restored }), record);
+    order = await read();
+    assert.equal(order.items.find(item => item.id === rejected.id)?.not_approved, 0);
+    assert.equal(order.discount, 20000);
+    await saveOrder(db, ctx, input({ general_discount: 0, discount: 0, items: order.items.map(item => ({ ...item, not_approved: item.id === rejected.id ? 1 : 0 })) }), record);
+    await transitionOrder(db, ctx, record, "open", "2026-09-20");
+    await ready(db, record);
+    await transitionOrder(db, ctx, record, "completed");
+    assert.equal(db.prepare("SELECT stock FROM catalog WHERE id='a-product'").get()!.stock, 4);
+    assert.equal(db.prepare("SELECT amount FROM receivables WHERE order_id=?").get(record)!.amount, 10000);
+    assert.equal((await read()).items.find(item => item.id === rejected.id)?.not_approved, 1);
+    assert.equal((await listOrders(db, "b", record)).length, 0);
+  } finally { db.close(); }
+});
