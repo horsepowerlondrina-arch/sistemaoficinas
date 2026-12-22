@@ -42,12 +42,14 @@ test("itens não aprovados aparecem somente nas observações do PDF e do link",
   const rejected = { id: "rejected", kind: "service", name: "Reparo recusado", quantity: 2, price: 10000, not_approved: 1 };
   const data = { ...order, total: 5000, discount: 0, items: [rejected, { id: "approved", kind: "product", name: "Peça aprovada", quantity: 1, price: 5000 }] };
   const publicData = publicDocument({ ...snapshot, order: data });
+  assert.deepEqual(publicData.items[0], { kind: "service", name: "Reparo recusado", quantity: 2, not_approved: 1 });
+  assert.equal(publicData.items[1].price, 5000);
+  assert.equal(data.items[0].price, 10000);
   for (const props of [{ order: data }, { publicView: true, order: { ...publicData, id: "public" } }]) {
     const html = renderToStaticMarkup(React.createElement(OrderPrint, { ...props, tenant: snapshot.shop }));
     assert.equal(html.match(/Reparo recusado/g)?.length, 1);
     assert.match(html, /Itens não aprovados pelo cliente/);
-    assert.match(html, /Total não aprovado/);
-    assert.match(html, /200,00/);
+    assert.doesNotMatch(html, /Total não aprovado|200,00|100,00/);
     assert.match(html, /50,00/);
     assert.doesNotMatch(html.slice(0, html.indexOf("hp-print-notes")), /Reparo recusado/);
   }

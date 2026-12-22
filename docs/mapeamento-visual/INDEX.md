@@ -632,11 +632,11 @@ Estado: capturada · mobile · captura 2026-12-21 · commit de origem: aeacfa78e
 
 ### Documento com produtos e serviços descontados
 
-Componente real, dados fictícios. Desconto integral identifica o item e mantém o valor original riscado. Inclui a descrição compacta dos itens não aprovados nas observações.
+Documento com desconto integral e descrição compacta dos itens não aprovados nas observações, com valores dos recusados mantidos internamente.
 
 [![Documento com produtos e serviços descontados](./capturas/07-ordens-servico/os-item-discount-document.png)](./capturas/07-ordens-servico/os-item-discount-document.png)
 
-Estado: capturada · desktop · captura 2026-12-21 · commit de origem: aeacfa78e2cffdde8a39768fbb35521812235cfa · [arquivo completo](./capturas/07-ordens-servico/os-item-discount-document.png)
+Estado: capturada · desktop · captura 2026-12-21 · commit de origem: 36bf5361887069689ecbb238e99bc8f9e1fff17d · [arquivo completo](./capturas/07-ordens-servico/os-item-discount-document.png)
 
 ### Relatório detalhado de OS
 

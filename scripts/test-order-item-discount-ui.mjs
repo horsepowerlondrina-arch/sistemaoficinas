@@ -86,6 +86,7 @@ try {
   await expect(page.locator(".hp-print-grand-total")).toContainText("300,00");
   await expect(page.locator(".hp-print-order")).not.toContainText("Parceiro:");
   await expect(page.locator(".hp-print-notes")).toContainText("Óleo do motor");
+  await expect(page.locator(".hp-print-notes")).not.toContainText(/Total não aprovado|240,00/);
   await expect(page.locator(".hp-print-table").filter({hasText:"Óleo do motor"})).toHaveCount(0);
   await page.screenshot({path:resolve(output,"document.png"),fullPage:true,animations:"disabled"});
   await page.emulateMedia({media:"print"});
