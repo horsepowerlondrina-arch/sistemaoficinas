@@ -5946,3 +5946,15 @@ body {
   .customer-register-table th:last-child,
   .customer-register-table td:last-child { padding-inline: 12px; }
 }
+
+/* Plate capture shares the existing form and modal styles. */
+.plate-photo-inline, .plate-photo-search { display: flex; align-items: flex-end; gap: 8px; min-width: 0; flex-wrap: wrap; }
+.plate-photo-inline > label, .plate-photo-inline > .field, .plate-photo-search > .search-field { flex: 1; min-width: 140px; margin: 0; }
+.plate-photo-search { flex: 1; }
+.plate-photo-trigger { flex: none; white-space: nowrap; }
+.plate-photo-modal { display: grid; gap: 14px; }
+.plate-photo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.plate-photo-actions [aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: 2px; }
+.plate-photo-preview { display: block; max-width: 100%; max-height: 260px; width: 100%; object-fit: contain; border-radius: 8px; background: var(--border); }
+.plate-photo-status { display: flex; align-items: center; gap: 8px; }
+@media (max-width: 600px) { .plate-photo-search { flex-basis: 100%; } .plate-photo-preview { max-height: 200px; } }

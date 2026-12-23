@@ -5,7 +5,8 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { Plus, Download, Filter, ChevronDown } from "lucide-react";
 import { useApp } from "../lib/context";
 import { money, statusLabel } from "../lib/types";
-import { PageHeading, SearchBox } from "../components/ui";
+import { PageHeading } from "../components/ui";
+import { PlateSearchBox } from "../components/PlatePhotoButton";
 import { orderFilterStorageKey, readOrderFilterSearch, saveOrderFilterSearch } from "../lib/orderFilterSession";
 import { OrderKanban } from "../components/OrderKanban";
 import { OrderTable } from "../components/OrderTable";
@@ -138,7 +139,7 @@ export function Orders() {
           </div>
         )}
         <div className="table-toolbar">
-          <SearchBox value={search} onChange={setSearch} placeholder="Buscar cliente, placa, OS, peça, serviço ou observação..." />
+          <PlateSearchBox value={search} onChange={setSearch} placeholder="Buscar cliente, placa, OS, peça, serviço ou observação..." />
           <label className="order-view-picker">
             Exibir como
             <select value={view} onChange={(event) => {
