@@ -1,5 +1,6 @@
 import { defineConfig, type ServerOptions } from "vite";
 import react from "@vitejs/plugin-react";
+import { plateOcrAssets } from "./scripts/plate-ocr-assets";
 export function localServerConfig(
   env: Record<string, string | undefined> = process.env,
 ): ServerOptions {
@@ -18,6 +19,6 @@ export function localServerConfig(
   };
 }
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), plateOcrAssets()],
   server: localServerConfig(),
 });
