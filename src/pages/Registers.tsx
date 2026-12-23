@@ -35,6 +35,7 @@ import {
   Empty,
 } from "../components/ui";
 import { PlateField } from "../components/PlateField";
+import { PlateSearchBox } from "../components/PlatePhotoButton";
 import { VehicleIdentityFields } from "../components/VehicleIdentityFields";
 import { VehicleModelSelection } from "../components/VehicleModelSelection";
 import { mergeVehicleLookup, lookupWouldReplace, lookupWouldReplaceDraft, vehicleDisplayModel } from "../../shared/vehicleIdentity";
@@ -183,15 +184,11 @@ export function Registers({ kind, tabs }: { kind: Kind; tabs?: ReactNode }) {
       <section className={`panel register-panel${kind === "catalog" ? " products-register-panel" : kind === "customers" || kind === "vehicles" ? " people-register-panel" : ""}`}>
         {tabs}
         <div className="table-toolbar">
-          <SearchBox
-            value={search}
-            onChange={setSearch}
-            placeholder={
-              kind === "vehicles"
-                ? "Buscar placa, modelo ou proprietário..."
-                : `Buscar ${c.title.toLowerCase()}...`
-            }
-          />
+          {kind === "vehicles" ? (
+            <PlateSearchBox value={search} onChange={setSearch} placeholder="Buscar placa, modelo ou proprietário..." />
+          ) : (
+            <SearchBox value={search} onChange={setSearch} placeholder={`Buscar ${c.title.toLowerCase()}...`} />
+          )}
           <div className="toolbar-right">
             <select
               aria-label="Situação dos cadastros"

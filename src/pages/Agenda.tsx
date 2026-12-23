@@ -8,6 +8,7 @@ import { useApp } from "../lib/context";
 import { today, type Entity } from "../lib/types";
 import { workshopIdentity, DAYS } from "../../shared/workshopIdentity";
 import { VehiclePlate, VehiclePlateInput } from "../components/VehiclePlate";
+import { PlatePhotoButton } from "../components/PlatePhotoButton";
 import { Empty, Modal, PageHeading } from "../components/ui";
 
 type Appointment = Entity & {
@@ -228,7 +229,7 @@ export function Agenda() {
             {!selectedCustomer?.phone && <label>{checkedPlate ? "Telefone" : "Telefone (opcional)"}<input type="tel" value={phone} onChange={event => setPhone(event.target.value)} required={Boolean(checkedPlate)}/></label>}
           </>
         )}
-        <label>Placa (opcional)<VehiclePlateInput value={plate} onChange={event => setPlate(normalize(event.target.value))} maxLength={7} placeholder="ABC1D23"/></label>
+        <div className="plate-photo-inline"><label>Placa (opcional)<VehiclePlateInput value={plate} onChange={event => setPlate(normalize(event.target.value))} maxLength={7} placeholder="ABC1D23"/></label><PlatePhotoButton onPlate={setPlate} /></div>
         <div className="agenda-form-row">
           <label>Data<select value={day} onChange={event => setSelected(event.target.value)} required>
             <option value="">Selecione um dia de atendimento</option>

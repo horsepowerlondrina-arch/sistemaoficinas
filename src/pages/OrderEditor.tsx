@@ -29,6 +29,7 @@ import { useApp } from "../lib/context";
 import { send } from "../lib/api";
 import { saveOrderAndRefresh } from "../lib/orderSaveFlow";
 import { PlateField } from "../components/PlateField";
+import { PlatePhotoButton } from "../components/PlatePhotoButton";
 import { fipeFields, type FipeCandidate } from "../../shared/vehicleFipe";
 import { mergeVehicleLookup, lookupWouldReplace, vehicleDisplayModel } from "../../shared/vehicleIdentity";
 import { PrismNumberField } from "../components/PrismNumberField";
@@ -588,7 +589,7 @@ function Editor({ order, quote }: { order?: Entity; quote: boolean }) {
                     )}
                     {showCustomerVehicleOptions && (
                       <div className="full">
-                      <Field label="Pesquisar veículo por placa, modelo ou proprietário" full><input value={vehicleQuery} onChange={e => setVehicleQuery(e.target.value)} placeholder="Placa, modelo ou proprietário..." /></Field>
+                      <div className="plate-photo-inline full"><Field label="Pesquisar veículo por placa, modelo ou proprietário" full><input value={vehicleQuery} onChange={e => setVehicleQuery(e.target.value)} placeholder="Placa, modelo ou proprietário..." /></Field><PlatePhotoButton onPlate={setVehicleQuery} /></div>
                       <div className="order-vehicle-cards full" role="group" aria-label="Veículos cadastrados do cliente">
                         {customerVehicles.map((item) => {
                           const selected = form.vehicle_id === item.id;
