@@ -12,14 +12,21 @@ const host = [{ type: "host", value: "oficinahorsepower.com.br" }];
 const matching = name => config.headers.flatMap(rule => rule.headers
   .filter(({ key }) => key.toLowerCase() === name)
   .map(({ value }) => ({ rule, value })));
-const enforced = matching("content-security-policy");
-assert.equal(enforced.length, 1, "Um único cabeçalho de bloqueio para o domínio oficial");
-assert.equal(enforced[0].rule.source, "/(.*)");
+const pageSource = "/((?!assets/plate-ocr-v7/worker\\.js$).*)";
+const workerPath = "/assets/plate-ocr-v7/worker.js";
+const allEnforced = matching("content-security-policy");
+assert.equal(allEnforced.length, 2);
+const worker = allEnforced.find(header => header.rule.source === workerPath);
+assert.ok(worker);
+assert.equal(worker.value, "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'none'");
+const enforced = allEnforced.filter(header => header.rule.source !== workerPath);
+assert.equal(enforced.length, 1, "Expected exactly one enforcing page CSP rule");
+assert.equal(enforced[0].rule.source, pageSource);
 assert.deepEqual(enforced[0].rule.has, host);
 assert.equal(enforced[0].rule.missing, undefined);
 const reports = matching("content-security-policy-report-only");
 assert.equal(reports.length, 1);
-assert.equal(reports[0].rule.source, "/(.*)");
+assert.equal(reports[0].rule.source, pageSource);
 assert.deepEqual(reports[0].rule.missing, host);
 assert.equal(reports[0].rule.has, undefined);
 const policy = enforced[0].value;
@@ -34,7 +41,7 @@ assert.doesNotMatch(policy, /(?:^|;)\s*report-(?:to|uri)\s/);
 
 const dist = resolve("dist");
 const app = express();
-app.use((_req, res, next) => { res.set("Content-Security-Policy", policy); next(); });
+app.use((req, res, next) => { res.set("Content-Security-Policy", req.path === workerPath ? worker.value : policy); next(); });
 app.get("/sistema", (_req, res) => res.sendFile(resolve(dist, "app.html")));
 app.get("/", (_req, res) => res.sendFile(resolve(dist, "site/index.html")));
 app.get("/contato", (_req, res) => res.sendFile(resolve(dist, "site/contato.html")));
@@ -61,6 +68,15 @@ app.use(express.static(dist, { index: false }));
 const server = app.listen(0, "127.0.0.1");
 await once(server, "listening");
 const origin = "http://127.0.0.1:" + server.address().port;
+const workerResponse = await fetch(origin + workerPath);
+assert.equal(workerResponse.status, 200);
+assert.equal(workerResponse.headers.get("content-security-policy"), worker.value);
+await workerResponse.arrayBuffer();
+for (const filename of ["eng.traineddata.gz", "tesseract-core-lstm.wasm.js"]) {
+  const response = await fetch(origin + "/assets/plate-ocr-v7/" + filename);
+  assert.equal(response.status, 200, `Missing local OCR asset: ${filename}`);
+  await response.arrayBuffer();
+}
 let browser;
 try {
   browser = await chromium.launch();
